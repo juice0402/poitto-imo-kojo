@@ -132,7 +132,7 @@ function scn(name, f){
       p.ell(5, 6.5, 2.6, 2, '#e8f0e8'); p.set(4, 6, '#2f6b3f'); p.set(6, 6, '#2f6b3f'); p.rect(8, 2, 1, 2, '#e8f0e8'); p.rect(7, 2, 2, 1, '#e8f0e8');
       p.rect(10, 5, 3, 1, '#e8f0e8'); p.rect(10, 7, 3, 1, '#e8f0e8');
       p.rect(15, 3, 3, 1, '#ffe27a'); p.rect(17, 4, 1, 2, '#ffe27a'); p.rect(16, 6, 1, 1, '#ffe27a'); p.rect(16, 8, 1, 1, '#ffe27a');
-      p.rect(3, 13, 1, 3, '#8a5228'); p.rect(18, 13, 1, 3, '#8a5228'); break;
+      p.set(10, 14, f ? '#ffe27a' : '#ffffff'); p.set(13, 15, f ? '#ffffff' : '#ffe27a'); break;
     case 'bubble':    /* いも多元宇宙：シャボン玉 */
       p = new PB(18, 18);
       p.fill((x, y) => { const d = Math.hypot(x - 9, y - 9); return d <= 8 && d > 6.8; }, f ? '#bfe3ff' : '#ffc6f0');

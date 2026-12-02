@@ -67,9 +67,10 @@ function flyTo(p, tx, ty, d, done){ flies.push({kind:p.kind, x0:p.x, y0:p.y, tx,
 
 function tapAt(ax, ay){
   ripples.push({x:Math.round(ax), y:Math.round(ay), t:0});
+  if (evTap(ax, ay)) return;   /* おきゃくさんは芋より上に描くので、先に見る（ver 3.0） */
   let best = null, bd = 1e9;
   for (const p of pots){ const r = Math.max(p.w, p.h)/2 + 4, d = Math.hypot(p.x - ax, p.y - ay); if (d < r && d < bd){ bd = d; best = p; } }
-  if (!best){ evTap(ax, ay); return; }
+  if (!best) return;
   pots.splice(pots.indexOf(best), 1);
   if (best === tutPot){ S.tut |= best.tut === 'bad' ? 1 : 2; tutPot = null; save(); }
   const k = KINDS[best.kind], side = best.x < (G.ix0 + G.ix1)/2 ? -1 : 1;

@@ -57,22 +57,23 @@ function drawProds(){ for (const p of prods) lc.drawImage(ART.item(p.id), Math.r
 /* おまけ＝毎秒の EV_SEC 秒ぶん。早送りのロボットで1周目が約2.5時間になるように決めた（20 だと 1周目がとても速くなった） */
 const EV_SEC = 6;
 /* path：cross 横切る・hop はねる・drift ふわふわ・zig ジグザグ・stay まん中に出る・side ベルトのはしに出る・diag ななめに走る・fall 上から落ちる・rise 下からのぼる・peek はしから顔を出す
-   band：出る高さ（0＝ベルトの上のはし・1＝持ち場の線） */
+   band：出る高さ（0＝ベルトの上のはし・1＝持ち場の線）
+   bridge：地面を走るもの（トラクター・フォークリフト・ポテチの袋・トラック便・きつね）は、ベルトの上にかかる橋をわたる。ベルトには入らない（12/2 しょーくん「コンベアに侵入してない？」） */
 const EVS = {
-  hatake:  {spr:'tractor', path:'cross', sp:24, band:[.15, .45], smoke:1},
-  line2:   {spr:'fork',    path:'cross', sp:28, band:[.15, .45]},
-  chips:   {spr:'bag',     path:'hop',   sp:30, band:[.3, .6]},
-  truck:   {spr:'truck',   path:'cross', sp:40, band:[.72, .82], honk:1},
+  hatake:  {spr:'tractor', path:'cross', sp:24, band:[.15, .45], smoke:1, bridge:1},
+  line2:   {spr:'fork',    path:'cross', sp:28, band:[.15, .45], bridge:1},
+  chips:   {spr:'bag',     path:'hop',   sp:30, band:[.3, .6], bridge:1},
+  truck:   {spr:'truck',   path:'cross', sp:34, band:[.72, .82], honk:1, bridge:1},
   lab:     {spr:'drone',   path:'cross', sp:20, band:[.05, .25], beam:1},
   sky:     {spr:'balloon', path:'drift', sp:12, band:[.2, .45]},
   space:   {spr:'ufo',     path:'zig',   sp:26, band:[.15, .4]},
-  shrine:  {spr:'fox',     path:'cross', sp:44, band:[.45, .7], petals:1},
+  shrine:  {spr:'fox',     path:'cross', sp:40, band:[.45, .7], petals:1, bridge:1},
   time:    {spr:'clock',   path:'stay',  dur:4.6, band:[.25, .4], rewind:1},
   planet:  {spr:'planet',  path:'drift', sp:9,  band:[.1, .35]},
   gate:    {spr:'portal',  path:'side',  dur:4.4, band:[.25, .55]},
   bang:    {spr:'star',    path:'diag',  sp:46, band:[0, .08], trail:1},
   fractal: {spr:'tri',     path:'fall',  sp:13, band:[0, 0]},
-  formula: {spr:'board',   path:'cross', sp:18, band:[.15, .45]},
+  formula: {spr:'board',   path:'drift', sp:12, band:[.15, .45]},
   multi:   {spr:'bubble',  path:'rise',  sp:13, band:[1, 1]},
   dream:   {spr:'dream',   path:'drift', sp:11, band:[.15, .4]},
   imo:     {spr:'bigimo',  path:'peek',  dur:4.8, band:[.3, .55]},
@@ -131,9 +132,23 @@ function evAlpha(e){
   if (e.leave > 0) a = Math.min(a, e.leave/.35);
   return Math.max(0, a);
 }
+/* 橋：レールからレールへ、ベルトの上にかかる。黄色と黒のしま・うしろに手すり・ベルトに影 */
+function drawBridge(e){
+  const a = Math.max(0, Math.min(1, e.t/.35, (e.dur - e.t)/.35, e.leave > 0 ? e.leave/.35 : 1)); if (!a) return;
+  const yd = Math.round(e.y0 + e.h/2) - 1, x0 = G.x0 - 2, x1 = G.x1 + 2, w = x1 - x0;
+  lc.globalAlpha = a;
+  lc.fillStyle = 'rgba(0,0,0,.3)'; lc.fillRect(G.ix0, yd + 5, G.ix1 - G.ix0, 3);
+  lc.fillStyle = '#15171c'; lc.fillRect(x0, yd - 10, w, 1); lc.fillStyle = '#c9cfd8'; lc.fillRect(x0, yd - 9, w, 1);
+  for (let x = x0 + 1; x < x1 - 1; x += 9){ lc.fillStyle = '#15171c'; lc.fillRect(x, yd - 9, 2, 9); lc.fillStyle = '#8a93a1'; lc.fillRect(x, yd - 9, 1, 9); }
+  lc.fillStyle = '#15171c'; lc.fillRect(x0, yd - 1, w, 6);
+  lc.fillStyle = '#a3abb7'; lc.fillRect(x0 + 1, yd, w - 2, 1);
+  for (let x = x0 + 1; x < x1 - 1; x++){ lc.fillStyle = ((x + yd) % 8) < 4 ? '#f0c030' : '#2b2b2b'; lc.fillRect(x, yd + 1, 1, 3); }
+  lc.globalAlpha = 1;
+}
 function drawEvents(){
   for (const e of evs){
     const d = e.d, a = evAlpha(e), f = ((T*6 + e.t) | 0) % 2, x0 = Math.round(e.x - e.w/2), y0 = Math.round(e.y - e.h/2);
+    if (d.bridge) drawBridge(e);
     lc.globalAlpha = a;
     if (d.trail){ e.trail.forEach(([tx, ty], i) => { lc.globalAlpha = a*i/e.trail.length*.8; lc.fillStyle = i % 2 ? '#ffe066' : '#ffffff'; lc.fillRect(Math.round(tx), Math.round(ty), 2, 2); }); lc.globalAlpha = a; }
     if (d.beam){ lc.globalAlpha = a*(.16 + .06*f); lc.fillStyle = '#4fd86a'; for (let i = 0; i < 34; i++){ const hw = 2 + i*.45; lc.fillRect(Math.round(e.x - hw), y0 + e.h + i, Math.round(hw*2), 1); } lc.globalAlpha = a; }
