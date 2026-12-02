@@ -55,19 +55,22 @@ const icCache = {};
 const icon = name => icCache[name] || (icCache[name] = IC[name]());
 
 /* ---------- ベルトの横の仲間 ---------- */
-function worker(f){
-  const p = new PB(18, 20);
+/* パートさん。lv（人数の段・ver 3.0）：2 から ヘルメット・3 から 青いエプロン・4 は 金のヘルメット。ld＝リーダー（赤いぼうしと笛） */
+function worker(f, lv = 0, ld = 0){
+  const p = new PB(18, 20), AP = lv >= 3 ? ['#4f8fe0', '#8fc0f5', '#2f5fa0'] : ['#5fae5a', '#86cc7c', '#3f8040'];
   p.rect(6, 16, 2, 2, '#5b4a3a'); p.rect(10, 16, 2, 2, '#5b4a3a');
   p.rect(5, 10, 8, 6, '#f08a3c');
-  p.rect(6, 11, 6, 5, '#5fae5a'); p.rect(6, 11, 6, 1, '#86cc7c'); p.rect(8, 13, 2, 1, '#3f8040');
+  p.rect(6, 11, 6, 5, AP[0]); p.rect(6, 11, 6, 1, AP[1]); p.rect(8, 13, 2, 1, AP[2]);
   p.rect(4, 11, 1, 4, '#f08a3c'); p.set(4, 15, '#ffd3a8');
   if (f === 0){ p.rect(13, 11, 1, 4, '#f08a3c'); p.set(13, 15, '#ffd3a8'); }
   else { p.rect(13, 10, 3, 1, '#f08a3c'); p.rect(16, 9, 1, 2, '#ffd3a8'); }
   p.disc(9, 5.7, 4.5, '#ffd3a8');
-  p.fill((x, y) => (x-9)**2 + (y-5.7)**2 <= 4.5*4.5 && y < 4.6, '#ffffff'); p.rect(5, 4, 9, 1, '#dfe5ee');
-  p.rect(13, 2, 2, 2, '#ffffff');
+  const HC = ld ? ['#e2553f', '#b8362a', '#ff9a85'] : lv >= 4 ? ['#ffd23f', '#e0a800', '#fffce8'] : lv >= 2 ? ['#f4c534', '#d9a520', '#fff3a0'] : null;
+  if (HC){ p.fill((x, y) => (x-9)**2 + (y-5.7)**2 <= 4.7*4.7 && y < 4.6, HC[0]); p.rect(4, 4, 11, 1, HC[1]); p.set(7, 2, HC[2]); p.set(8, 2, HC[2]); }
+  else { p.fill((x, y) => (x-9)**2 + (y-5.7)**2 <= 4.5*4.5 && y < 4.6, '#ffffff'); p.rect(5, 4, 9, 1, '#dfe5ee'); p.rect(13, 2, 2, 2, '#ffffff'); }
   p.set(7, 6, EYE); p.set(11, 6, EYE); p.set(7, 7, EYE); p.set(11, 7, EYE);
   p.set(6, 8, PINK); p.set(12, 8, PINK);
+  if (ld){ p.rect(9, 8, 2, 1, '#f2c230'); p.rect(4, 11, 1, 2, '#e2553f'); }
   return p.outline(INK);
 }
 function finger(){
@@ -78,20 +81,23 @@ function finger(){
   p.rect(8, 3, 1, 4, SH); p.rect(6, 7, 1, 5, SH);
   return p.outline(INK);
 }
-function airBox(){
-  const p = new PB(15, 17);
-  p.rect(5, 2, 8, 12, '#97a1ad'); p.rect(5, 2, 8, 1, '#c9d0d8'); p.rect(12, 3, 1, 11, '#6c7581'); p.rect(5, 13, 8, 1, '#6c7581');
+/* エアはじき機・選別ロボは、台数の段（lv・ver 3.0）で色が変わる */
+const AIR_COL = [['#97a1ad', '#c9d0d8', '#6c7581'], ['#6fb7d8', '#a9dcef', '#4a87a8'], ['#e8875f', '#f6b08f', '#b5603d'], ['#f2c230', '#ffe27a', '#c8920f'], ['#c88ae8', '#ecc8ff', '#9258b8']];
+const ROBO_COL = [['#f2c230', '#ffe27a'], ['#5fae5a', '#86cc7c'], ['#4f8fe0', '#8fc0f5'], ['#e2553f', '#ff8a75'], ['#ffd23f', '#fffce8']];
+function airBox(lv = 0){
+  const p = new PB(15, 17), A = AIR_COL[lv] || AIR_COL[0];
+  p.rect(5, 2, 8, 12, A[0]); p.rect(5, 2, 8, 1, A[1]); p.rect(12, 3, 1, 11, A[2]); p.rect(5, 13, 8, 1, A[2]);
   p.disc(9, 6, 2.1, '#ffffff'); p.set(9, 5, '#e2553f'); p.set(10, 5, '#e2553f');
   p.rect(1, 8, 4, 3, '#5b6370'); p.rect(1, 8, 4, 1, '#7d8692');
   p.rect(7, 10, 2, 1, '#4fd86a'); p.rect(10, 10, 1, 1, '#f2c230');
   p.rect(8, 14, 2, 2, '#5b6370');
   return p.outline(INK);
 }
-function roboBase(){
-  const p = new PB(16, 14);
-  p.rect(2, 6, 12, 6, '#f2c230');
+function roboBase(lv = 0){
+  const p = new PB(16, 14), R = ROBO_COL[lv] || ROBO_COL[0];
+  p.rect(2, 6, 12, 6, R[0]);
   for (let x = 2; x < 14; x++) for (let y = 10; y < 12; y++) if ((x + y) % 4 < 2) p.set(x, y, '#2b2b2b');
-  p.rect(2, 6, 12, 1, '#ffe27a');
+  p.rect(2, 6, 12, 1, R[1]);
   p.disc(8, 6, 3.4, '#9aa3af'); p.set(7, 4, '#d3d9e0'); p.set(6, 5, '#d3d9e0');
   return p.outline(INK);
 }
@@ -132,11 +138,14 @@ return {
   iconPB: icon,
   iconSilPB: n => icon(n).map((c, m) => m === 'ol' ? '#5a4632' : '#8a7660'),
   icons: Object.keys(IC),
-  worker: f => C('w:' + f, () => worker(f)),
+  worker: (f, lv = 0, ld = 0) => C('w:' + f + lv + ld, () => worker(f, lv, ld)),
   finger: () => C('finger', finger),
   workerPB: worker,
-  airBox: () => C('air', airBox),
-  roboBase: () => C('robo', roboBase),
+  airBox: (lv = 0) => C('air' + lv, () => airBox(lv)),
+  roboBase: (lv = 0) => C('robo' + lv, () => roboBase(lv)),
+  item: id => C('it:' + id, () => item(id)),
+  scn: (n, f = 0) => C('sc:' + n + f, () => scn(n, f)),
+  iconCv: n => C('ic:' + n, () => icon(n)),
   sparkle: f => C('sp:' + f, () => sparkle(f)),
   coin: f => C('c:' + f, () => coin(f)),
 };

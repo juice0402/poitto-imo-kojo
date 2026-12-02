@@ -22,7 +22,7 @@ function shotState(){
 }
 /* ベルトの上を、しばらく動かしたあとの形に（芋がならび、レア芋が3つ見える） */
 function shotBelt(rares){
-  pots = []; flies = []; parts = []; coinsFly = []; texts = []; ripples = []; tutPot = null;
+  pots = []; flies = []; parts = []; coinsFly = []; texts = []; ripples = []; tutPot = null; evs = []; evQ = []; prods = []; rushT = 0; evT = rushCD = 999;
   feverT = 0; feverM = 5; feverLv = 0; $('fever').hidden = true;
   titleOn = true; for (let i = 0; i < 260; i++){ beltTick(.05); fxTick(.05); } titleOn = false;
   flies = []; parts = []; texts = [];

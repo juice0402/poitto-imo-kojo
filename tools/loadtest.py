@@ -12,7 +12,7 @@ CHROME = '/usr/bin/google-chrome'
 # テスト用のコピー：ゲームの中身を window.__imo から見られるようにする（index.html 自体は変えない）
 html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
 HOOK = ("window.__imo = {get S(){return S}, get D(){return D}, get pots(){return pots}, get texts(){return texts}, get parts(){return parts},"
-        " get flies(){return flies}, get coinsFly(){return coinsFly}, get feverT(){return feverT}, BLD, UPG, PERKS, ACH, KINDS, ORDER, PRES_MIN,"
+        " get flies(){return flies}, get coinsFly(){return coinsFly}, get feverT(){return feverT}, get evs(){return evs}, BLD, UPG, PERKS, ACH, KINDS, ORDER, PRES_MIN,"
         " recalc, tapAt, startFever, buyBld, buyUpg, buyPerk, buyKiseki, doPrestige, bldCost, availUpgs, seedsAv, kisekiCost, canPres, presGain,"
         " openDrawer, closeDrawers, setShopTab, renderZukan, openAch, fmt};\n")
 assert html.count('const hot = window.claude') == 1
@@ -89,11 +89,12 @@ with sync_playwright() as p:
 
     # 2) 早送りで遊ぶ：ロボットが買い物とタップ、転生を何回も
     pg = page(b, FAST)
-    # ロボット：毎コマ わる芋・レア芋をタップ（よく見て遊ぶ人）。1秒ごとに改良・施設を買う（毎秒の生産あたりの値段がいちばん安い施設）。種が倍になるなら転生
+    # ロボット：毎コマ わる芋・レア芋・おきゃくさんをタップ（よく見て遊ぶ人）。1秒ごとに改良・施設を買う（毎秒の生産あたりの値段がいちばん安い施設）。種が倍になるなら転生
     BOT = """([sec, real]) => new Promise(done => { const m = window.__imo, S = m.S, t0 = S.stats.play, r0 = performance.now(); let pres = 0, log = [], buyT = 0, end = false;
       for (const id of ['shopDrawer', 'zukanDrawer']) document.getElementById(id).style.display = 'none';  /* 引き出しは開かないので、買うたびの描きなおしを軽く */
       window.__perFrame = () => { if (end) return; const play = S.stats.play - t0;
         for (const q of m.pots) if (m.KINDS[q.kind].cat !== 'good' && q.y > 30){ m.tapAt(q.x, q.y); break; }
+        for (const e of m.evs) if (e.t > 1 && !e.leave){ m.tapAt(e.x, e.y); break; }  /* おきゃくさんもタップ（ver 3.0） */
         if (play - buyT < 1) return; buyT = play;
         for (let i = 0; i < 4; i++){ const u = m.availUpgs()[0]; if (u && S.coins >= u.cost) m.buyUpg(u.id); else break; }
         for (let i = 0; i < 4; i++){ let best = null; for (const b of m.BLD){ const c = m.bldCost(b, 1), r = b.cps*(m.D.mult[b.id] || 1)/c; if (S.coins >= c && (!best || r > best[1])) best = [b, r]; } if (best) m.buyBld(best[0].id); else break; }

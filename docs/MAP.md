@@ -9,12 +9,14 @@
 - style.css：見た目（.hud 上の表示・.hud::before 上の黒い帯・.qnote めあての付箋・.toast/.achpop/.rpop お知らせ・.drawer 引き出し・.brow 施設の行・.zgrid 図鑑）
 - 絵の表 ART（1つ目の script。`const ART = (() => {` は art-imo.js、`})();` は art-icons.js の最後）
   - art-imo.js：色の計算・PB（ドット絵の板）・いも39しゅるい（PAL・POT・shapeOf）
-  - art-imo70.js：畑5〜11の70しゅるい（COL・XA・XB）・顔 face・potatoPB
-  - art-icons.js：アイコン IC・パートさんなど worker/airBox/roboBase・書き出し（ART の中身の一覧）
+  - art-imo70.js：畑5〜11の70しゅるい（COL・XA・XB）・顔 face・potatoPB（わる芋のかざり holes・mold・wrinkle・cinder・burnt・rust は ver 3.0）
+  - art-scene.js：施設の景色の絵（ver 3.0）。item（出荷口から出る品物・施設ごと）・scn（おきゃくさんの絵・2コマ）
+  - art-icons.js：アイコン IC・パートさんなど worker/airBox/roboBase（人数の段 lv で見た目が変わる・ver 3.0）・書き出し（ART の中身の一覧）
 - ゲーム本体（2つ目の script。`(() => {` は game-data.js の1行目、`})();` は game-screens.js の最後）
-  - game-data.js：いも KINDS（109）・FARMS・GOOD_W/RARE_W・BAD_RATE・RARE_SEC／施設 BLD（20）・TIERS・UPG・FARM_DEALS・CATS・GOALS（めあて）／転生 PRES_MIN・PERKS・applyPerk／実績 ACH
+  - game-data.js：いも KINDS（115）・FARMS・GOOD_W/RARE_W/BAD_W・BAD_BASE/BAD_K（わる芋の出やすさ）・RARE_SEC／施設 BLD（20）・TIERS・UPG・FARM_DEALS・CATS・GOALS（めあて）／スタッフ STN・stLv（10・25・50・100 の段）／転生 PRES_MIN・PERKS・applyPerk／実績 ACH
   - game-core.js：状態 DEF・merge（古いセーブの補い）・load・save（セーブ名 imo-v2）／計算 recalc（D.cps・D.interval・D.lineRate）・earn／数字 fmt・fmtR・fmtTime／画面の大きさ resize・layout・buildStatic／pix・img（ドット絵を部品に）／音 SFX・BGM
-  - game-belt.js：ベルトの上 warm（はじめのゆっくり）・spawn・tapAt・ship・startFever・beltTick・fxTick・econTick／描く drawBelt・drawPot・drawStations・draw
+  - game-belt.js：ベルトの上 warm（はじめのゆっくり）・spawn・tapAt・ship・startFever・beltTick・fxTick・econTick／スタッフ stZone・stYs（持ち場は G.zoneY から下・ぎっしり）／描く drawBelt・drawPot・drawStations・draw
+  - game-scene.js：施設の景色とラッシュ（ver 3.0）。drawZone（持ち場のしるし）・drawPanels（通路の設備）・popProduct（出荷の品物）・EVS/evTick/evTap（おきゃくさん・タップでおまけ）・rushTick（わる芋ラッシュ）
   - game-ui.js：toast・alignRows・fitText・hudTick（お知らせの順番・calmT）・fitCoins/fitRate（上のお金・毎秒をボタンにかからない大きさに）・setQuest・checkGoal・holdAchPop／実績 checkAch・renderAch／留守 calcAway・showAway／工場 renderShop・bldRow・buyBld・buyUpg／転生 renderSeed・doPrestige
   - game-gc.js：Game Center（ver 2.9）。アプリが APP_SCORE・APP_ACHIEVE を用意したときだけ送る。GC_ACH（実績15こ・ID は 'imo_' + ACH の id）・gcAch（checkAch から）・gcScore（出荷数・5秒ごとの save と画面を閉じたとき・60秒に1回まで）・gcSync（開いたときと app-gamecenter）
   - game-shot.js：スクショの場面（App Store 用・ver 2.8）。URL の #shot=belt・fever・zukan・card:<芋>・shop・icon・badge:<実績の id> で、きまった場面を出す（セーブしない）。shotState（見本の工場）・shotBelt（ベルトを動かしたあとの形）・shotIcon（アイコン 1024）

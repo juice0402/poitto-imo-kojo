@@ -388,8 +388,15 @@ function potatoPB(kind, blink){
   const at = (dx, dy, c, w = 1, h = 1) => pb.rect(Math.floor(S.cx + dx), Math.floor(S.cy + dy), w, h, c, 'body');
   if (sp.extra === 'rot'){ at(-6, 1.5, '#57522a', 2, 2); at(-6, 1.5, '#6b6533'); at(4, -4.5, '#4e5828', 2, 1); at(1, 4.5, '#57522a'); at(-3, -4.5, '#4e5828'); }
   if (sp.extra === 'crack'){ at(3.5, -4, '#4a4e56'); at(4.5, -3, '#4a4e56'); at(3.5, -2, '#4a4e56'); at(4.5, -4, '#d6d9de'); at(-4.5, 3, '#6a6f79'); at(3, 4, '#6a6f79'); at(-1.5, -4.5, '#d6d9de'); }
+  /* ver 3.0 の わる芋のかざり */
+  if (sp.extra === 'holes'){ for (const [dx, dy] of [[-4, -1], [2.5, 2.5], [-1, 3.5]]){ at(dx, dy, '#4a2410', 2, 1); at(dx, dy + 1, '#7a4420'); } const x = Math.floor(S.cx + 3), y = Math.floor(S.cy - S.hy) - 1; pb.set(x, y + 1, '#4a2410', 'fx'); pb.set(x, y, '#f4a6b8', 'fx'); pb.set(x + 1, y - 1, '#f4a6b8', 'fx'); pb.set(x + 2, y - 1, '#d0708a', 'fx'); pb.set(x + 3, y, '#d0708a', 'fx'); pb.set(x + 2, y - 2, '#1b2230', 'fx'); pb.set(x + 1, y - 2, '#f4a6b8', 'fx'); }
+  if (sp.extra === 'mold'){ for (const [dx, dy, w] of [[-5, -2, 2], [2, -4, 3], [3, 1.5, 2], [-3, 3, 2]]){ at(dx, dy, '#a9bd8c', w, 1); at(dx, dy + 1, '#cfdcb8', Math.max(1, w - 1), 1); } at(-4.5, -3, '#f1f6e6'); at(3.5, -5, '#f1f6e6'); at(4, 1, '#f1f6e6'); }
+  if (sp.extra === 'wrinkle'){ for (const [dx, dy] of [[-4, -2], [-3, -1], [1, -3], [2, -2], [3, -3], [-2, 2], [-1, 3], [2, 1.5], [3, 2.5]]) at(dx, dy, '#a8703a'); }
+  if (sp.extra === 'cinder'){ for (const [dx, dy, c] of [[2.5, -3, '#3a3d44'], [3.5, -2, '#3a3d44'], [3.5, -1, '#ff8a3a'], [-4, 2, '#3a3d44'], [-3, 3, '#ff8a3a'], [-1, -4, '#ffd166'], [5, 2.5, '#3a3d44']]) at(dx, dy, c); }
+  if ([].concat(sp.extra).includes('burnt')){ for (const [dx, dy, w] of [[-5, -1, 3], [1, -4, 4], [2, 1, 3], [-3, 3, 4], [4.5, -1, 2]]) at(dx, dy, '#2a140a', w, 1); at(-4, -2, '#1a0a04'); at(3, 2, '#1a0a04'); }
+  if (sp.extra === 'rust'){ for (const [dx, dy] of [[-3, -3], [3, 2], [-1, 4], [4, -3]]) at(dx, dy, '#b0673a'); at(-2, -3, '#d48a52'); at(2, 3, '#8a4a28'); }
   if (sp.extra === 'specks'){ for (const [dx, dy] of [[-5.5, .5], [-3.5, 3.5], [3.5, -3.5], [4.5, 2.5], [.5, 4.5], [-1.5, -4.5]]) at(dx, dy, '#a37a4c'); at(5.5, -.5, '#8e939c'); at(-4.5, -2.5, '#8e939c'); }
-  if (sp.extra === 'steam') for (const [dx, h] of [[-4, 3], [0, 4], [4, 3]]){ const x = Math.floor(S.cx + dx), top = Math.floor(S.cy - S.hy) - 1; for (let i = 0; i < h; i++) pb.set(x + ((i % 2) ? 1 : 0), top - i, i === h - 1 ? '#ffffff' : '#efe4d4', 'fx'); }
+  if ([].concat(sp.extra).includes('steam')) for (const [dx, h] of [[-4, 3], [0, 4], [4, 3]]){ const x = Math.floor(S.cx + dx), top = Math.floor(S.cy - S.hy) - 1; for (let i = 0; i < h; i++) pb.set(x + ((i % 2) ? 1 : 0), top - i, i === h - 1 ? '#ffffff' : '#efe4d4', 'fx'); }
   if (sp.extra === 'snow') for (const [dx, dy] of [[-4, -3], [3, -4], [4.5, 2], [-4.5, 2.5], [0, 4.5]]) at(dx, dy, '#b9cde8');
   if (sp.extra === 'mirror'){ for (const [dx, dy] of [[-5, -1], [-4, -2], [-3, -3], [-4, 1], [-3, 0], [-2, -1], [-1, -2]]) at(dx, dy, WHITE); }
   if (sp.extra === 'wave') for (let x = 0; x < W; x++){ const y = Math.round(S.cy + 3.4 + Math.sin(x*1.15)*.8); if (ins(x, y) && ins(x, y + 1)) pb.set(x, y, '#e4f5ff', 'body'); }

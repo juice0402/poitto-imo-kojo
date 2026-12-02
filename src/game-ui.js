@@ -264,8 +264,9 @@ function buyBld(id){
   const first = S.bld[id] === 0;
   S.coins -= cost; disp = S.coins; S.bld[id] += S.buy; S.stats.blds += S.buy;
   if (STN_OF[id]) ST[id].t = 99;
+  if (first && !STN_OF[id] && EVS[id]) evQ.push(id);
   recalc(); SFX.build();
-  if (first) toast(({part:'パートさんが来てくれた！\nわる芋をポイッとしてくれるよ', air:'エアはじき機を置いた！\nシュッとはじくよ', hatake:'いも畑ができた！\n芋がたくさん流れてくる', robo:'選別ロボが動きだした！'})[id] || `${b.name}ができた！`, 'new');
+  if (first) toast(({part:'パートさんが来てくれた！\n点線から下のわる芋をポイッとしてくれるよ', air:'エアはじき機を置いた！\nシュッとはじくよ', hatake:'いも畑ができた！\n芋がたくさん流れてくる', robo:'選別ロボが動きだした！'})[id] || `${b.name}ができた！\nなにか来るかも…？`, 'new');
   renderShop(); const r = document.getElementById('b-' + id); if (r){ restart(r, 'bought'); r.focus({preventScroll:true}); }
   checkGoal(); save();
 }
