@@ -22,6 +22,12 @@ const KINDS = {
   kusari: {name:'くさりかけいも', cat:'bad',  farm:0, desc:'においが少しあやしい。本人もうすうす気づいている。'},
   ishi:   {name:'いしころ',       cat:'bad',  farm:0, desc:'じゃがいものふりをしている石。わりと上手。'},
   tsuchi: {name:'つちだんご',     cat:'bad',  farm:1, desc:'土のかたまり。わってみたけど、いもは入っていなかった。'},
+  mushi:  {name:'むしくいいも',   cat:'bad',  farm:1, desc:'だれかが先に食べていた。穴の中から、小さな声がする。'},
+  kabi:   {name:'カビいも',       cat:'bad',  farm:2, desc:'ふわふわの何かが生えてきた。本人はちょっと気に入っている。'},
+  shiwa:  {name:'しわしわいも',   cat:'bad',  farm:3, desc:'日なたで寝すぎて、からからに。お水をあげても、もうおそい。'},
+  moekasu:{name:'もえかすいし',   cat:'bad',  farm:4, desc:'流れ星の燃えかす。ねがいごとは、もう売り切れ。'},
+  koge:   {name:'こげいも',       cat:'bad',  farm:7, desc:'オーブンに入れたまま、わすれられていた。中はほくほく、外はまっくろ。'},
+  garakuta:{name:'がらくた',      cat:'bad',  farm:10, desc:'いものふりをしている部品。ときどきカチカチ鳴る。'},
   heart:  {name:'ハートいも',     cat:'rare', star:2, farm:0, desc:'ハートの形。だれかに渡したかったらしいが、相手はおしえてくれない。'},
   futago: {name:'ふたごいも',     cat:'rare', star:2, farm:0, desc:'くっついて育った。どっちが兄かで、ときどきもめる。'},
   niko:   {name:'にこにこいも',   cat:'rare', star:2, farm:0, desc:'なぜかずっとにこにこしている。理由はきかないであげてほしい。'},
@@ -127,7 +133,8 @@ const ORDER = Object.keys(KINDS);
 const FARMS = ['はじまりの畑','やまの畑','ふしぎな畑','うみべの畑','星ふる畑','黄金の畑','宝石の畑','おかしの畑','どうぶつの畑','宇宙の畑','からくりの畑','伝説の畑'];
 const FARM_IDS = ['farm1','farm2','farm3','farm4','farm5','farm6','farm7','farm8','farm9','farm10','farm11'];
 const GOOD_W = {futsu:5, maru:3, noppo:2, aka:2.5, chibi:2};
-const BAD_W  = {me:3, kusari:3, ishi:1.5, tsuchi:2.5};
+/* わる芋：畑がふえると、わる芋もふえる（ver 3.0） */
+const BAD_W  = {me:3, kusari:3, ishi:1.5, tsuchi:2.5, mushi:2.5, kabi:2.5, shiwa:2.5, moekasu:2, koge:2.5, garakuta:2};
 const RARE_W = {heart:10, futago:10, niko:10, kin:1.5, nemuri:10, shikaku:3.5, deka:3.5, hoshi:3.5, donut:3.5, niji:.8,
   yaki:10, mitsugo:10, hige:3.5, murasaki:10, yuki:3.5, kinoko:10, onigiri:3.5, tsuki:3.5, obake:3.5, kagami:10, ouji:1.2,
   umi:10, kai:3.5, shizuku:10, tako:3.5, shinju:1.2, hoshizora:3.5, sakura:3.5, tenshi:1.2, maboroshi:.25,
@@ -138,7 +145,7 @@ const RARE_W = {heart:10, futago:10, niko:10, kin:1.5, nemuri:10, shikaku:3.5, d
   kasei:10, inseki:10, dosei:3.5, suisei:3.5, uchujin:3.5, ufo:1.2, eisei:1.2, taiyou:.25, ginga:.25, blackhole:.12,
   zenmai:10, denchi:10, haguruma:3.5, jishaku:3.5, denkyu:3.5, robot:1.2, kikansha:1.2, rocket:.25, orgel:.25, tokitome:.12,
   yousei:3.5, oni:3.5, seirei:1.2, unicorn:1.2, seiken:.25, mahou:.25, dragon:.12, fushichou:.12, imoou:.04, densetsu:.04};
-const BAD_RATE = .24;
+const BAD_BASE = .26, BAD_K = 1.2;
 const RARE_SEC = {2:10, 3:30, 4:60, 5:180, 6:900, 7:3600}, RARE_MIN = {2:20, 3:60, 4:200, 5:1000, 6:1e6, 7:1e8};
 const GROW = 1.17, AWAY_RATE = .1, AWAY_MAX = 8*3600;
 
@@ -190,11 +197,14 @@ const TIERS = {
 };
 const TIER_PRE = ['金の', 'ダイヤの', '銀河の', '伝説の', '神話の', '夢の', '無限の', '究極の'];
 const TIER_NEED = [1, 5, 25, 50, 100, 150, 200, 250, 300, 350, 400, 450], TIER_COST = [10, 50, 500, 5000, 5e5, 5e7, 5e9, 5e11, 5e13, 5e15, 5e17, 5e19];
+/* スタッフ（ver 3.0）：持ち場はベルトの下のほう（G.zoneY から下）。sp＝ふつうのあいだ・min＝ぎっしりのときのあいだ（入りきらない分は ×数） */
 const STN = [
-  {b:'part', side:-1, base:7.0, reach:10, speak:'ポイッ', cap:8, sp:12},
-  {b:'air',  side: 1, base:4.5, reach:10, speak:'シュッ', cap:5, sp:14},
-  {b:'robo', side:-1, base:2.4, reach:11, speak:'ガシッ', cap:3, sp:16},
+  {b:'part', side:-1, base:7.0, reach:10, speak:'ポイッ', sp:12, min:5},
+  {b:'air',  side: 1, base:4.5, reach:10, speak:'シュッ', sp:14, min:6},
+  {b:'robo', side:-1, base:2.4, reach:11, speak:'ガシッ', sp:16, min:7},
 ];
+/* 人数・台数の段：10・25・50・100 で見た目が変わる */
+const stLv = n => n >= 100 ? 4 : n >= 50 ? 3 : n >= 25 ? 2 : n >= 10 ? 1 : 0;
 const STN_OF = Object.fromEntries(STN.map(s => [s.b, s]));
 const UPG = [];
 for (const b of BLD) TIER_NEED.forEach((need, i) => UPG.push({id:b.id + (i+1), name:i < 4 ? TIERS[b.id][i] : TIER_PRE[i-4] + b.name, icon:b.id, tier:i+1, cost:b.cost*TIER_COST[i],
@@ -396,6 +406,16 @@ const ACH = [
   {id:'goals', name:'めあてコンプリート', d:'めあてをぜんぶ達成する',       v:() => S.goal, n:GOALS.length},
   {id:'cmp',   name:'おわびの菓子折り',   d:'クレームを10回もらう',         v:() => S.stats.complaints, n:10},
   {id:'miss',  name:'うっかりさん',       d:'いい芋を10回はじいちゃう',     v:() => S.stats.misses, n:10},
+  /* ver 3.0：わる芋ラッシュ・おきゃくさん */
+  {id:'rush1', name:'ラッシュをのりきった', d:'わる芋ラッシュを1回のりきる',      v:() => S.stats.rushes, n:1},
+  {id:'rush2', name:'ラッシュなれっこ',     d:'わる芋ラッシュを10回のりきる',     v:() => S.stats.rushes, n:10},
+  {id:'rush3', name:'ラッシュのぬし',       d:'わる芋ラッシュを50回のりきる',     v:() => S.stats.rushes, n:50},
+  {id:'rushb1', name:'ポイポイの嵐',        d:'1回のラッシュで、手で15こポイッ',  v:() => S.stats.rushBest, n:15},
+  {id:'rushb2', name:'ポイッの竜巻',        d:'1回のラッシュで、手で30こポイッ',  v:() => S.stats.rushBest, n:30},
+  {id:'visit1', name:'いらっしゃい',        d:'おきゃくさんを1回タップする',      v:() => S.stats.visits, n:1},
+  {id:'visit2', name:'顔なじみ',            d:'おきゃくさんを30回タップする',     v:() => S.stats.visits, n:30},
+  {id:'visit3', name:'みんなのいも工場',    d:'おきゃくさんを200回タップする',    v:() => S.stats.visits, n:200},
+  {id:'evall', name:'ぜんぶ見た',           d:'おきゃくさんを ぜんぶのしゅるい見る', v:() => Object.keys(S.evSeen).length, n:BLD.filter(b => !STN_OF[b.id]).length},
 ];
 {
   const add = (id, name, d, v, n, f) => ACH.push({id, name, d, v, n, f});

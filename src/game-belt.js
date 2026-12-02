@@ -3,8 +3,20 @@ let pots = [], flies = [], parts = [], coinsFly = [], texts = [], ripples = [];
 let T = 0, beltOff = 0, spawnT = .3, feverT = 0, shake = 0, flashBad = 0, lampT = 0, lampGood = true, streamT = 0, goalT = 0, saveT = 0, achT = 0, bumpT = -1;
 const walletEl = $('wallet');
 const ST = {part:{t:0, anim:0, tx:0, ty:0, who:0}, air:{t:0, anim:0, tx:0, ty:0, who:0}, robo:{t:0, anim:0, tx:0, ty:0, who:0}};
-/* 施設の人や機械は、やとった数だけ通路にならぶ（cap まで）。1人目がいつもの場所、あとは上下に交互 */
-function stYs(b){ const s = STN_OF[b], n = Math.min(S.bld[b] || 0, s.cap), ys = []; for (let i = 0; i < n; i++){ const k = i ? (i % 2 ? -1 : 1)*Math.ceil(i/2) : 0; ys.push(G.st[b] + k*s.sp); } return ys; }
+/* スタッフの持ち場（足もとの y の上と下）。左の通路は パートさん（上）と ロボ（下）、右の通路は エアはじき機（ver 3.0） */
+function stZone(b){
+  const lo = Math.min(G.gateY - 6, (POS.dockTop || G.gateY) - 3), z = G.zoneY;
+  if (b === 'air') return [z + 9, Math.max(z + 9, lo - 8)];
+  const mid = Math.round(z + (lo - z)*.58);
+  return b === 'part' ? [z + 17, Math.max(z + 17, mid)] : [mid + 12, Math.max(mid + 12, lo - 4)];
+}
+/* やとった数だけ通路にならぶ。多いと あいだをつめて ぎっしり（min まで）。入りきらない分は ×数 で出す */
+function stYs(b){
+  const s = STN_OF[b], n = S.bld[b] || 0, [a, z] = stZone(b), vis = Math.min(n, Math.floor((z - a)/s.min) + 1), ys = [];
+  const sp = vis > 1 ? Math.min(s.sp, (z - a)/(vis - 1)) : 0;
+  for (let i = 0; i < vis; i++) ys.push(Math.round(a + i*sp));
+  return ys;
+}
 let titleOn = true;
 
 function pickW(table){
@@ -14,18 +26,19 @@ function pickW(table){
   return list[list.length - 1][0];
 }
 function pickKind(){
-  if (Math.random() < D.rareChance) return pickW(RARE_W);
-  if (Math.random() < BAD_RATE) return pickW(BAD_W);
+  const r = Math.random();
+  if (r < D.rareChance) return pickW(RARE_W);
+  if (r < D.rareChance + D.badChance) return pickW(BAD_W);
   return pickW(GOOD_W);
 }
 function newPot(kind, x, y){ const [w, h] = ART.size(kind); return {kind, x, y, w, h, bo:Math.random()*5, bp:2.4 + Math.random()*2.8}; }
 let tutPot = null, tutSpawnN = 0;
 /* はじめのゆっくり：かせいだ合計が1000円になるまで、ベルトはゆっくり・芋は少なめ（0→1でいつもの速さ） */
 function warm(){ return Math.min(1, Math.sqrt(Math.max(0, S.stats.earned)/1000)); }
-function spawn(){
-  let kind = pickKind();
+function spawn(force, rush){
+  let kind = force || pickKind();
   /* チュートリアル：はじめは ふつう芋2つ → 3つ目にわる芋（ポイッの練習）。それが済むまで、レア芋やほかのわる芋は出さない（ver 2.7：初手にレア芋が出て、レアの説明が先になることがあった） */
-  if (!titleOn && !(S.tut & 1)){ if (!tutPot && ++tutSpawnN >= 3) kind = 'me'; else if (KINDS[kind].cat !== 'good') kind = pickW(GOOD_W); }
+  if (!force && !titleOn && !(S.tut & 1)){ if (!tutPot && ++tutSpawnN >= 3) kind = 'me'; else if (KINDS[kind].cat !== 'good') kind = pickW(GOOD_W); }
   const p = newPot(kind, 0, 0), cat = KINDS[kind].cat;
   if (!titleOn && !tutPot && ((cat === 'bad' && !(S.tut & 1)) || (cat === 'rare' && !(S.tut & 2)))){ p.tut = cat; tutPot = p; }
   p.y = -p.h/2 - 1;
@@ -37,7 +50,7 @@ function spawn(){
     if (gap > bestGap){ bestGap = gap; best = x; }
     if (gap > 6) break;
   }
-  p.x = best; pots.push(p);
+  p.x = best; if (rush) p.rush = true; pots.push(p);
   if (KINDS[kind].cat === 'rare' && !titleOn) SFX.rareIn();
 }
 function register(kind){
@@ -54,6 +67,7 @@ function flyTo(p, tx, ty, d, done){ flies.push({kind:p.kind, x0:p.x, y0:p.y, tx,
 
 function tapAt(ax, ay){
   ripples.push({x:Math.round(ax), y:Math.round(ay), t:0});
+  if (evTap(ax, ay)) return;   /* おきゃくさんは芋より上に描くので、先に見る（ver 3.0） */
   let best = null, bd = 1e9;
   for (const p of pots){ const r = Math.max(p.w, p.h)/2 + 4, d = Math.hypot(p.x - ax, p.y - ay); if (d < r && d < bd){ bd = d; best = p; } }
   if (!best) return;
@@ -61,10 +75,12 @@ function tapAt(ax, ay){
   if (best === tutPot){ S.tut |= best.tut === 'bad' ? 1 : 2; tutPot = null; save(); }
   const k = KINDS[best.kind], side = best.x < (G.ix0 + G.ix1)/2 ? -1 : 1;
   if (k.cat === 'bad'){
-    const v = (D.flickBase + D.flickPct*D.rate)*F(); earn(v); S.stats.flicked++;
+    let v = (D.flickBase + D.flickPct*D.rate)*F();
+    if (rushT > 0){ v *= 2; rushHit++; rushGot += v; }
+    earn(v); S.stats.flicked++;
     const first = register(best.kind);
     flyOff(best, side); puff(best.x, best.y, '#ffffff', 6);
-    addText(best.x, best.y - best.h/2, 'ポイッ +' + fmtR(v), '#ffffff');
+    addText(best.x, best.y - best.h/2, (rushT > 0 ? 'ポイッ×2 +' : 'ポイッ +') + fmtR(v), rushT > 0 ? '#ffd0a0' : '#ffffff');
     SFX.pop(); shake = Math.max(shake, .06);
     if (first) zukanNew(best.kind);
   } else if (k.cat === 'rare'){
@@ -87,6 +103,7 @@ function ship(p, demo){
   if (demo) return;
   const k = KINDS[p.kind], x = clamp(p.x, G.ix0 + 14, G.ix1 - 14), y = G.gateY;
   if (k.cat === 'bad'){
+    if (p.rush) return;   /* ラッシュのわる芋は、のがしてもクレームにならない */
     const pen = Math.max(2, Math.round(D.linePrice*3 + D.rate));
     S.coins = Math.max(0, S.coins - pen); S.stats.complaints++;
     addText(x, y - 4, 'クレーム -' + fmt(pen), '#ff8a75');
@@ -94,7 +111,7 @@ function ship(p, demo){
   } else {
     const v = D.linePrice*F(); earn(v); S.stats.shipped++;
     if (coinsFly.length < 28) coinsFly.push({x0:x, y0:y + 4, t:0, d:.55 + Math.random()*.2, dir:Math.random() < .5 ? -1 : 1, ph:Math.random()*4});
-    lampT = .2; lampGood = true;
+    lampT = .2; lampGood = true; popProduct();
     if (k.cat === 'good'){ if (register(p.kind)) zukanNew(p.kind); }
     else { toast(`${k.name}が出荷されちゃった…`); addText(x, y - 14, 'のがした…', '#dfe7e1'); }
   }
@@ -135,7 +152,7 @@ function beltTick(dt){
     st.t = Math.min(st.t + dt, 60);
     if (st.t < stCd(s.b)) continue;
     const ys = stYs(s.b); let best = null, bd = 1e9, who = 0;
-    for (const p of pots){ if (p.dead || p.tut || KINDS[p.kind].cat !== 'bad') continue; for (let i = 0; i < ys.length; i++){ const d = Math.abs(p.y - ys[i]); if (d < s.reach && d < bd){ bd = d; best = p; who = i; } } }
+    for (const p of pots){ if (p.dead || p.tut || p.y < G.zoneY || KINDS[p.kind].cat !== 'bad') continue; for (let i = 0; i < ys.length; i++){ const d = Math.abs(p.y - ys[i]); if (d < s.reach && d < bd){ bd = d; best = p; who = i; } } }
     if (!best) continue;
     st.who = who; st.t = 0; st.anim = s.b === 'robo' ? .36 : .3; st.tx = best.x; st.ty = best.y; best.dead = true;
     flyOff(best, s.side); puff(best.x, best.y, '#ffffff', 4);
@@ -147,6 +164,7 @@ function beltTick(dt){
     }
   }
   pots = pots.filter(p => !p.dead);
+  if (!demo){ rushTick(dt); evTick(dt); }
 }
 function tutStopY(){ return Math.round(AH*.46); }
 function fxTick(dt){
@@ -163,6 +181,7 @@ function fxTick(dt){
   texts = texts.filter(t => t.life < t.max);
   for (const r of ripples) r.t += dt;
   ripples = ripples.filter(r => r.t < .22);
+  prodTick(dt);
   shake = Math.max(0, shake - dt); flashBad = Math.max(0, flashBad - dt); lampT = Math.max(0, lampT - dt);
 }
 function econTick(dt){
@@ -219,18 +238,20 @@ function arm(x0, y0, x1, y1){
 }
 function drawStations(){
   const order = ys => ys.map((y, i) => [y, i]).sort((a, b) => a[0] - b[0]);
+  /* ぎっしりのときは、1人おきに少し横にずらす（人だかりに見える） */
   if (S.bld.part){
-    const st = ST.part, x = G.x0 - 16;
-    for (const [y, i] of order(stYs('part'))){
-      const act = st.anim > 0 && st.who === i, bob = ((T*2 + i*.37) | 0) % 2;
-      lc.fillStyle = '#15171c'; lc.fillRect(x + 4, y + 3, 12, 4); lc.fillStyle = '#8a93a1'; lc.fillRect(x + 5, y + 3, 10, 1); lc.fillStyle = '#5c6370'; lc.fillRect(x + 5, y + 4, 10, 2);
-      lc.drawImage(ART.worker(act ? 1 : 0), x, y - 16 + (act ? 0 : bob));
+    const st = ST.part, ys = stYs('part'), lv = stLv(S.bld.part), tight = ys.length > 1 && ys[1] - ys[0] < 10;
+    for (const [y, i] of order(ys)){
+      const act = st.anim > 0 && st.who === i, bob = ((T*2 + i*.37) | 0) % 2, x = G.x0 - 18 + (tight && i % 2 ? 2 : 0), ld = lv >= 1 && i === ys.length - 1;
+      if (!tight || i === ys.length - 1){ lc.fillStyle = '#15171c'; lc.fillRect(x + 4, y + 3, 12, 4); lc.fillStyle = '#8a93a1'; lc.fillRect(x + 5, y + 3, 10, 1); lc.fillStyle = '#5c6370'; lc.fillRect(x + 5, y + 4, 10, 2); }
+      lc.drawImage(ART.worker(act ? 1 : 0, lv, ld ? 1 : 0), x, y - 16 + (act ? 0 : bob));
     }
   }
   if (S.bld.air){
-    const st = ST.air, x = G.x1 - 3;
-    for (const [y, i] of order(stYs('air'))){
-      lc.drawImage(ART.airBox(), x, y - 9);
+    const st = ST.air, ys = stYs('air'), lv = stLv(S.bld.air), tight = ys.length > 1 && ys[1] - ys[0] < 10;
+    for (const [y, i] of order(ys)){
+      const x = G.x1 - 3 + (tight && i % 2 ? 2 : 0);
+      lc.drawImage(ART.airBox(lv), x, y - 9);
       if (st.anim > 0 && st.who === i){
         const k = 1 - st.anim/.3, nx = x + 1, len = Math.max(4, (nx - st.tx)*Math.min(1, k*1.6));
         lc.globalAlpha = Math.min(1, st.anim/.15); lc.fillStyle = '#dff6ff';
@@ -240,13 +261,15 @@ function drawStations(){
     }
   }
   if (S.bld.robo){
-    const st = ST.robo, x = G.x0 - 15;
-    for (const [y, i] of order(stYs('robo'))){
-      const pvx = x + 8, pvy = y - 3;
+    const st = ST.robo, ys = stYs('robo'), lv = stLv(S.bld.robo), tight = ys.length > 1 && ys[1] - ys[0] < 15;
+    for (const [y, i] of order(ys)){
+      const x = G.x0 - 17 + (tight && i % 2 ? 2 : 0), pvx = x + 8, pvy = y - 3;
       let ex = pvx + 10, ey = pvy - 3;
       if (st.anim > 0 && st.who === i){ const k = Math.sin(Math.PI*(1 - st.anim/.36)); ex = pvx + 10 + (st.tx - pvx - 10)*k; ey = pvy - 3 + (st.ty - pvy + 3)*k; }
       const mx = (pvx + ex)/2, my = Math.min(pvy, ey) - 7;
-      lc.drawImage(ART.roboBase(), x, y - 9);
+      lc.drawImage(ART.roboBase(lv), x, y - 9);
+      /* ぎっしりのときは、動いている1台といちばん前の1台だけ うでをのばす（ほかは たたんでいる） */
+      if (tight && !(st.anim > 0 && st.who === i) && i !== ys.length - 1){ lc.fillStyle = '#2a1d12'; lc.fillRect(pvx - 1, pvy - 4, 3, 4); lc.fillStyle = '#f2c230'; lc.fillRect(pvx, pvy - 3, 1, 2); continue; }
       arm(pvx, pvy, mx, my); arm(mx, my, ex, ey);
       lc.fillStyle = '#2a1d12'; lc.fillRect(Math.round(ex), Math.round(ey) - 3, 3, 7); lc.fillStyle = '#c9cfd8'; lc.fillRect(Math.round(ex) + 1, Math.round(ey) - 2, 1, 2); lc.fillRect(Math.round(ex) + 1, Math.round(ey) + 1, 1, 2);
       lc.fillStyle = '#4fd8f5'; lc.fillRect(Math.round(mx), Math.round(my), 1, 1);
@@ -265,7 +288,7 @@ function ring(cx, cy, r){
 }
 function drawScene(){
   lc.drawImage(statCv, 0, 0);
-  drawBelt();
+  drawBelt(); drawRush(); drawZone(); drawPanels();
   lc.globalAlpha = .42; for (const p of pots) lc.drawImage(ART.shadow(p.kind), Math.round(p.x - p.w/2) + 1, Math.round(p.y - p.h/2) + 2); lc.globalAlpha = 1;
   for (const p of pots) drawPot(p);
   if (tutPot && tutPot.y > 0){
@@ -274,6 +297,7 @@ function drawScene(){
     lc.drawImage(f, Math.round(q.x - f.width/2), Math.round(q.y - q.h/2 - f.height - 1 - bob*2));
   }
   drawStations();
+  drawEvents();
   for (const f of flies) drawFly(f);
   lc.fillStyle = 'rgba(255,255,255,.7)'; for (const r of ripples) ring(r.x, r.y, 2 + Math.round(r.t*40));
   for (const p of parts){ lc.globalAlpha = 1 - p.life/p.max; lc.fillStyle = p.col; lc.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }
@@ -281,6 +305,7 @@ function drawScene(){
   lc.drawImage(topCv, 0, 0);
   lc.drawImage(gateCv, 0, G.gateY);
   const lampOn = lampT > 0 && ((lampT*20) | 0) % 2 === 0;
+  drawProds();
   for (const [lx, ly] of [G.lampL, G.lampR]){ lc.fillStyle = lampOn ? (lampGood ? '#7cf27c' : '#ff6a55') : (lampGood ? '#2f6b2f' : '#6b2f2a'); lc.fillRect(lx, G.gateY + ly, 3, 3); if (lampOn){ lc.fillStyle = '#ffffff'; lc.fillRect(lx, G.gateY + ly, 1, 1); } }
   if (flashBad > 0){ lc.globalAlpha = Math.min(1, flashBad/.4); lc.drawImage(redCv, 0, G.gateY - 64); lc.globalAlpha = 1; }
   for (const c of coinsFly){
@@ -300,9 +325,9 @@ function drawOverlay(){
   ctx.fillText('出荷', Math.round(G.plateX*A), Math.round((G.gateY + G.plateY)*A));
   if (!titleOn){
     const lab = [];
-    for (const s0 of STN){ const n = (S.bld[s0.b] || 0) - s0.cap; if (n <= 0) continue; const ys = stYs(s0.b), top = Math.min(...ys), bot = Math.max(...ys);
-      lab.push(s0.b === 'part' ? [G.x0 - 7, top - 20, n] : s0.b === 'air' ? [G.x1 + 6, top - 14, n] : [G.x0 - 7, bot + 8, n]); }
-    for (const [x0, y, n] of lab){ const s = '+' + fmt(n), hw = (8 + 4*(s.length - 1))/A + 2, x = clamp(x0, hw, AW - hw); ctx.lineWidth = 4; ctx.strokeStyle = '#1a120c'; ctx.strokeText(s, Math.round(x*A), Math.round(y*A)); ctx.fillStyle = '#fff3d0'; ctx.fillText(s, Math.round(x*A), Math.round(y*A)); }
+    for (const s0 of STN){ const n = S.bld[s0.b] || 0, ys = stYs(s0.b); if (!n || n <= ys.length) continue; const top = Math.min(...ys);
+      lab.push(s0.b === 'part' ? [G.x0 - 9, top - 20, n] : s0.b === 'air' ? [G.x1 + 7, top - 14, n] : [G.x0 - 9, Math.round((top + Math.max(...ys))/2) - 4, n]); }
+    for (const [x0, y, n] of lab){ const s = '×' + fmt(n), hw = (8 + 4*(s.length - 1))/A + 2, x = clamp(x0, hw, AW - hw); ctx.lineWidth = 4; ctx.strokeStyle = '#1a120c'; ctx.strokeText(s, Math.round(x*A), Math.round(y*A)); ctx.fillStyle = '#fff3d0'; ctx.fillText(s, Math.round(x*A), Math.round(y*A)); }
   }
   if (tutPot && tutPot.y > 0 && !titleOn){
     const q = tutPot, s = q.tut === 'bad' ? 'タップでポイッ！' : 'キラキラはタップでゲット！', hw = s.length*8/A + 2;

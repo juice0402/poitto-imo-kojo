@@ -175,7 +175,8 @@ function showAway(){
   $('awayModal').hidden = false; $('awayModal').querySelector('.mpanel').focus({preventScroll:true}); SFX.upg();
 }
 function takeAway(){
-  if (!awayPend) return;
+  /* うけとる物がなくても、窓はかならず閉じる（窓だけ残ってベルトが止まったままにならないように・ver 3.0） */
+  if (!awayPend){ $('awayModal').hidden = true; return; }
   earn(awayPend.amt); S.stats.away++; S.stats.awayEarned += awayPend.amt; awayPend = null;
   $('awayModal').hidden = true; SFX.get(); restart($('wallet'), 'bump'); checkAch(); save();
 }
@@ -264,8 +265,9 @@ function buyBld(id){
   const first = S.bld[id] === 0;
   S.coins -= cost; disp = S.coins; S.bld[id] += S.buy; S.stats.blds += S.buy;
   if (STN_OF[id]) ST[id].t = 99;
+  if (first && !STN_OF[id] && EVS[id]) evQ.push(id);
   recalc(); SFX.build();
-  if (first) toast(({part:'パートさんが来てくれた！\nわる芋をポイッとしてくれるよ', air:'エアはじき機を置いた！\nシュッとはじくよ', hatake:'いも畑ができた！\n芋がたくさん流れてくる', robo:'選別ロボが動きだした！'})[id] || `${b.name}ができた！`, 'new');
+  if (first) toast(({part:'パートさんが来てくれた！\n点線から下のわる芋をポイッとしてくれるよ', air:'エアはじき機を置いた！\nシュッとはじくよ', hatake:'いも畑ができた！\n芋がたくさん流れてくる', robo:'選別ロボが動きだした！'})[id] || `${b.name}ができた！\nなにか来るかも…？`, 'new');
   renderShop(); const r = document.getElementById('b-' + id); if (r){ restart(r, 'bought'); r.focus({preventScroll:true}); }
   checkGoal(); save();
 }

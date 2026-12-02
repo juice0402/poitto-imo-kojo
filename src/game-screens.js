@@ -152,13 +152,17 @@ $('title').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key ===
 
 /* ---------- はじまり ---------- */
 let last = 0;
+/* 1コマの中でエラーが出ても、次のコマはかならず動かす（とちゅうで止まって進めなくならないように・ver 3.0） */
+let frameErr = 0;
 function frame(now){
-  const dt = Math.min(.05, (now - (last || now))/1000); last = now;
-  T += dt;
-  econTick(dt);
-  if (!paused()) beltTick(dt);
-  fxTick(dt);
-  draw(); hudTick(dt);
+  try {
+    const dt = Math.min(.05, (now - (last || now))/1000); last = now;
+    T += dt;
+    econTick(dt);
+    if (!paused()) beltTick(dt);
+    fxTick(dt);
+    draw(); hudTick(dt);
+  } catch (e){ if (frameErr++ < 5) console.error(e); }
   requestAnimationFrame(frame);
 }
 function start(data){

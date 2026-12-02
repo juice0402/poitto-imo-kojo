@@ -429,9 +429,11 @@ button.qnote.open:active:not([aria-disabled="true"]){transform:none}
     <h2 id="helpTitle">あそびかた</h2>
     <div class="hrows">
       <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-pot="futsu" alt=""></span><div><b>ふつうの芋</b><span>そのまま流すと出荷されて、お金になる</span></div></div>
-      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-pot="me" alt=""></span><div><b>わる芋（芽・くさり・石）</b><span>タップでポイッ。出荷するとクレームでお金がへる</span></div></div>
+      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-pot="me" alt=""></span><div><b>わる芋（芽・くさり・石など）</b><span>タップでポイッ。出荷するとクレームでお金がへる</span></div></div>
       <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-pot="heart" alt=""></span><div><b>キラキラはレア芋</b><span>タップでゲット。金と虹の芋はフィーバー！</span></div></div>
       <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-icon="factory" alt=""></span><div><b>工場をそだてる</b><span>施設を建てると、自動で選別してくれて、毎秒お金が入る</span></div></div>
+      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-pot="kusari" alt=""></span><div><b>わる芋ラッシュ</b><span>ときどき わる芋がどっと来る。手でポイッすると2倍</span></div></div>
+      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-icon="truck" alt=""></span><div><b>おきゃくさん</b><span>施設を建てると、ときどき何かがやって来る。タップでおまけ</span></div></div>
       <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-icon="trophy" alt=""></span><div><b>実績をあつめる</b><span>1つにつき生産 +1%。留守のあいだも少しかせぐよ</span></div></div>
       <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-icon="seed" alt=""></span><div><b>転生する</b><span>たくさんかせいだら工場をたたんで「いもの種」に。ずっと生産アップ</span></div></div>
     </div>
@@ -488,7 +490,7 @@ button.qnote.open:active:not([aria-disabled="true"]){transform:none}
   <div class="logo"><span class="l1">ぽいっと！</span><span class="l2">いも工場</span></div>
   <div class="tpots" id="tpots"></div>
   <p class="tap">タップしてはじめる</p>
-  <p class="tver">ver 2.9</p>
+  <p class="tver">ver 3.0</p>
 </div>
 
 <script>
@@ -644,6 +646,12 @@ const POT = {
   kusari: {w:18,h:15, rx:7.5, ry:6.0, wob:.07, ph:1.7, pal:'mud', face:'dizzy', extra:'rot'},
   ishi:   {w:17,h:14, shape:'poly', pal:'stone', face:'poker', extra:'crack', pts:[[1.6,6.2],[4.2,2.0],[10,1.1],[14.6,2.8],[15.6,7.6],[13.2,12.6],[6.2,13.0],[1.4,10.4]]},
   tsuchi: {w:17,h:15, rx:7.0, ry:5.9, wob:.13, ph:.9, pal:'dirt', face:'peek', extra:'specks'},
+  mushi:  {w:18,h:17, cy:9.6, rx:7.4, ry:5.9, wob:.06, ph:2.1, pal:'tan', face:'sweat', extra:'holes'},
+  kabi:   {w:18,h:15, rx:7.5, ry:6.0, wob:.08, ph:.4, pal:'pale', face:'worry', extra:'mold'},
+  shiwa:  {w:16,h:14, rx:6.4, ry:5.4, wob:.16, ph:1.3, pal:'pale', face:'tiny', extra:'wrinkle'},
+  moekasu:{w:17,h:15, shape:'poly', pal:'rock', face:'sleep', extra:'cinder', pts:[[1.4,7.0],[3.8,2.4],[9.4,1.2],[14.2,3.4],[15.6,8.4],[12.4,13.2],[5.6,13.4],[1.6,10.8]]},
+  koge:   {w:18,h:18, cy:10.8, rx:7.6, ry:6.0, wob:.07, ph:2.6, pal:'choco', face:'dizzy', extra:['burnt', 'steam']},
+  garakuta:{w:17,h:17, shape:'gear', n:6, r:7.6, pal:'stone', face:'poker', extra:'rust'},
   heart:  {w:18,h:18, cy:8.4, shape:'heart', pal:'tan', face:'happy', fy:-.4},
   futago: {w:21,h:15, shape:'twin', pal:'tan', face:'twin'},
   niko:   {w:18,h:15, rx:7.6, ry:6.0, wob:.04, ph:2.4, pal:'pale', face:'grin', fy:-1},
@@ -1167,8 +1175,15 @@ function potatoPB(kind, blink){
   const at = (dx, dy, c, w = 1, h = 1) => pb.rect(Math.floor(S.cx + dx), Math.floor(S.cy + dy), w, h, c, 'body');
   if (sp.extra === 'rot'){ at(-6, 1.5, '#57522a', 2, 2); at(-6, 1.5, '#6b6533'); at(4, -4.5, '#4e5828', 2, 1); at(1, 4.5, '#57522a'); at(-3, -4.5, '#4e5828'); }
   if (sp.extra === 'crack'){ at(3.5, -4, '#4a4e56'); at(4.5, -3, '#4a4e56'); at(3.5, -2, '#4a4e56'); at(4.5, -4, '#d6d9de'); at(-4.5, 3, '#6a6f79'); at(3, 4, '#6a6f79'); at(-1.5, -4.5, '#d6d9de'); }
+  /* ver 3.0 の わる芋のかざり */
+  if (sp.extra === 'holes'){ for (const [dx, dy] of [[-4, -1], [2.5, 2.5], [-1, 3.5]]){ at(dx, dy, '#4a2410', 2, 1); at(dx, dy + 1, '#7a4420'); } const x = Math.floor(S.cx + 3), y = Math.floor(S.cy - S.hy) - 1; pb.set(x, y + 1, '#4a2410', 'fx'); pb.set(x, y, '#f4a6b8', 'fx'); pb.set(x + 1, y - 1, '#f4a6b8', 'fx'); pb.set(x + 2, y - 1, '#d0708a', 'fx'); pb.set(x + 3, y, '#d0708a', 'fx'); pb.set(x + 2, y - 2, '#1b2230', 'fx'); pb.set(x + 1, y - 2, '#f4a6b8', 'fx'); }
+  if (sp.extra === 'mold'){ for (const [dx, dy, w] of [[-5, -2, 2], [2, -4, 3], [3, 1.5, 2], [-3, 3, 2]]){ at(dx, dy, '#a9bd8c', w, 1); at(dx, dy + 1, '#cfdcb8', Math.max(1, w - 1), 1); } at(-4.5, -3, '#f1f6e6'); at(3.5, -5, '#f1f6e6'); at(4, 1, '#f1f6e6'); }
+  if (sp.extra === 'wrinkle'){ for (const [dx, dy] of [[-4, -2], [-3, -1], [1, -3], [2, -2], [3, -3], [-2, 2], [-1, 3], [2, 1.5], [3, 2.5]]) at(dx, dy, '#a8703a'); }
+  if (sp.extra === 'cinder'){ for (const [dx, dy, c] of [[2.5, -3, '#3a3d44'], [3.5, -2, '#3a3d44'], [3.5, -1, '#ff8a3a'], [-4, 2, '#3a3d44'], [-3, 3, '#ff8a3a'], [-1, -4, '#ffd166'], [5, 2.5, '#3a3d44']]) at(dx, dy, c); }
+  if ([].concat(sp.extra).includes('burnt')){ for (const [dx, dy, w] of [[-5, -1, 3], [1, -4, 4], [2, 1, 3], [-3, 3, 4], [4.5, -1, 2]]) at(dx, dy, '#2a140a', w, 1); at(-4, -2, '#1a0a04'); at(3, 2, '#1a0a04'); }
+  if (sp.extra === 'rust'){ for (const [dx, dy] of [[-3, -3], [3, 2], [-1, 4], [4, -3]]) at(dx, dy, '#b0673a'); at(-2, -3, '#d48a52'); at(2, 3, '#8a4a28'); }
   if (sp.extra === 'specks'){ for (const [dx, dy] of [[-5.5, .5], [-3.5, 3.5], [3.5, -3.5], [4.5, 2.5], [.5, 4.5], [-1.5, -4.5]]) at(dx, dy, '#a37a4c'); at(5.5, -.5, '#8e939c'); at(-4.5, -2.5, '#8e939c'); }
-  if (sp.extra === 'steam') for (const [dx, h] of [[-4, 3], [0, 4], [4, 3]]){ const x = Math.floor(S.cx + dx), top = Math.floor(S.cy - S.hy) - 1; for (let i = 0; i < h; i++) pb.set(x + ((i % 2) ? 1 : 0), top - i, i === h - 1 ? '#ffffff' : '#efe4d4', 'fx'); }
+  if ([].concat(sp.extra).includes('steam')) for (const [dx, h] of [[-4, 3], [0, 4], [4, 3]]){ const x = Math.floor(S.cx + dx), top = Math.floor(S.cy - S.hy) - 1; for (let i = 0; i < h; i++) pb.set(x + ((i % 2) ? 1 : 0), top - i, i === h - 1 ? '#ffffff' : '#efe4d4', 'fx'); }
   if (sp.extra === 'snow') for (const [dx, dy] of [[-4, -3], [3, -4], [4.5, 2], [-4.5, 2.5], [0, 4.5]]) at(dx, dy, '#b9cde8');
   if (sp.extra === 'mirror'){ for (const [dx, dy] of [[-5, -1], [-4, -2], [-3, -3], [-4, 1], [-3, 0], [-2, -1], [-1, -2]]) at(dx, dy, WHITE); }
   if (sp.extra === 'wave') for (let x = 0; x < W; x++){ const y = Math.round(S.cy + 3.4 + Math.sin(x*1.15)*.8); if (ins(x, y) && ins(x, y + 1)) pb.set(x, y, '#e4f5ff', 'body'); }
@@ -1180,6 +1195,157 @@ function potatoPB(kind, blink){
   return (potCache[key] = pb);
 }
 
+/* ---------- 施設の景色の絵（ver 3.0） ----------
+   item(id)：出荷口から出てくる品物（施設ごと・12×12）
+   scn(name, f)：施設のイベントの絵（f はコマ。0 と 1） */
+function item(id){
+  const p = new PB(12, 12);
+  switch (id){
+    case 'hatake':  /* いもの袋 */
+      p.ell(6, 7.4, 4.3, 3.7, '#c9a26a'); p.rect(4, 2, 4, 3, '#c9a26a'); p.rect(4, 4, 4, 1, '#7a5a2a');
+      p.disc(6, 1.8, 1.5, '#dea45b'); p.set(4, 6, '#e8cf9c'); p.set(3, 7, '#e8cf9c'); p.rect(5, 8, 3, 1, '#a8854e'); break;
+    case 'line2':   /* ダンボール */
+      p.rect(1, 3, 10, 7, '#d39a55'); p.rect(1, 3, 10, 1, '#e8b878'); p.rect(5, 3, 2, 7, '#eadab0'); p.rect(10, 4, 1, 6, '#a87038'); break;
+    case 'chips':   /* ポテチの袋 */
+      p.poly([[2, 1.5], [10, 1.5], [10.6, 10.5], [1.4, 10.5]], '#e2553f'); p.rect(2, 1, 8, 1, '#b8362a'); p.rect(2, 10, 8, 1, '#b8362a');
+      p.disc(6, 6, 2.4, '#ffd36a'); p.set(5, 5, '#fff0b0'); p.set(7, 7, '#d9a530'); p.rect(3, 2, 1, 6, '#ff8a75'); break;
+    case 'truck':   /* 木箱 */
+      p.rect(1, 3, 10, 7, '#b5763e'); p.rect(1, 3, 10, 1, '#d6995e'); p.rect(1, 6, 10, 1, '#8a5228'); p.line(2, 4, 9, 9, '#8a5228'); break;
+    case 'lab':     /* 試験管 */
+      p.rect(4, 1, 5, 1, '#b9cde8'); p.rect(5, 2, 3, 7, '#e6f2fb'); p.rect(5, 5, 3, 4, '#4fd86a'); p.disc(6.5, 9.2, 1.6, '#4fd86a'); p.set(6, 6, '#c9ffd6'); p.set(5, 2, '#ffffff'); break;
+    case 'sky':     /* 雲 */
+      p.disc(4, 7, 2.6, '#ffffff'); p.disc(7.4, 5.6, 3.2, '#ffffff'); p.disc(9.2, 7.8, 2.2, '#ffffff'); p.rect(2, 7, 8, 3, '#ffffff'); p.rect(2, 9, 8, 1, '#d6e4f2');
+      p.set(5, 7, EYE); p.set(8, 7, EYE); p.set(4, 8, PINK); p.set(9, 8, PINK); break;
+    case 'space':   /* 宇宙食のパック */
+      p.rect(3, 2, 6, 8, '#c9d0d8'); p.rect(3, 1, 6, 1, '#8d96a3'); p.rect(4, 5, 4, 3, '#4f8fe0'); p.set(6, 6, '#ffe27a'); p.rect(4, 2, 1, 2, '#ffffff'); p.rect(8, 3, 1, 7, '#a3abb7'); break;
+    case 'shrine':  /* お守り */
+      p.rect(3, 3, 6, 7, '#e2553f'); p.rect(5, 1, 2, 2, '#ffd23f'); p.rect(4, 5, 4, 3, '#fff3d0'); p.rect(5, 6, 2, 1, '#c43a2a'); p.rect(8, 4, 1, 6, '#b8362a'); break;
+    case 'time':    /* 砂時計 */
+      p.rect(2, 1, 8, 1, '#8a5228'); p.rect(2, 10, 8, 1, '#8a5228');
+      p.poly([[3, 2], [9, 2], [6, 6]], '#dff6ff'); p.poly([[6, 5.5], [2.8, 10], [9.2, 10]], '#dff6ff');
+      p.poly([[4, 2.6], [8, 2.6], [6, 4.8]], '#f2c230'); p.rect(4, 8, 4, 2, '#f2c230'); p.set(6, 6, '#f2c230'); p.set(6, 7, '#f2c230'); break;
+    case 'planet':  /* 小さな惑星 */
+      p.disc(6, 6, 3.6, '#e07a5f'); p.rect(3, 5, 6, 1, '#f2a37a'); p.set(4, 4, '#ffd0b8');
+      p.rect(0, 8, 3, 1, '#ffe27a'); p.rect(3, 7, 6, 1, '#ffe27a'); p.rect(9, 6, 3, 1, '#ffe27a'); break;
+    case 'gate':    /* 光る玉 */
+      p.disc(6, 6, 4, '#7a5ad6'); p.disc(6, 6, 2.7, '#b49cf0'); p.disc(6, 6, 1.3, '#ffffff'); p.set(1, 1, '#ffe27a'); p.set(10, 10, '#ffe27a'); break;
+    case 'bang': {  /* 星 */
+      const pts = []; for (let i = 0; i < 10; i++){ const a = -Math.PI/2 + i*Math.PI/5, r = i % 2 ? 2.2 : 5; pts.push([6 + Math.cos(a)*r, 6.4 + Math.sin(a)*r]); }
+      p.poly(pts, '#ffe066'); p.disc(6, 6.4, 1.4, '#fff7c8'); break; }
+    case 'fractal': /* 三角の結晶 */
+      p.poly([[6, .8], [11.4, 10.6], [.6, 10.6]], '#5cc4ea'); p.poly([[3.4, 5.8], [8.6, 5.8], [6, 10.4]], '#2a6f99'); p.set(6, 3, '#d8f5ff'); break;
+    case 'formula': /* ノート */
+      p.rect(2, 1, 8, 10, '#fbf1dc'); p.rect(2, 1, 1, 10, '#e2553f'); for (const y of [3, 5, 7]) p.rect(4, y, 5, 1, '#9ab6d8'); p.rect(4, 9, 3, 1, '#9ab6d8'); break;
+    case 'multi':   /* シャボン玉 */
+      p.disc(6, 6, 4.6, '#a9dcef'); p.disc(6, 6, 3.6, '#e4f6ff'); p.disc(6, 6.6, 1.9, '#dea45b'); p.set(3, 3, '#ffffff'); p.set(4, 3, '#ffffff'); break;
+    case 'dream':   /* 月 */
+      p.fill((x, y) => (x-6)**2 + (y-6)**2 <= 4.4*4.4 && (x-8.4)**2 + (y-4.4)**2 > 3.6*3.6, '#ffe27a'); p.set(9, 9, '#bfe3ff'); p.set(10, 9, '#bfe3ff'); p.set(10, 8, '#bfe3ff'); break;
+    case 'imo':     /* 金のいも */
+      p.ell(6, 6.6, 4.8, 3.8, '#f2ba1e'); p.set(3, 5, '#fffce8'); p.set(4, 4, '#fffce8'); p.rect(4, 9, 5, 1, '#cb8a10'); p.set(5, 6, EYE); p.set(8, 6, EYE); break;
+  }
+  return p.outline(INK);
+}
+
+function scn(name, f){
+  let p;
+  switch (name){
+    case 'tractor':   /* いも畑：トラクター（右むき） */
+      p = new PB(22, 15);
+      p.rect(5, 4, 9, 6, '#e2553f'); p.rect(14, 6, 5, 4, '#e2553f'); p.rect(14, 6, 5, 1, '#ff8a75'); p.rect(7, 0, 6, 1, '#b8362a');
+      p.rect(8, 1, 4, 4, '#bfe9ff'); p.set(8, 1, '#ffffff'); p.disc(10, 2.6, 1.3, '#dea45b');
+      p.rect(16, 2, 1, 4, '#5b6370');
+      p.disc(8, 11, 3.4, '#2b2b2b'); p.disc(8, 11, 1.4, '#f2c230'); p.disc(17, 12, 2.2, '#2b2b2b'); p.set(17, 12, '#f2c230');
+      p.set(f ? 6 : 10, f ? 9 : 13, '#5b5b5b'); break;
+    case 'fork':      /* 2号ライン：フォークリフト（右むき） */
+      p = new PB(24, 15);
+      p.rect(4, 6, 10, 5, '#f2c230'); p.rect(4, 6, 10, 1, '#ffe27a'); p.rect(5, 1, 1, 5, '#2b2b2b'); p.rect(11, 1, 1, 5, '#2b2b2b'); p.rect(5, 1, 7, 1, '#2b2b2b');
+      p.disc(8.5, 4, 1.6, '#ffd3a8'); p.rect(7, 2, 3, 1, '#ffffff');
+      p.rect(15, 0, 1, 12, '#5b6370'); p.rect(16, 10 - f, 6, 1, '#5b6370');
+      p.rect(16, 4 - f, 6, 6, '#d39a55'); p.rect(18, 4 - f, 2, 6, '#eadab0');
+      p.disc(7, 12, 2, '#2b2b2b'); p.disc(13, 12, 2, '#2b2b2b'); break;
+    case 'bag':       /* ポテチ工場：大きなポテチの袋 */
+      p = new PB(17, 20);
+      p.poly([[2, 2], [15, 2], [16, 17.5], [1, 17.5]], '#e2553f'); p.rect(2, 1, 13, 2, '#b8362a'); p.rect(1, 17, 15, 2, '#b8362a');
+      for (let x = 2; x < 15; x += 2) p.set(x, 1, '#ffd23f');
+      p.disc(8.5, 10.5, 4, '#ffd36a'); p.set(7, 9, '#fff0b0'); p.set(10, 12, '#d9a530'); p.rect(3, 4, 1, 10, '#ff8a75');
+      p.set(7, 10, EYE); p.set(10, 10, EYE); p.rect(8, 12, 2, 1, MOUTH); p.set(6, 11, PINK); p.set(11, 11, PINK); break;
+    case 'truck':     /* いもトラック便（右むき） */
+      p = new PB(27, 16);
+      p.rect(1, 1, 16, 10, '#efe3c3'); p.rect(1, 1, 16, 1, '#ffffff'); p.rect(1, 10, 16, 1, '#cdbb92');
+      p.ell(8, 6, 3.4, 2.6, '#dea45b'); p.set(7, 6, EYE); p.set(9, 6, EYE); p.set(6, 7, PINK); p.set(10, 7, PINK);
+      p.rect(17, 4, 8, 7, '#4f8fe0'); p.rect(17, 4, 8, 1, '#8fc0f5'); p.rect(19, 5, 4, 3, '#bfe9ff'); p.set(19, 5, '#ffffff');
+      p.rect(24, 9, 2, 2, f ? '#ffe27a' : '#f2c230');
+      p.disc(6, 12.5, 2.4, '#2b2b2b'); p.set(6, 12, '#c9cfd8'); p.disc(20, 12.5, 2.4, '#2b2b2b'); p.set(20, 12, '#c9cfd8'); break;
+    case 'drone':     /* いも研究所：スキャナー */
+      p = new PB(16, 9);
+      p.rect(4, 3, 8, 4, '#9aa3af'); p.rect(4, 3, 8, 1, '#c9d0d8'); p.rect(7, 7, 2, 1, '#4fd86a'); p.set(6, 4, '#4fd86a');
+      p.rect(f ? 0 : 1, 1, f ? 6 : 4, 1, '#5b6370'); p.rect(f ? 10 : 11, 1, f ? 6 : 4, 1, '#5b6370'); p.rect(3, 2, 1, 2, '#5b6370'); p.rect(12, 2, 1, 2, '#5b6370'); break;
+    case 'balloon':   /* 天空いも農園：気球 */
+      p = new PB(16, 24);
+      p.disc(8, 7.5, 6.6, '#e2553f'); p.fill((x, y) => (x-8)**2 + (y-7.5)**2 <= 6.6*6.6 && Math.abs(x - 8) < 1.6, '#ffd23f');
+      p.fill((x, y) => (x-8)**2 + (y-7.5)**2 <= 6.6*6.6 && Math.abs(Math.abs(x - 8) - 4.4) < .9, '#ffd23f');
+      p.set(5, 3, '#ffb3a6'); p.set(4, 4, '#ffb3a6');
+      p.line(3, 12, 5, 18, '#5b4a3a'); p.line(13, 12, 11, 18, '#5b4a3a');
+      p.disc(8, 16.5, 1.8, '#dea45b'); p.set(7, 16, EYE); p.set(9, 16, EYE);
+      p.rect(5, 18, 7, 4, '#b5763e'); p.rect(5, 18, 7, 1, '#d6995e'); break;
+    case 'ufo':       /* 宇宙いもステーション：UFO */
+      p = new PB(20, 11);
+      p.ell(10, 4, 4.4, 3.4, '#bfe9ff'); p.disc(10, 4.4, 1.9, '#9ad65a'); p.set(9, 4, EYE); p.set(11, 4, EYE); p.set(8, 2, '#ffffff');
+      p.ell(10, 7, 9, 2.6, '#9aa3af'); p.rect(2, 6, 16, 1, '#c9d0d8');
+      for (const [x, i] of [[4, 0], [8, 1], [12, 0], [16, 1]]) p.set(x, 8, (i ^ f) ? '#ffe27a' : '#ff8a75'); break;
+    case 'fox':       /* いもの神社：きつね（右むき・走る） */
+      p = new PB(18, 13);
+      p.ell(4, 5, 3.4, 2, '#f2a34a'); p.set(1, 4, '#fff3d0'); p.set(1, 5, '#fff3d0'); p.set(2, 4, '#fff3d0');
+      p.ell(9, 7, 5, 2.8, '#f2a34a'); p.rect(6, 8, 6, 1, '#fff3d0');
+      p.disc(14, 5, 2.9, '#f2a34a'); p.poly([[12, 3.4], [13, 0], [14.4, 3]], '#f2a34a'); p.poly([[14.6, 3], [16, 0], [16.6, 3.6]], '#f2a34a');
+      p.rect(15, 6, 3, 2, '#fff3d0'); p.set(17, 6, EYE); p.set(15, 5, EYE); p.set(14, 7, PINK);
+      if (f){ p.rect(6, 9, 1, 3, '#c97a2a'); p.rect(12, 9, 1, 3, '#c97a2a'); } else { p.rect(8, 9, 1, 3, '#c97a2a'); p.rect(10, 9, 1, 3, '#c97a2a'); } break;
+    case 'clock':     /* タイムマシン農場：時計（針はゲームの中で描く） */
+      p = new PB(18, 19);
+      p.disc(3.5, 3, 2.4, '#f2c230'); p.disc(14.5, 3, 2.4, '#f2c230');
+      p.disc(9, 10, 7.6, '#c9a26a'); p.disc(9, 10, 6.4, '#fbf1dc');
+      for (const [x, y] of [[9, 4.6], [14.4, 10], [9, 15.4], [3.6, 10]]) p.set(Math.floor(x), Math.floor(y), '#8a5228');
+      p.rect(4, 17, 2, 2, '#8a5228'); p.rect(12, 17, 2, 2, '#8a5228'); break;
+    case 'planet':    /* いもの惑星 */
+      p = new PB(22, 15);
+      p.disc(11, 7.5, 5.6, '#5fae5a'); p.disc(9, 6, 1.8, '#3f8040'); p.disc(13.5, 9.5, 1.4, '#3f8040'); p.set(8, 4, '#c8f0b8'); p.set(7, 5, '#c8f0b8');
+      p.set(10, 8, EYE); p.set(13, 7, EYE);
+      p.rect(0, 10, 5, 1, '#ffe27a'); p.rect(4, 9, 14, 1, '#ffe27a'); p.rect(17, 8, 5, 1, '#ffe27a'); p.rect(5, 10, 12, 1, '#e0b020'); break;
+    case 'portal':    /* いも次元ゲート：ポータル */
+      p = new PB(16, 22);
+      p.ell(8, 11, 7, 10, '#3c2f80'); p.ell(8, 11, 5.4, 8.2, '#7a5ad6'); p.ell(8, 11, 3.4, 5.6, '#b49cf0'); p.ell(8, 11, 1.6, 2.8, '#ffffff');
+      for (let i = 0; i < 6; i++){ const a = i/6*Math.PI*2 + (f ? .5 : 0); p.set(Math.round(8 + Math.cos(a)*4.4), Math.round(11 + Math.sin(a)*7), '#e8dcff'); } break;
+    case 'star': {    /* いもビッグバン：ながれぼし */
+      p = new PB(11, 11); const pts = [];
+      for (let i = 0; i < 10; i++){ const a = -Math.PI/2 + i*Math.PI/5 + (f ? .3 : 0), r = i % 2 ? 2.3 : 5; pts.push([5.5 + Math.cos(a)*r, 5.5 + Math.sin(a)*r]); }
+      p.poly(pts, '#ffe066'); p.disc(5.5, 5.5, 1.6, '#ffffff'); break; }
+    case 'tri': {     /* いもフラクタル：三角の結晶 */
+      p = new PB(19, 17);
+      const T = (x, y, s, d) => { if (d === 0){ p.poly([[x, y], [x + s/2, y - s*.86], [x + s, y]], d % 2 ? '#5cc4ea' : (f ? '#8fe0f8' : '#5cc4ea')); return; } T(x, y, s/2, d - 1); T(x + s/2, y, s/2, d - 1); T(x + s/4, y - s*.43, s/2, d - 1); };
+      T(.5, 16, 18, 2); break; }
+    case 'board':     /* いもの方程式：黒板 */
+      p = new PB(22, 16);
+      p.rect(0, 0, 22, 13, '#8a5228'); p.rect(1, 1, 20, 11, '#2f6b3f');
+      p.ell(5, 6.5, 2.6, 2, '#e8f0e8'); p.set(4, 6, '#2f6b3f'); p.set(6, 6, '#2f6b3f'); p.rect(8, 2, 1, 2, '#e8f0e8'); p.rect(7, 2, 2, 1, '#e8f0e8');
+      p.rect(10, 5, 3, 1, '#e8f0e8'); p.rect(10, 7, 3, 1, '#e8f0e8');
+      p.rect(15, 3, 3, 1, '#ffe27a'); p.rect(17, 4, 1, 2, '#ffe27a'); p.rect(16, 6, 1, 1, '#ffe27a'); p.rect(16, 8, 1, 1, '#ffe27a');
+      p.set(10, 14, f ? '#ffe27a' : '#ffffff'); p.set(13, 15, f ? '#ffffff' : '#ffe27a'); break;
+    case 'bubble':    /* いも多元宇宙：シャボン玉 */
+      p = new PB(18, 18);
+      p.fill((x, y) => { const d = Math.hypot(x - 9, y - 9); return d <= 8 && d > 6.8; }, f ? '#bfe3ff' : '#ffc6f0');
+      p.fill((x, y) => Math.hypot(x - 9, y - 9) <= 6.8, 'rgba(220,245,255,.28)');
+      p.ell(9, 10, 3.6, 2.8, '#dea45b'); p.set(8, 10, EYE); p.set(10, 10, EYE); p.set(7, 11, PINK); p.set(11, 11, PINK);
+      p.set(5, 4, '#ffffff'); p.set(4, 5, '#ffffff'); p.set(6, 4, '#ffffff'); break;
+    case 'dream':     /* いもの夢：ゆめの雲 */
+      p = new PB(26, 16);
+      for (const [x, y, r] of [[6, 9, 4.6], [12, 6, 5.6], [18, 7.6, 4.8], [21.4, 10.4, 3.4], [10, 11, 4]]) p.disc(x, y, r, '#e9e4ff');
+      p.rect(3, 10, 20, 4, '#e9e4ff'); p.rect(3, 13, 20, 1, '#c8c0f0');
+      p.ell(12, 10, 3.4, 2.6, '#dea45b'); p.rect(10, 10, 2, 1, EYE); p.rect(13, 10, 2, 1, EYE);
+      if (f){ p.rect(20, 1, 3, 1, '#7a6ad0'); p.set(21, 2, '#7a6ad0'); p.rect(20, 3, 3, 1, '#7a6ad0'); } else { p.rect(22, 0, 2, 1, '#7a6ad0'); p.set(22, 1, '#7a6ad0'); p.rect(22, 2, 2, 1, '#7a6ad0'); } break;
+    default: p = new PB(4, 4); p.rect(0, 0, 4, 4, '#ff00ff');
+  }
+  return p.outline(INK);
+}
 /* ---------- アイコン（16×16 ほか） ---------- */
 const IC = {};
 function glove(main, cuff, cuffHi, seam){
@@ -1237,19 +1403,22 @@ const icCache = {};
 const icon = name => icCache[name] || (icCache[name] = IC[name]());
 
 /* ---------- ベルトの横の仲間 ---------- */
-function worker(f){
-  const p = new PB(18, 20);
+/* パートさん。lv（人数の段・ver 3.0）：2 から ヘルメット・3 から 青いエプロン・4 は 金のヘルメット。ld＝リーダー（赤いぼうしと笛） */
+function worker(f, lv = 0, ld = 0){
+  const p = new PB(18, 20), AP = lv >= 3 ? ['#4f8fe0', '#8fc0f5', '#2f5fa0'] : ['#5fae5a', '#86cc7c', '#3f8040'];
   p.rect(6, 16, 2, 2, '#5b4a3a'); p.rect(10, 16, 2, 2, '#5b4a3a');
   p.rect(5, 10, 8, 6, '#f08a3c');
-  p.rect(6, 11, 6, 5, '#5fae5a'); p.rect(6, 11, 6, 1, '#86cc7c'); p.rect(8, 13, 2, 1, '#3f8040');
+  p.rect(6, 11, 6, 5, AP[0]); p.rect(6, 11, 6, 1, AP[1]); p.rect(8, 13, 2, 1, AP[2]);
   p.rect(4, 11, 1, 4, '#f08a3c'); p.set(4, 15, '#ffd3a8');
   if (f === 0){ p.rect(13, 11, 1, 4, '#f08a3c'); p.set(13, 15, '#ffd3a8'); }
   else { p.rect(13, 10, 3, 1, '#f08a3c'); p.rect(16, 9, 1, 2, '#ffd3a8'); }
   p.disc(9, 5.7, 4.5, '#ffd3a8');
-  p.fill((x, y) => (x-9)**2 + (y-5.7)**2 <= 4.5*4.5 && y < 4.6, '#ffffff'); p.rect(5, 4, 9, 1, '#dfe5ee');
-  p.rect(13, 2, 2, 2, '#ffffff');
+  const HC = ld ? ['#e2553f', '#b8362a', '#ff9a85'] : lv >= 4 ? ['#ffd23f', '#e0a800', '#fffce8'] : lv >= 2 ? ['#f4c534', '#d9a520', '#fff3a0'] : null;
+  if (HC){ p.fill((x, y) => (x-9)**2 + (y-5.7)**2 <= 4.7*4.7 && y < 4.6, HC[0]); p.rect(4, 4, 11, 1, HC[1]); p.set(7, 2, HC[2]); p.set(8, 2, HC[2]); }
+  else { p.fill((x, y) => (x-9)**2 + (y-5.7)**2 <= 4.5*4.5 && y < 4.6, '#ffffff'); p.rect(5, 4, 9, 1, '#dfe5ee'); p.rect(13, 2, 2, 2, '#ffffff'); }
   p.set(7, 6, EYE); p.set(11, 6, EYE); p.set(7, 7, EYE); p.set(11, 7, EYE);
   p.set(6, 8, PINK); p.set(12, 8, PINK);
+  if (ld){ p.rect(9, 8, 2, 1, '#f2c230'); p.rect(4, 11, 1, 2, '#e2553f'); }
   return p.outline(INK);
 }
 function finger(){
@@ -1260,20 +1429,23 @@ function finger(){
   p.rect(8, 3, 1, 4, SH); p.rect(6, 7, 1, 5, SH);
   return p.outline(INK);
 }
-function airBox(){
-  const p = new PB(15, 17);
-  p.rect(5, 2, 8, 12, '#97a1ad'); p.rect(5, 2, 8, 1, '#c9d0d8'); p.rect(12, 3, 1, 11, '#6c7581'); p.rect(5, 13, 8, 1, '#6c7581');
+/* エアはじき機・選別ロボは、台数の段（lv・ver 3.0）で色が変わる */
+const AIR_COL = [['#97a1ad', '#c9d0d8', '#6c7581'], ['#6fb7d8', '#a9dcef', '#4a87a8'], ['#e8875f', '#f6b08f', '#b5603d'], ['#f2c230', '#ffe27a', '#c8920f'], ['#c88ae8', '#ecc8ff', '#9258b8']];
+const ROBO_COL = [['#f2c230', '#ffe27a'], ['#5fae5a', '#86cc7c'], ['#4f8fe0', '#8fc0f5'], ['#e2553f', '#ff8a75'], ['#ffd23f', '#fffce8']];
+function airBox(lv = 0){
+  const p = new PB(15, 17), A = AIR_COL[lv] || AIR_COL[0];
+  p.rect(5, 2, 8, 12, A[0]); p.rect(5, 2, 8, 1, A[1]); p.rect(12, 3, 1, 11, A[2]); p.rect(5, 13, 8, 1, A[2]);
   p.disc(9, 6, 2.1, '#ffffff'); p.set(9, 5, '#e2553f'); p.set(10, 5, '#e2553f');
   p.rect(1, 8, 4, 3, '#5b6370'); p.rect(1, 8, 4, 1, '#7d8692');
   p.rect(7, 10, 2, 1, '#4fd86a'); p.rect(10, 10, 1, 1, '#f2c230');
   p.rect(8, 14, 2, 2, '#5b6370');
   return p.outline(INK);
 }
-function roboBase(){
-  const p = new PB(16, 14);
-  p.rect(2, 6, 12, 6, '#f2c230');
+function roboBase(lv = 0){
+  const p = new PB(16, 14), R = ROBO_COL[lv] || ROBO_COL[0];
+  p.rect(2, 6, 12, 6, R[0]);
   for (let x = 2; x < 14; x++) for (let y = 10; y < 12; y++) if ((x + y) % 4 < 2) p.set(x, y, '#2b2b2b');
-  p.rect(2, 6, 12, 1, '#ffe27a');
+  p.rect(2, 6, 12, 1, R[1]);
   p.disc(8, 6, 3.4, '#9aa3af'); p.set(7, 4, '#d3d9e0'); p.set(6, 5, '#d3d9e0');
   return p.outline(INK);
 }
@@ -1314,11 +1486,14 @@ return {
   iconPB: icon,
   iconSilPB: n => icon(n).map((c, m) => m === 'ol' ? '#5a4632' : '#8a7660'),
   icons: Object.keys(IC),
-  worker: f => C('w:' + f, () => worker(f)),
+  worker: (f, lv = 0, ld = 0) => C('w:' + f + lv + ld, () => worker(f, lv, ld)),
   finger: () => C('finger', finger),
   workerPB: worker,
-  airBox: () => C('air', airBox),
-  roboBase: () => C('robo', roboBase),
+  airBox: (lv = 0) => C('air' + lv, () => airBox(lv)),
+  roboBase: (lv = 0) => C('robo' + lv, () => roboBase(lv)),
+  item: id => C('it:' + id, () => item(id)),
+  scn: (n, f = 0) => C('sc:' + n + f, () => scn(n, f)),
+  iconCv: n => C('ic:' + n, () => icon(n)),
   sparkle: f => C('sp:' + f, () => sparkle(f)),
   coin: f => C('c:' + f, () => coin(f)),
 };
@@ -1350,6 +1525,12 @@ const KINDS = {
   kusari: {name:'くさりかけいも', cat:'bad',  farm:0, desc:'においが少しあやしい。本人もうすうす気づいている。'},
   ishi:   {name:'いしころ',       cat:'bad',  farm:0, desc:'じゃがいものふりをしている石。わりと上手。'},
   tsuchi: {name:'つちだんご',     cat:'bad',  farm:1, desc:'土のかたまり。わってみたけど、いもは入っていなかった。'},
+  mushi:  {name:'むしくいいも',   cat:'bad',  farm:1, desc:'だれかが先に食べていた。穴の中から、小さな声がする。'},
+  kabi:   {name:'カビいも',       cat:'bad',  farm:2, desc:'ふわふわの何かが生えてきた。本人はちょっと気に入っている。'},
+  shiwa:  {name:'しわしわいも',   cat:'bad',  farm:3, desc:'日なたで寝すぎて、からからに。お水をあげても、もうおそい。'},
+  moekasu:{name:'もえかすいし',   cat:'bad',  farm:4, desc:'流れ星の燃えかす。ねがいごとは、もう売り切れ。'},
+  koge:   {name:'こげいも',       cat:'bad',  farm:7, desc:'オーブンに入れたまま、わすれられていた。中はほくほく、外はまっくろ。'},
+  garakuta:{name:'がらくた',      cat:'bad',  farm:10, desc:'いものふりをしている部品。ときどきカチカチ鳴る。'},
   heart:  {name:'ハートいも',     cat:'rare', star:2, farm:0, desc:'ハートの形。だれかに渡したかったらしいが、相手はおしえてくれない。'},
   futago: {name:'ふたごいも',     cat:'rare', star:2, farm:0, desc:'くっついて育った。どっちが兄かで、ときどきもめる。'},
   niko:   {name:'にこにこいも',   cat:'rare', star:2, farm:0, desc:'なぜかずっとにこにこしている。理由はきかないであげてほしい。'},
@@ -1455,7 +1636,8 @@ const ORDER = Object.keys(KINDS);
 const FARMS = ['はじまりの畑','やまの畑','ふしぎな畑','うみべの畑','星ふる畑','黄金の畑','宝石の畑','おかしの畑','どうぶつの畑','宇宙の畑','からくりの畑','伝説の畑'];
 const FARM_IDS = ['farm1','farm2','farm3','farm4','farm5','farm6','farm7','farm8','farm9','farm10','farm11'];
 const GOOD_W = {futsu:5, maru:3, noppo:2, aka:2.5, chibi:2};
-const BAD_W  = {me:3, kusari:3, ishi:1.5, tsuchi:2.5};
+/* わる芋：畑がふえると、わる芋もふえる（ver 3.0） */
+const BAD_W  = {me:3, kusari:3, ishi:1.5, tsuchi:2.5, mushi:2.5, kabi:2.5, shiwa:2.5, moekasu:2, koge:2.5, garakuta:2};
 const RARE_W = {heart:10, futago:10, niko:10, kin:1.5, nemuri:10, shikaku:3.5, deka:3.5, hoshi:3.5, donut:3.5, niji:.8,
   yaki:10, mitsugo:10, hige:3.5, murasaki:10, yuki:3.5, kinoko:10, onigiri:3.5, tsuki:3.5, obake:3.5, kagami:10, ouji:1.2,
   umi:10, kai:3.5, shizuku:10, tako:3.5, shinju:1.2, hoshizora:3.5, sakura:3.5, tenshi:1.2, maboroshi:.25,
@@ -1466,7 +1648,7 @@ const RARE_W = {heart:10, futago:10, niko:10, kin:1.5, nemuri:10, shikaku:3.5, d
   kasei:10, inseki:10, dosei:3.5, suisei:3.5, uchujin:3.5, ufo:1.2, eisei:1.2, taiyou:.25, ginga:.25, blackhole:.12,
   zenmai:10, denchi:10, haguruma:3.5, jishaku:3.5, denkyu:3.5, robot:1.2, kikansha:1.2, rocket:.25, orgel:.25, tokitome:.12,
   yousei:3.5, oni:3.5, seirei:1.2, unicorn:1.2, seiken:.25, mahou:.25, dragon:.12, fushichou:.12, imoou:.04, densetsu:.04};
-const BAD_RATE = .24;
+const BAD_BASE = .26, BAD_K = 1.2;
 const RARE_SEC = {2:10, 3:30, 4:60, 5:180, 6:900, 7:3600}, RARE_MIN = {2:20, 3:60, 4:200, 5:1000, 6:1e6, 7:1e8};
 const GROW = 1.17, AWAY_RATE = .1, AWAY_MAX = 8*3600;
 
@@ -1518,11 +1700,14 @@ const TIERS = {
 };
 const TIER_PRE = ['金の', 'ダイヤの', '銀河の', '伝説の', '神話の', '夢の', '無限の', '究極の'];
 const TIER_NEED = [1, 5, 25, 50, 100, 150, 200, 250, 300, 350, 400, 450], TIER_COST = [10, 50, 500, 5000, 5e5, 5e7, 5e9, 5e11, 5e13, 5e15, 5e17, 5e19];
+/* スタッフ（ver 3.0）：持ち場はベルトの下のほう（G.zoneY から下）。sp＝ふつうのあいだ・min＝ぎっしりのときのあいだ（入りきらない分は ×数） */
 const STN = [
-  {b:'part', side:-1, base:7.0, reach:10, speak:'ポイッ', cap:8, sp:12},
-  {b:'air',  side: 1, base:4.5, reach:10, speak:'シュッ', cap:5, sp:14},
-  {b:'robo', side:-1, base:2.4, reach:11, speak:'ガシッ', cap:3, sp:16},
+  {b:'part', side:-1, base:7.0, reach:10, speak:'ポイッ', sp:12, min:5},
+  {b:'air',  side: 1, base:4.5, reach:10, speak:'シュッ', sp:14, min:6},
+  {b:'robo', side:-1, base:2.4, reach:11, speak:'ガシッ', sp:16, min:7},
 ];
+/* 人数・台数の段：10・25・50・100 で見た目が変わる */
+const stLv = n => n >= 100 ? 4 : n >= 50 ? 3 : n >= 25 ? 2 : n >= 10 ? 1 : 0;
 const STN_OF = Object.fromEntries(STN.map(s => [s.b, s]));
 const UPG = [];
 for (const b of BLD) TIER_NEED.forEach((need, i) => UPG.push({id:b.id + (i+1), name:i < 4 ? TIERS[b.id][i] : TIER_PRE[i-4] + b.name, icon:b.id, tier:i+1, cost:b.cost*TIER_COST[i],
@@ -1724,6 +1909,16 @@ const ACH = [
   {id:'goals', name:'めあてコンプリート', d:'めあてをぜんぶ達成する',       v:() => S.goal, n:GOALS.length},
   {id:'cmp',   name:'おわびの菓子折り',   d:'クレームを10回もらう',         v:() => S.stats.complaints, n:10},
   {id:'miss',  name:'うっかりさん',       d:'いい芋を10回はじいちゃう',     v:() => S.stats.misses, n:10},
+  /* ver 3.0：わる芋ラッシュ・おきゃくさん */
+  {id:'rush1', name:'ラッシュをのりきった', d:'わる芋ラッシュを1回のりきる',      v:() => S.stats.rushes, n:1},
+  {id:'rush2', name:'ラッシュなれっこ',     d:'わる芋ラッシュを10回のりきる',     v:() => S.stats.rushes, n:10},
+  {id:'rush3', name:'ラッシュのぬし',       d:'わる芋ラッシュを50回のりきる',     v:() => S.stats.rushes, n:50},
+  {id:'rushb1', name:'ポイポイの嵐',        d:'1回のラッシュで、手で15こポイッ',  v:() => S.stats.rushBest, n:15},
+  {id:'rushb2', name:'ポイッの竜巻',        d:'1回のラッシュで、手で30こポイッ',  v:() => S.stats.rushBest, n:30},
+  {id:'visit1', name:'いらっしゃい',        d:'おきゃくさんを1回タップする',      v:() => S.stats.visits, n:1},
+  {id:'visit2', name:'顔なじみ',            d:'おきゃくさんを30回タップする',     v:() => S.stats.visits, n:30},
+  {id:'visit3', name:'みんなのいも工場',    d:'おきゃくさんを200回タップする',    v:() => S.stats.visits, n:200},
+  {id:'evall', name:'ぜんぶ見た',           d:'おきゃくさんを ぜんぶのしゅるい見る', v:() => Object.keys(S.evSeen).length, n:BLD.filter(b => !STN_OF[b.id]).length},
 ];
 {
   const add = (id, name, d, v, n, f) => ACH.push({id, name, d, v, n, f});
@@ -1754,13 +1949,13 @@ const achCount = () => ACH.filter(a => S.ach[a.id]).length;
 /* ---------- 状態 ---------- */
 const DEF = () => ({coins:0, bld:Object.fromEntries(BLD.map(b => [b.id, 0])), upg:{}, found:{}, ach:{}, achNew:0, goal:0, buy:1, lastSeen:0,
   perk:{}, seeds:0, seedsUsed:0, prestiges:0, kiseki:0, presNotified:false, bgm:true,
-  stats:{shipped:0, flicked:0, auto:0, rares:0, complaints:0, misses:0, upgs:0, blds:0, fevers:0, superFevers:0, earned:0, earnedRun:0, play:0, away:0, awayEarned:0, goldFevers:0, diaFevers:0}, sound:true, seenHelp:false, tut:0, znew:[]});
+  stats:{shipped:0, flicked:0, auto:0, rares:0, complaints:0, misses:0, upgs:0, blds:0, fevers:0, superFevers:0, earned:0, earnedRun:0, play:0, away:0, awayEarned:0, goldFevers:0, diaFevers:0, rushes:0, rushHits:0, rushBest:0, visits:0}, sound:true, seenHelp:false, tut:0, znew:[], evSeen:{}});
 let S = DEF();
 function merge(o){
   const d = DEF(); if (!o || typeof o !== 'object') return d;
   d.coins = +o.coins || 0;
   for (const k in d.bld) d.bld[k] = Math.max(0, (o.bld && +o.bld[k]) || 0);
-  Object.assign(d.upg, o.upg || {}); Object.assign(d.found, o.found || {}); Object.assign(d.ach, o.ach || {});
+  Object.assign(d.upg, o.upg || {}); Object.assign(d.found, o.found || {}); Object.assign(d.ach, o.ach || {}); Object.assign(d.evSeen, o.evSeen || {});
   d.achNew = Math.max(0, o.achNew | 0); d.lastSeen = +o.lastSeen || 0;
   Object.assign(d.perk, o.perk || {}); d.seeds = Math.max(0, +o.seeds || 0); d.seedsUsed = Math.max(0, +o.seedsUsed || 0); d.prestiges = Math.max(0, o.prestiges | 0); d.kiseki = Math.max(0, o.kiseki | 0);
   d.presNotified = !!o.presNotified; d.bgm = o.bgm !== false;
@@ -1802,11 +1997,13 @@ function recalc(){
   D.flickPct = (S.upg.tap3 ? .01 : 0) + (S.upg.tap4 ? .02 : 0) + (S.upg.tap5 ? .04 : 0) + (S.upg.tap6 ? .08 : 0);
   D.rareChance = Math.min(.2, .025*(S.upg.rare1 ? 1.5 : 1)*(S.upg.rare2 ? 1.5 : 1)*(S.upg.rare4 ? 1.5 : 1)*(S.perk.jouro ? 1.25 : 1)*(S.perk.manako ? 1.5 : 1)*(1 + .02*S.bld.lab));
   D.rareMult = (S.upg.rare3 ? 2 : 1)*(S.upg.rare5 ? 2 : 1);
+  /* わる芋の出やすさ：レア芋がふえたら、わる芋もふやす（ver 3.0・「レア芋に対してわる芋が少なすぎる」）。はじめ 29%・レア20%のとき 50% */
+  D.badChance = Math.min(.55, BAD_BASE + BAD_K*D.rareChance);
   D.interval = Math.max(.5, 1.6*Math.pow(.93, S.bld.hatake));
   D.feverDur = 20 + (S.upg.fever1 ? 10 : 0) + (S.perk.matsuri ? 10 : 0) + (S.perk.matsuri2 ? 20 : 0);
   D.feverMul = S.upg.fever2 ? 7 : 5;
-  /* ふつう芋の割合は、レアでない（1-レア）× わるでない（1-わる）。芋の決め方 pickKind と同じ（ver 2.7） */
-  D.lineRate = (1 - D.rareChance)*(1 - BAD_RATE)/(D.interval*(1.4 - .4*warm()))*D.linePrice;
+  /* ふつう芋の割合は、のこり（1 - レア - わる）。芋の決め方 pickKind と同じ（ver 3.0） */
+  D.lineRate = (1 - D.rareChance - D.badChance)/(D.interval*(1.4 - .4*warm()))*D.linePrice;
   D.rate = D.cps + D.lineRate;
 }
 let feverM = 5;
@@ -1856,15 +2053,20 @@ function resize(){
   cachePos(); requestAnimationFrame(cachePos);
 }
 function layout(){
-  const RAIL = 8, WALK = 14, inner = Math.min(AW - RAIL*2 - WALK*2, 128);
+  /* 通路は 18（ver 3.0：スタッフをぎっしり・施設の設備を置くため 14 から広げた） */
+  const RAIL = 8, WALK = 18, inner = Math.min(AW - RAIL*2 - WALK*2, 128);
   G.x0 = Math.floor((AW - inner - RAIL*2)/2); G.ix0 = G.x0 + RAIL; G.ix1 = G.ix0 + inner; G.x1 = G.ix1 + RAIL;
   G.gateH = 26; G.gateY = AH - SAFE_B - G.gateH;
   G.run = G.gateY + 24; G.speed = G.run/9;
-  G.st = {part:Math.round(AH*.42), air:Math.round(AH*.57), robo:Math.round(AH*.705)};
+  /* スタッフの持ち場はベルトの下のほう。上のほうは手でポイッする場所（ver 3.0・「レア芋に対してわる芋が少なすぎる」） */
+  G.zoneY = Math.round(G.gateY*.54);
 }
 function cachePos(){
   const a = $('walletCoin').getBoundingClientRect(); if (a.width) POS.wallet = [(a.left + a.width/2)/A, (a.top + a.height/2)/A];
-  const b = $('zukanBtn').getBoundingClientRect(); if (b.width) POS.zukan = [(b.left + b.width/2)/A, (b.top + b.height/2)/A];
+  const b = $('zukanBtn').getBoundingClientRect(); if (b.width){ POS.zukan = [(b.left + b.width/2)/A, (b.top + b.height/2)/A]; POS.dockTop = b.top/A; }
+  /* 通路の上のほうで、上の表示（お金・めあて）にかからない高さ（施設の設備を置く・ver 3.0） */
+  const w = $('wallet').getBoundingClientRect(), q = $('questTab').getBoundingClientRect();
+  POS.topL = w.height ? w.bottom/A + 2 : 24; POS.topR = q.height ? q.bottom/A + 2 : 24;
 }
 function rail(g, x, mir){
   const cols = ['#15171c','#525a67',null,null,null,'#a3abb7','#666e7b','#20232a'];
@@ -1966,6 +2168,10 @@ const SFX = {
   tick:  () => { const n = performance.now(); if (n - lastTick > 90){ lastTick = n; tone(2600, .02, 'square', .008); } },
   seed:  () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, .12, 'triangle', .1, 1, i*.07)),
   prestige: () => { [262, 330, 392, 523, 659, 784, 1047].forEach((f, i) => tone(f, .14, 'square', .04, 1, i*.09)); [523, 659, 784, 1047].forEach(f => tone(f, .9, 'triangle', .07, 1, .7)); },
+  /* ver 3.0：おきゃくさん・トラック・ラッシュ */
+  visit: () => { tone(988, .08, 'triangle', .05); tone(1319, .14, 'triangle', .05, 1, .08); },
+  honk:  () => { tone(392, .12, 'square', .035); tone(330, .18, 'square', .035, 1, .15); },
+  rush:  () => { for (let i = 0; i < 3; i++){ tone(740, .09, 'square', .045, 1, i*.2); tone(554, .09, 'square', .045, 1, i*.2 + .1); } },
   superFever: () => { [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .1, 'square', .05, 1, i*.06)); tone(2093, .4, 'triangle', .08, 1, .5); },
 };
 
@@ -2041,8 +2247,20 @@ let pots = [], flies = [], parts = [], coinsFly = [], texts = [], ripples = [];
 let T = 0, beltOff = 0, spawnT = .3, feverT = 0, shake = 0, flashBad = 0, lampT = 0, lampGood = true, streamT = 0, goalT = 0, saveT = 0, achT = 0, bumpT = -1;
 const walletEl = $('wallet');
 const ST = {part:{t:0, anim:0, tx:0, ty:0, who:0}, air:{t:0, anim:0, tx:0, ty:0, who:0}, robo:{t:0, anim:0, tx:0, ty:0, who:0}};
-/* 施設の人や機械は、やとった数だけ通路にならぶ（cap まで）。1人目がいつもの場所、あとは上下に交互 */
-function stYs(b){ const s = STN_OF[b], n = Math.min(S.bld[b] || 0, s.cap), ys = []; for (let i = 0; i < n; i++){ const k = i ? (i % 2 ? -1 : 1)*Math.ceil(i/2) : 0; ys.push(G.st[b] + k*s.sp); } return ys; }
+/* スタッフの持ち場（足もとの y の上と下）。左の通路は パートさん（上）と ロボ（下）、右の通路は エアはじき機（ver 3.0） */
+function stZone(b){
+  const lo = Math.min(G.gateY - 6, (POS.dockTop || G.gateY) - 3), z = G.zoneY;
+  if (b === 'air') return [z + 9, Math.max(z + 9, lo - 8)];
+  const mid = Math.round(z + (lo - z)*.58);
+  return b === 'part' ? [z + 17, Math.max(z + 17, mid)] : [mid + 12, Math.max(mid + 12, lo - 4)];
+}
+/* やとった数だけ通路にならぶ。多いと あいだをつめて ぎっしり（min まで）。入りきらない分は ×数 で出す */
+function stYs(b){
+  const s = STN_OF[b], n = S.bld[b] || 0, [a, z] = stZone(b), vis = Math.min(n, Math.floor((z - a)/s.min) + 1), ys = [];
+  const sp = vis > 1 ? Math.min(s.sp, (z - a)/(vis - 1)) : 0;
+  for (let i = 0; i < vis; i++) ys.push(Math.round(a + i*sp));
+  return ys;
+}
 let titleOn = true;
 
 function pickW(table){
@@ -2052,18 +2270,19 @@ function pickW(table){
   return list[list.length - 1][0];
 }
 function pickKind(){
-  if (Math.random() < D.rareChance) return pickW(RARE_W);
-  if (Math.random() < BAD_RATE) return pickW(BAD_W);
+  const r = Math.random();
+  if (r < D.rareChance) return pickW(RARE_W);
+  if (r < D.rareChance + D.badChance) return pickW(BAD_W);
   return pickW(GOOD_W);
 }
 function newPot(kind, x, y){ const [w, h] = ART.size(kind); return {kind, x, y, w, h, bo:Math.random()*5, bp:2.4 + Math.random()*2.8}; }
 let tutPot = null, tutSpawnN = 0;
 /* はじめのゆっくり：かせいだ合計が1000円になるまで、ベルトはゆっくり・芋は少なめ（0→1でいつもの速さ） */
 function warm(){ return Math.min(1, Math.sqrt(Math.max(0, S.stats.earned)/1000)); }
-function spawn(){
-  let kind = pickKind();
+function spawn(force, rush){
+  let kind = force || pickKind();
   /* チュートリアル：はじめは ふつう芋2つ → 3つ目にわる芋（ポイッの練習）。それが済むまで、レア芋やほかのわる芋は出さない（ver 2.7：初手にレア芋が出て、レアの説明が先になることがあった） */
-  if (!titleOn && !(S.tut & 1)){ if (!tutPot && ++tutSpawnN >= 3) kind = 'me'; else if (KINDS[kind].cat !== 'good') kind = pickW(GOOD_W); }
+  if (!force && !titleOn && !(S.tut & 1)){ if (!tutPot && ++tutSpawnN >= 3) kind = 'me'; else if (KINDS[kind].cat !== 'good') kind = pickW(GOOD_W); }
   const p = newPot(kind, 0, 0), cat = KINDS[kind].cat;
   if (!titleOn && !tutPot && ((cat === 'bad' && !(S.tut & 1)) || (cat === 'rare' && !(S.tut & 2)))){ p.tut = cat; tutPot = p; }
   p.y = -p.h/2 - 1;
@@ -2075,7 +2294,7 @@ function spawn(){
     if (gap > bestGap){ bestGap = gap; best = x; }
     if (gap > 6) break;
   }
-  p.x = best; pots.push(p);
+  p.x = best; if (rush) p.rush = true; pots.push(p);
   if (KINDS[kind].cat === 'rare' && !titleOn) SFX.rareIn();
 }
 function register(kind){
@@ -2092,6 +2311,7 @@ function flyTo(p, tx, ty, d, done){ flies.push({kind:p.kind, x0:p.x, y0:p.y, tx,
 
 function tapAt(ax, ay){
   ripples.push({x:Math.round(ax), y:Math.round(ay), t:0});
+  if (evTap(ax, ay)) return;   /* おきゃくさんは芋より上に描くので、先に見る（ver 3.0） */
   let best = null, bd = 1e9;
   for (const p of pots){ const r = Math.max(p.w, p.h)/2 + 4, d = Math.hypot(p.x - ax, p.y - ay); if (d < r && d < bd){ bd = d; best = p; } }
   if (!best) return;
@@ -2099,10 +2319,12 @@ function tapAt(ax, ay){
   if (best === tutPot){ S.tut |= best.tut === 'bad' ? 1 : 2; tutPot = null; save(); }
   const k = KINDS[best.kind], side = best.x < (G.ix0 + G.ix1)/2 ? -1 : 1;
   if (k.cat === 'bad'){
-    const v = (D.flickBase + D.flickPct*D.rate)*F(); earn(v); S.stats.flicked++;
+    let v = (D.flickBase + D.flickPct*D.rate)*F();
+    if (rushT > 0){ v *= 2; rushHit++; rushGot += v; }
+    earn(v); S.stats.flicked++;
     const first = register(best.kind);
     flyOff(best, side); puff(best.x, best.y, '#ffffff', 6);
-    addText(best.x, best.y - best.h/2, 'ポイッ +' + fmtR(v), '#ffffff');
+    addText(best.x, best.y - best.h/2, (rushT > 0 ? 'ポイッ×2 +' : 'ポイッ +') + fmtR(v), rushT > 0 ? '#ffd0a0' : '#ffffff');
     SFX.pop(); shake = Math.max(shake, .06);
     if (first) zukanNew(best.kind);
   } else if (k.cat === 'rare'){
@@ -2125,6 +2347,7 @@ function ship(p, demo){
   if (demo) return;
   const k = KINDS[p.kind], x = clamp(p.x, G.ix0 + 14, G.ix1 - 14), y = G.gateY;
   if (k.cat === 'bad'){
+    if (p.rush) return;   /* ラッシュのわる芋は、のがしてもクレームにならない */
     const pen = Math.max(2, Math.round(D.linePrice*3 + D.rate));
     S.coins = Math.max(0, S.coins - pen); S.stats.complaints++;
     addText(x, y - 4, 'クレーム -' + fmt(pen), '#ff8a75');
@@ -2132,7 +2355,7 @@ function ship(p, demo){
   } else {
     const v = D.linePrice*F(); earn(v); S.stats.shipped++;
     if (coinsFly.length < 28) coinsFly.push({x0:x, y0:y + 4, t:0, d:.55 + Math.random()*.2, dir:Math.random() < .5 ? -1 : 1, ph:Math.random()*4});
-    lampT = .2; lampGood = true;
+    lampT = .2; lampGood = true; popProduct();
     if (k.cat === 'good'){ if (register(p.kind)) zukanNew(p.kind); }
     else { toast(`${k.name}が出荷されちゃった…`); addText(x, y - 14, 'のがした…', '#dfe7e1'); }
   }
@@ -2173,7 +2396,7 @@ function beltTick(dt){
     st.t = Math.min(st.t + dt, 60);
     if (st.t < stCd(s.b)) continue;
     const ys = stYs(s.b); let best = null, bd = 1e9, who = 0;
-    for (const p of pots){ if (p.dead || p.tut || KINDS[p.kind].cat !== 'bad') continue; for (let i = 0; i < ys.length; i++){ const d = Math.abs(p.y - ys[i]); if (d < s.reach && d < bd){ bd = d; best = p; who = i; } } }
+    for (const p of pots){ if (p.dead || p.tut || p.y < G.zoneY || KINDS[p.kind].cat !== 'bad') continue; for (let i = 0; i < ys.length; i++){ const d = Math.abs(p.y - ys[i]); if (d < s.reach && d < bd){ bd = d; best = p; who = i; } } }
     if (!best) continue;
     st.who = who; st.t = 0; st.anim = s.b === 'robo' ? .36 : .3; st.tx = best.x; st.ty = best.y; best.dead = true;
     flyOff(best, s.side); puff(best.x, best.y, '#ffffff', 4);
@@ -2185,6 +2408,7 @@ function beltTick(dt){
     }
   }
   pots = pots.filter(p => !p.dead);
+  if (!demo){ rushTick(dt); evTick(dt); }
 }
 function tutStopY(){ return Math.round(AH*.46); }
 function fxTick(dt){
@@ -2201,6 +2425,7 @@ function fxTick(dt){
   texts = texts.filter(t => t.life < t.max);
   for (const r of ripples) r.t += dt;
   ripples = ripples.filter(r => r.t < .22);
+  prodTick(dt);
   shake = Math.max(0, shake - dt); flashBad = Math.max(0, flashBad - dt); lampT = Math.max(0, lampT - dt);
 }
 function econTick(dt){
@@ -2257,18 +2482,20 @@ function arm(x0, y0, x1, y1){
 }
 function drawStations(){
   const order = ys => ys.map((y, i) => [y, i]).sort((a, b) => a[0] - b[0]);
+  /* ぎっしりのときは、1人おきに少し横にずらす（人だかりに見える） */
   if (S.bld.part){
-    const st = ST.part, x = G.x0 - 16;
-    for (const [y, i] of order(stYs('part'))){
-      const act = st.anim > 0 && st.who === i, bob = ((T*2 + i*.37) | 0) % 2;
-      lc.fillStyle = '#15171c'; lc.fillRect(x + 4, y + 3, 12, 4); lc.fillStyle = '#8a93a1'; lc.fillRect(x + 5, y + 3, 10, 1); lc.fillStyle = '#5c6370'; lc.fillRect(x + 5, y + 4, 10, 2);
-      lc.drawImage(ART.worker(act ? 1 : 0), x, y - 16 + (act ? 0 : bob));
+    const st = ST.part, ys = stYs('part'), lv = stLv(S.bld.part), tight = ys.length > 1 && ys[1] - ys[0] < 10;
+    for (const [y, i] of order(ys)){
+      const act = st.anim > 0 && st.who === i, bob = ((T*2 + i*.37) | 0) % 2, x = G.x0 - 18 + (tight && i % 2 ? 2 : 0), ld = lv >= 1 && i === ys.length - 1;
+      if (!tight || i === ys.length - 1){ lc.fillStyle = '#15171c'; lc.fillRect(x + 4, y + 3, 12, 4); lc.fillStyle = '#8a93a1'; lc.fillRect(x + 5, y + 3, 10, 1); lc.fillStyle = '#5c6370'; lc.fillRect(x + 5, y + 4, 10, 2); }
+      lc.drawImage(ART.worker(act ? 1 : 0, lv, ld ? 1 : 0), x, y - 16 + (act ? 0 : bob));
     }
   }
   if (S.bld.air){
-    const st = ST.air, x = G.x1 - 3;
-    for (const [y, i] of order(stYs('air'))){
-      lc.drawImage(ART.airBox(), x, y - 9);
+    const st = ST.air, ys = stYs('air'), lv = stLv(S.bld.air), tight = ys.length > 1 && ys[1] - ys[0] < 10;
+    for (const [y, i] of order(ys)){
+      const x = G.x1 - 3 + (tight && i % 2 ? 2 : 0);
+      lc.drawImage(ART.airBox(lv), x, y - 9);
       if (st.anim > 0 && st.who === i){
         const k = 1 - st.anim/.3, nx = x + 1, len = Math.max(4, (nx - st.tx)*Math.min(1, k*1.6));
         lc.globalAlpha = Math.min(1, st.anim/.15); lc.fillStyle = '#dff6ff';
@@ -2278,13 +2505,15 @@ function drawStations(){
     }
   }
   if (S.bld.robo){
-    const st = ST.robo, x = G.x0 - 15;
-    for (const [y, i] of order(stYs('robo'))){
-      const pvx = x + 8, pvy = y - 3;
+    const st = ST.robo, ys = stYs('robo'), lv = stLv(S.bld.robo), tight = ys.length > 1 && ys[1] - ys[0] < 15;
+    for (const [y, i] of order(ys)){
+      const x = G.x0 - 17 + (tight && i % 2 ? 2 : 0), pvx = x + 8, pvy = y - 3;
       let ex = pvx + 10, ey = pvy - 3;
       if (st.anim > 0 && st.who === i){ const k = Math.sin(Math.PI*(1 - st.anim/.36)); ex = pvx + 10 + (st.tx - pvx - 10)*k; ey = pvy - 3 + (st.ty - pvy + 3)*k; }
       const mx = (pvx + ex)/2, my = Math.min(pvy, ey) - 7;
-      lc.drawImage(ART.roboBase(), x, y - 9);
+      lc.drawImage(ART.roboBase(lv), x, y - 9);
+      /* ぎっしりのときは、動いている1台といちばん前の1台だけ うでをのばす（ほかは たたんでいる） */
+      if (tight && !(st.anim > 0 && st.who === i) && i !== ys.length - 1){ lc.fillStyle = '#2a1d12'; lc.fillRect(pvx - 1, pvy - 4, 3, 4); lc.fillStyle = '#f2c230'; lc.fillRect(pvx, pvy - 3, 1, 2); continue; }
       arm(pvx, pvy, mx, my); arm(mx, my, ex, ey);
       lc.fillStyle = '#2a1d12'; lc.fillRect(Math.round(ex), Math.round(ey) - 3, 3, 7); lc.fillStyle = '#c9cfd8'; lc.fillRect(Math.round(ex) + 1, Math.round(ey) - 2, 1, 2); lc.fillRect(Math.round(ex) + 1, Math.round(ey) + 1, 1, 2);
       lc.fillStyle = '#4fd8f5'; lc.fillRect(Math.round(mx), Math.round(my), 1, 1);
@@ -2303,7 +2532,7 @@ function ring(cx, cy, r){
 }
 function drawScene(){
   lc.drawImage(statCv, 0, 0);
-  drawBelt();
+  drawBelt(); drawRush(); drawZone(); drawPanels();
   lc.globalAlpha = .42; for (const p of pots) lc.drawImage(ART.shadow(p.kind), Math.round(p.x - p.w/2) + 1, Math.round(p.y - p.h/2) + 2); lc.globalAlpha = 1;
   for (const p of pots) drawPot(p);
   if (tutPot && tutPot.y > 0){
@@ -2312,6 +2541,7 @@ function drawScene(){
     lc.drawImage(f, Math.round(q.x - f.width/2), Math.round(q.y - q.h/2 - f.height - 1 - bob*2));
   }
   drawStations();
+  drawEvents();
   for (const f of flies) drawFly(f);
   lc.fillStyle = 'rgba(255,255,255,.7)'; for (const r of ripples) ring(r.x, r.y, 2 + Math.round(r.t*40));
   for (const p of parts){ lc.globalAlpha = 1 - p.life/p.max; lc.fillStyle = p.col; lc.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }
@@ -2319,6 +2549,7 @@ function drawScene(){
   lc.drawImage(topCv, 0, 0);
   lc.drawImage(gateCv, 0, G.gateY);
   const lampOn = lampT > 0 && ((lampT*20) | 0) % 2 === 0;
+  drawProds();
   for (const [lx, ly] of [G.lampL, G.lampR]){ lc.fillStyle = lampOn ? (lampGood ? '#7cf27c' : '#ff6a55') : (lampGood ? '#2f6b2f' : '#6b2f2a'); lc.fillRect(lx, G.gateY + ly, 3, 3); if (lampOn){ lc.fillStyle = '#ffffff'; lc.fillRect(lx, G.gateY + ly, 1, 1); } }
   if (flashBad > 0){ lc.globalAlpha = Math.min(1, flashBad/.4); lc.drawImage(redCv, 0, G.gateY - 64); lc.globalAlpha = 1; }
   for (const c of coinsFly){
@@ -2338,9 +2569,9 @@ function drawOverlay(){
   ctx.fillText('出荷', Math.round(G.plateX*A), Math.round((G.gateY + G.plateY)*A));
   if (!titleOn){
     const lab = [];
-    for (const s0 of STN){ const n = (S.bld[s0.b] || 0) - s0.cap; if (n <= 0) continue; const ys = stYs(s0.b), top = Math.min(...ys), bot = Math.max(...ys);
-      lab.push(s0.b === 'part' ? [G.x0 - 7, top - 20, n] : s0.b === 'air' ? [G.x1 + 6, top - 14, n] : [G.x0 - 7, bot + 8, n]); }
-    for (const [x0, y, n] of lab){ const s = '+' + fmt(n), hw = (8 + 4*(s.length - 1))/A + 2, x = clamp(x0, hw, AW - hw); ctx.lineWidth = 4; ctx.strokeStyle = '#1a120c'; ctx.strokeText(s, Math.round(x*A), Math.round(y*A)); ctx.fillStyle = '#fff3d0'; ctx.fillText(s, Math.round(x*A), Math.round(y*A)); }
+    for (const s0 of STN){ const n = S.bld[s0.b] || 0, ys = stYs(s0.b); if (!n || n <= ys.length) continue; const top = Math.min(...ys);
+      lab.push(s0.b === 'part' ? [G.x0 - 9, top - 20, n] : s0.b === 'air' ? [G.x1 + 7, top - 14, n] : [G.x0 - 9, Math.round((top + Math.max(...ys))/2) - 4, n]); }
+    for (const [x0, y, n] of lab){ const s = '×' + fmt(n), hw = (8 + 4*(s.length - 1))/A + 2, x = clamp(x0, hw, AW - hw); ctx.lineWidth = 4; ctx.strokeStyle = '#1a120c'; ctx.strokeText(s, Math.round(x*A), Math.round(y*A)); ctx.fillStyle = '#fff3d0'; ctx.fillText(s, Math.round(x*A), Math.round(y*A)); }
   }
   if (tutPot && tutPot.y > 0 && !titleOn){
     const q = tutPot, s = q.tut === 'bad' ? 'タップでポイッ！' : 'キラキラはタップでゲット！', hw = s.length*8/A + 2;
@@ -2366,6 +2597,222 @@ function draw(){
   drawOverlay();
 }
 
+/* ---------- 施設の景色・わる芋ラッシュ（ver 3.0） ----------
+   遊んだ人のフィードバック（12/2）「施設を解禁しても見た目が変わらない」「レア芋に対してわる芋が少なすぎる」に答える
+   ・設備 drawPanels：通路の上のほうに、建てた施設がならぶ（入りきらないときは あたらしい施設から）
+   ・品物 popProduct：出荷口から、施設の品物がポンッと出る（ポテチ工場ならポテチの袋）
+   ・おきゃくさん EVS：施設ごとに、ときどき何かが来る。タップで おまけ（毎秒の EV_SEC 秒ぶん）。建てたばかりの施設は すぐ来る
+   ・わる芋ラッシュ rushTick：ときどき、わる芋がどっと流れてくる。手でポイッすると2倍。のがしてもクレームにならない
+   ・スタッフの持ち場：G.zoneY から下（drawZone で しるし） */
+const SCN_IDS = BLD.map(b => b.id).filter(id => !STN_OF[id]);
+const ownedScn = () => SCN_IDS.filter(id => S.bld[id] > 0);
+
+/* 持ち場のしるし：レールの内がわに小さな三角と、うすい点線 */
+function drawZone(){
+  const y = G.zoneY;
+  lc.fillStyle = 'rgba(255,255,255,.16)'; for (let x = G.ix0 + 2; x < G.ix1 - 2; x += 5) lc.fillRect(x, y, 2, 1);
+  lc.fillStyle = '#ffd23f';
+  for (let i = 0; i < 3; i++){ lc.fillRect(G.ix0 - 3 + i, y - 2 + i, 1, 5 - i*2); lc.fillRect(G.ix1 + 2 - i, y - 2 + i, 1, 5 - i*2); }
+}
+
+/* ---------- 設備 ---------- */
+function panelSlots(){
+  const y1 = G.zoneY - 20, cl = Math.max(1, Math.floor((G.x0 - 1)/17)), cr = Math.max(1, Math.floor((AW - G.x1 - 1)/17));
+  const rl = Math.max(0, Math.floor((y1 - POS.topL)/18)), rr = Math.max(0, Math.floor((y1 - POS.topR)/18)), out = [];
+  for (let r = 0; r < Math.max(rl, rr); r++){
+    for (let c = 0; c < cl; c++) if (r < rl) out.push([G.x0 - 17 - c*17, Math.round(POS.topL) + r*18]);
+    for (let c = 0; c < cr; c++) if (r < rr) out.push([G.x1 + 1 + c*17, Math.round(POS.topR) + r*18]);
+  }
+  return out;
+}
+function drawPanels(){
+  const own = ownedScn(); if (!own.length) return;
+  const slots = panelSlots(), show = own.slice(-slots.length);
+  show.forEach((id, i) => {
+    const [x, y] = slots[i], ph = i*.73, hot = evs.some(e => e.id === id), up = hot ? ((T*8) | 0) % 2 : ((T*1.1 + ph) | 0) % 2;
+    lc.fillStyle = 'rgba(0,0,0,.35)'; lc.fillRect(x + 2, y + 15, 12, 2);
+    lc.drawImage(ART.iconCv(id), x, y - up);
+    lc.fillStyle = ((T*1.7 + ph) | 0) % 3 ? '#4fd86a' : '#245a24'; lc.fillRect(x + 13, y + 14, 2, 2);
+  });
+}
+
+/* ---------- 出荷の品物 ---------- */
+let prods = [];
+function popProduct(){
+  if (prods.length >= 8 || Math.random() > .6) return;
+  const own = ownedScn(); if (!own.length) return;
+  let tot = 0; for (const id of own) tot += Math.sqrt(S.bld[id]);
+  let r = Math.random()*tot, id = own[own.length - 1];
+  for (const k of own){ if ((r -= Math.sqrt(S.bld[k])) <= 0){ id = k; break; } }
+  prods.push({id, x:G.openX0 + 5 + Math.random()*(G.openW - 10), y:G.gateY + 10, vx:(Math.random() - .5)*34, vy:-72 - Math.random()*26, t:0});
+}
+function prodTick(dt){
+  for (const p of prods){ p.t += dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 190*dt; }
+  prods = prods.filter(p => p.t < .25 || p.y < G.gateY + 12);
+}
+function drawProds(){ for (const p of prods) lc.drawImage(ART.item(p.id), Math.round(p.x - 6), Math.round(p.y - 6)); }
+
+/* ---------- おきゃくさん ---------- */
+/* おまけ＝毎秒の EV_SEC 秒ぶん。早送りのロボットで1周目が約2.5時間になるように決めた（20 だと 1周目がとても速くなった） */
+const EV_SEC = 6;
+/* path：cross 横切る・hop はねる・drift ふわふわ・zig ジグザグ・stay まん中に出る・side ベルトのはしに出る・diag ななめに走る・fall 上から落ちる・rise 下からのぼる・peek はしから顔を出す
+   band：出る高さ（0＝ベルトの上のはし・1＝持ち場の線）
+   bridge：地面を走るもの（トラクター・フォークリフト・ポテチの袋・トラック便・きつね）は、ベルトの上にかかる橋をわたる。ベルトには入らない（12/2 しょーくん「コンベアに侵入してない？」） */
+const EVS = {
+  hatake:  {spr:'tractor', path:'cross', sp:24, band:[.15, .45], smoke:1, bridge:1},
+  line2:   {spr:'fork',    path:'cross', sp:28, band:[.15, .45], bridge:1},
+  chips:   {spr:'bag',     path:'hop',   sp:30, band:[.3, .6], bridge:1},
+  truck:   {spr:'truck',   path:'cross', sp:34, band:[.72, .82], honk:1, bridge:1},
+  lab:     {spr:'drone',   path:'cross', sp:20, band:[.05, .25], beam:1},
+  sky:     {spr:'balloon', path:'drift', sp:12, band:[.2, .45]},
+  space:   {spr:'ufo',     path:'zig',   sp:26, band:[.15, .4]},
+  shrine:  {spr:'fox',     path:'cross', sp:40, band:[.45, .7], petals:1, bridge:1},
+  time:    {spr:'clock',   path:'stay',  dur:4.6, band:[.25, .4], rewind:1},
+  planet:  {spr:'planet',  path:'drift', sp:9,  band:[.1, .35]},
+  gate:    {spr:'portal',  path:'side',  dur:4.4, band:[.25, .55]},
+  bang:    {spr:'star',    path:'diag',  sp:46, band:[0, .08], trail:1},
+  fractal: {spr:'tri',     path:'fall',  sp:13, band:[0, 0]},
+  formula: {spr:'board',   path:'drift', sp:12, band:[.15, .45]},
+  multi:   {spr:'bubble',  path:'rise',  sp:13, band:[1, 1]},
+  dream:   {spr:'dream',   path:'drift', sp:11, band:[.15, .4]},
+  imo:     {spr:'bigimo',  path:'peek',  dur:4.8, band:[.3, .55]},
+};
+let evs = [], evT = 30, evQ = [];
+function evSize(d){ if (d.spr === 'bigimo'){ const [w, h] = ART.size('niko'); return [w*3, h*3]; } const c = ART.scn(d.spr, 0); return [c.width, c.height]; }
+function evStart(id){
+  const d = EVS[id]; if (!d) return;
+  const [w, h] = evSize(d), dir = Math.random() < .5 ? 1 : -1, top = 24, y = Math.round(top + (G.zoneY - top)*(d.band[0] + Math.random()*(d.band[1] - d.band[0])));
+  const e = {id, d, w, h, dir, t:0, x:0, y, y0:y, vx:0, vy:0, dur:d.dur || 6, leave:0, trail:[], fxT:0, honked:false};
+  const cross = (AW + w + 8)/d.sp;
+  if (['cross', 'hop', 'drift', 'zig'].includes(d.path)){ e.x = dir > 0 ? -w/2 - 3 : AW + w/2 + 3; e.vx = dir*d.sp; e.dur = cross; }
+  if (d.path === 'stay'){ e.x = Math.round((G.ix0 + G.ix1)/2 + (Math.random() - .5)*20); }
+  if (d.path === 'side'){ e.x = dir > 0 ? G.ix0 + w/2 - 3 : G.ix1 - w/2 + 3; }
+  if (d.path === 'diag'){ e.x = dir > 0 ? -6 : AW + 6; e.vx = dir*d.sp; e.vy = d.sp*.42; e.dur = (AW + 12)/d.sp; }
+  if (d.path === 'fall'){ e.x = Math.round(G.ix0 + w/2 + 4 + Math.random()*Math.max(1, G.ix1 - G.ix0 - w - 8)); e.y = e.y0 = top; e.vy = d.sp; e.dur = (G.zoneY - top)/d.sp; }
+  if (d.path === 'rise'){ e.x = Math.round(G.ix0 + w/2 + 6 + Math.random()*Math.max(1, G.ix1 - G.ix0 - w - 12)); e.y = e.y0 = G.zoneY - 4; e.vy = -d.sp; e.dur = (G.zoneY - top - 8)/d.sp; }
+  if (d.path === 'peek'){ e.x = dir > 0 ? -w/2 : AW + w/2; }
+  if (!S.evSeen[id]){ S.evSeen[id] = 1; }
+  evs.push(e); SFX.visit();
+}
+function evStep(e, dt){
+  const d = e.d; e.t += dt;
+  if (e.leave > 0){ e.leave -= dt; if (e.leave <= 0) e.dead = true; return; }
+  if (e.t >= e.dur){ e.dead = true; return; }
+  e.x += e.vx*dt; e.y += e.vy*dt;
+  if (d.path === 'hop') e.y = e.y0 - Math.abs(Math.sin(e.t*5))*9;
+  if (d.path === 'drift') e.y = e.y0 + Math.sin(e.t*1.4)*3 - e.t*1.2;
+  if (d.path === 'zig') e.y = e.y0 + Math.sin(e.t*3)*8;
+  if (d.path === 'rise') e.x += Math.sin(e.t*2.6)*6*dt;
+  if (d.path === 'peek'){ const k = Math.min(1, e.t/.7, (e.dur - e.t)/.7), out = e.w*.62; e.x = e.dir > 0 ? -e.w/2 + out*k : AW + e.w/2 - out*k; }
+  e.fxT -= dt;
+  if (d.smoke && e.fxT <= 0){ e.fxT = .22; parts.push({x:e.x - e.dir*e.w/2 + e.dir*4, y:e.y - e.h/2 + 1, vx:-e.dir*6, vy:-14, life:0, max:.7, col:'#9aa3af', s:2, spark:true}); }
+  if (d.petals && e.fxT <= 0){ e.fxT = .12; parts.push({x:e.x + (Math.random() - .5)*e.w, y:e.y - e.h, vx:(Math.random() - .5)*10, vy:4, life:0, max:1, col:Math.random() < .5 ? '#ffc6d8' : '#ff9ab8', s:1, spark:true}); }
+  if (e.id === 'gate'){ if (e.fxT <= 0){ e.fxT = .3; parts.push({x:e.x, y:e.y, vx:(Math.random() - .5)*40, vy:(Math.random() - .5)*40, life:0, max:.5, col:'#e8dcff', s:1, spark:true}); } }
+  if (d.honk && !e.honked && e.x > 8 && e.x < AW - 8){ e.honked = true; SFX.honk(); }
+  if (d.trail){ e.trail.push([e.x, e.y]); if (e.trail.length > 14) e.trail.shift(); }
+  if (d.rewind) beltOff -= G.speed*2.4*dt;
+}
+function evTick(dt){
+  for (const e of evs) evStep(e, dt);
+  evs = evs.filter(e => !e.dead);
+  if (titleOn || (S.tut & 3) !== 3) return;
+  /* 建てたばかりの施設は、画面にもどったらすぐ */
+  if (evQ.length){ if (evs.length < 2) evStart(evQ.shift()); evT = Math.max(evT, 12); return; }
+  const own = ownedScn(); if (!own.length) return;
+  evT -= dt; if (evT > 0 || evs.length) return;
+  evT = Math.max(20, 46 - own.length*1.4) + Math.random()*18;
+  const fresh = own.filter(id => !S.evSeen[id]), list = fresh.length ? fresh : own;
+  evStart(list[Math.floor(Math.random()*list.length)]);
+}
+function evAlpha(e){
+  const d = e.d; let a = 1;
+  if (['stay', 'side'].includes(d.path)) a = Math.min(1, e.t/.3, (e.dur - e.t)/.4);
+  if (['fall', 'rise'].includes(d.path)) a = Math.min(1, e.t/.4, (e.dur - e.t)/.6);
+  if (e.leave > 0) a = Math.min(a, e.leave/.35);
+  return Math.max(0, a);
+}
+/* 橋：レールからレールへ、ベルトの上にかかる。黄色と黒のしま・うしろに手すり・ベルトに影 */
+function drawBridge(e){
+  const a = Math.max(0, Math.min(1, e.t/.35, (e.dur - e.t)/.35, e.leave > 0 ? e.leave/.35 : 1)); if (!a) return;
+  const yd = Math.round(e.y0 + e.h/2) - 1, x0 = G.x0 - 2, x1 = G.x1 + 2, w = x1 - x0;
+  lc.globalAlpha = a;
+  lc.fillStyle = 'rgba(0,0,0,.3)'; lc.fillRect(G.ix0, yd + 5, G.ix1 - G.ix0, 3);
+  lc.fillStyle = '#15171c'; lc.fillRect(x0, yd - 10, w, 1); lc.fillStyle = '#c9cfd8'; lc.fillRect(x0, yd - 9, w, 1);
+  for (let x = x0 + 1; x < x1 - 1; x += 9){ lc.fillStyle = '#15171c'; lc.fillRect(x, yd - 9, 2, 9); lc.fillStyle = '#8a93a1'; lc.fillRect(x, yd - 9, 1, 9); }
+  lc.fillStyle = '#15171c'; lc.fillRect(x0, yd - 1, w, 6);
+  lc.fillStyle = '#a3abb7'; lc.fillRect(x0 + 1, yd, w - 2, 1);
+  for (let x = x0 + 1; x < x1 - 1; x++){ lc.fillStyle = ((x + yd) % 8) < 4 ? '#f0c030' : '#2b2b2b'; lc.fillRect(x, yd + 1, 1, 3); }
+  lc.globalAlpha = 1;
+}
+function drawEvents(){
+  for (const e of evs){
+    const d = e.d, a = evAlpha(e), f = ((T*6 + e.t) | 0) % 2, x0 = Math.round(e.x - e.w/2), y0 = Math.round(e.y - e.h/2);
+    if (d.bridge) drawBridge(e);
+    lc.globalAlpha = a;
+    if (d.trail){ e.trail.forEach(([tx, ty], i) => { lc.globalAlpha = a*i/e.trail.length*.8; lc.fillStyle = i % 2 ? '#ffe066' : '#ffffff'; lc.fillRect(Math.round(tx), Math.round(ty), 2, 2); }); lc.globalAlpha = a; }
+    if (d.beam){ lc.globalAlpha = a*(.16 + .06*f); lc.fillStyle = '#4fd86a'; for (let i = 0; i < 34; i++){ const hw = 2 + i*.45; lc.fillRect(Math.round(e.x - hw), y0 + e.h + i, Math.round(hw*2), 1); } lc.globalAlpha = a; }
+    if (d.spr === 'bigimo'){
+      const c = ART.potato('niko', ((T + 1.3) % 2.4) < .16);
+      lc.save(); lc.imageSmoothingEnabled = false; lc.drawImage(c, x0, y0, c.width*3, c.height*3); lc.restore();
+    } else {
+      const c = ART.scn(d.spr, f);
+      if (e.dir < 0 && ['cross', 'hop', 'diag'].includes(d.path)){ lc.save(); lc.translate(x0 + e.w, y0); lc.scale(-1, 1); lc.drawImage(c, 0, 0); lc.restore(); }
+      else lc.drawImage(c, x0, y0);
+    }
+    if (d.rewind){
+      const cx = x0 + 9, cy = y0 + 10, a1 = -e.t*7, a2 = -e.t*1.4;
+      lc.fillStyle = '#3b2414'; for (let i = 0; i <= 5; i++) lc.fillRect(Math.round(cx + Math.cos(a1)*i*.9), Math.round(cy + Math.sin(a1)*i*.9), 1, 1);
+      lc.fillStyle = '#e2553f'; for (let i = 0; i <= 3; i++) lc.fillRect(Math.round(cx + Math.cos(a2)*i), Math.round(cy + Math.sin(a2)*i), 1, 1);
+    }
+    lc.globalAlpha = 1;
+  }
+}
+/* タップ：芋に当たらなかったときに見る */
+function evTap(ax, ay){
+  for (const e of evs){
+    if (e.leave > 0 || evAlpha(e) < .3) continue;
+    const vx = e.d.spr === 'bigimo' ? Math.max(4, Math.min(AW - 4, e.x)) : e.x;
+    if (Math.abs(ax - vx) > e.w/2 + 4 || Math.abs(ay - e.y) > e.h/2 + 4) continue;
+    const v = Math.max(30, D.rate*F()*EV_SEC); earn(v); S.stats.visits++;
+    e.leave = .35; sparkBurst(clamp(e.x, 8, AW - 8), e.y); SFX.get();
+    addText(clamp(e.x, 24, AW - 24), e.y - e.h/2 - 2, 'おまけ +' + fmt(v) + '円', '#ffe27a', true);
+    return true;
+  }
+  return false;
+}
+
+/* ---------- わる芋ラッシュ ---------- */
+const RUSH_DUR = 10;
+let rushT = 0, rushCD = 90 + Math.random()*40, rushSp = 0, rushHit = 0, rushGot = 0;
+function rushTick(dt){
+  if (rushT > 0){
+    rushT -= dt; rushSp -= dt;
+    if (rushSp <= 0 && rushT > 1.6){ rushSp = .24 + Math.random()*.12; spawn(pickW(BAD_W), true); }
+    if (rushT <= 0) endRush();
+    return;
+  }
+  if (titleOn || (S.tut & 3) !== 3 || S.stats.earned < 300 || feverT > 0 || tutPot) return;
+  rushCD -= dt; if (rushCD <= 0) startRush();
+}
+function startRush(){
+  rushT = RUSH_DUR; rushSp = .5; rushHit = 0; rushGot = 0;
+  SFX.rush(); toast('わる芋ラッシュ！\n上のほうで どんどんポイッ！', 'gold');
+}
+function endRush(){
+  rushT = 0; rushCD = 150 + Math.random()*90;
+  S.stats.rushes++; S.stats.rushHits += rushHit; S.stats.rushBest = Math.max(S.stats.rushBest, rushHit);
+  let msg = `ラッシュおわり！ 手で ${rushHit}こ ポイッ`;
+  if (rushHit >= 10){ earn(rushGot); msg += `\nがんばったボーナス +${fmt(rushGot)}円`; SFX.goal(); }
+  toast(msg, rushHit >= 10 ? 'gold' : undefined); save();
+}
+/* ラッシュのあいだ：レールが赤く光る */
+function drawRush(){
+  if (rushT <= 0) return;
+  const on = ((T*5) | 0) % 2;
+  lc.globalAlpha = on ? .5 : .25; lc.fillStyle = '#ff4a3a';
+  lc.fillRect(G.x0, 0, 8, AH); lc.fillRect(G.ix1, 0, 8, AH);
+  lc.globalAlpha = 1;
+}
 /* ---------- 画面の部品 ---------- */
 const coinsEl = $('coins'), rateEl = $('rate'), shopCoinsEl = $('shopCoins'), shopRateEl = $('shopRate');
 const upgGrid = $('upgGrid'), upgDetail = $('upgDetail'), bldList = $('bldList');
@@ -2543,7 +2990,8 @@ function showAway(){
   $('awayModal').hidden = false; $('awayModal').querySelector('.mpanel').focus({preventScroll:true}); SFX.upg();
 }
 function takeAway(){
-  if (!awayPend) return;
+  /* うけとる物がなくても、窓はかならず閉じる（窓だけ残ってベルトが止まったままにならないように・ver 3.0） */
+  if (!awayPend){ $('awayModal').hidden = true; return; }
   earn(awayPend.amt); S.stats.away++; S.stats.awayEarned += awayPend.amt; awayPend = null;
   $('awayModal').hidden = true; SFX.get(); restart($('wallet'), 'bump'); checkAch(); save();
 }
@@ -2632,8 +3080,9 @@ function buyBld(id){
   const first = S.bld[id] === 0;
   S.coins -= cost; disp = S.coins; S.bld[id] += S.buy; S.stats.blds += S.buy;
   if (STN_OF[id]) ST[id].t = 99;
+  if (first && !STN_OF[id] && EVS[id]) evQ.push(id);
   recalc(); SFX.build();
-  if (first) toast(({part:'パートさんが来てくれた！\nわる芋をポイッとしてくれるよ', air:'エアはじき機を置いた！\nシュッとはじくよ', hatake:'いも畑ができた！\n芋がたくさん流れてくる', robo:'選別ロボが動きだした！'})[id] || `${b.name}ができた！`, 'new');
+  if (first) toast(({part:'パートさんが来てくれた！\n点線から下のわる芋をポイッとしてくれるよ', air:'エアはじき機を置いた！\nシュッとはじくよ', hatake:'いも畑ができた！\n芋がたくさん流れてくる', robo:'選別ロボが動きだした！'})[id] || `${b.name}ができた！\nなにか来るかも…？`, 'new');
   renderShop(); const r = document.getElementById('b-' + id); if (r){ restart(r, 'bought'); r.focus({preventScroll:true}); }
   checkGoal(); save();
 }
@@ -2765,7 +3214,7 @@ function shotState(){
 }
 /* ベルトの上を、しばらく動かしたあとの形に（芋がならび、レア芋が3つ見える） */
 function shotBelt(rares){
-  pots = []; flies = []; parts = []; coinsFly = []; texts = []; ripples = []; tutPot = null;
+  pots = []; flies = []; parts = []; coinsFly = []; texts = []; ripples = []; tutPot = null; evs = []; evQ = []; prods = []; rushT = 0; evT = rushCD = 999;
   feverT = 0; feverM = 5; feverLv = 0; $('fever').hidden = true;
   titleOn = true; for (let i = 0; i < 260; i++){ beltTick(.05); fxTick(.05); } titleOn = false;
   flies = []; parts = []; texts = [];
@@ -3043,13 +3492,17 @@ $('title').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key ===
 
 /* ---------- はじまり ---------- */
 let last = 0;
+/* 1コマの中でエラーが出ても、次のコマはかならず動かす（とちゅうで止まって進めなくならないように・ver 3.0） */
+let frameErr = 0;
 function frame(now){
-  const dt = Math.min(.05, (now - (last || now))/1000); last = now;
-  T += dt;
-  econTick(dt);
-  if (!paused()) beltTick(dt);
-  fxTick(dt);
-  draw(); hudTick(dt);
+  try {
+    const dt = Math.min(.05, (now - (last || now))/1000); last = now;
+    T += dt;
+    econTick(dt);
+    if (!paused()) beltTick(dt);
+    fxTick(dt);
+    draw(); hudTick(dt);
+  } catch (e){ if (frameErr++ < 5) console.error(e); }
   requestAnimationFrame(frame);
 }
 function start(data){

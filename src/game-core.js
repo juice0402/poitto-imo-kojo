@@ -1,13 +1,13 @@
 /* ---------- 状態 ---------- */
 const DEF = () => ({coins:0, bld:Object.fromEntries(BLD.map(b => [b.id, 0])), upg:{}, found:{}, ach:{}, achNew:0, goal:0, buy:1, lastSeen:0,
   perk:{}, seeds:0, seedsUsed:0, prestiges:0, kiseki:0, presNotified:false, bgm:true,
-  stats:{shipped:0, flicked:0, auto:0, rares:0, complaints:0, misses:0, upgs:0, blds:0, fevers:0, superFevers:0, earned:0, earnedRun:0, play:0, away:0, awayEarned:0, goldFevers:0, diaFevers:0}, sound:true, seenHelp:false, tut:0, znew:[]});
+  stats:{shipped:0, flicked:0, auto:0, rares:0, complaints:0, misses:0, upgs:0, blds:0, fevers:0, superFevers:0, earned:0, earnedRun:0, play:0, away:0, awayEarned:0, goldFevers:0, diaFevers:0, rushes:0, rushHits:0, rushBest:0, visits:0}, sound:true, seenHelp:false, tut:0, znew:[], evSeen:{}});
 let S = DEF();
 function merge(o){
   const d = DEF(); if (!o || typeof o !== 'object') return d;
   d.coins = +o.coins || 0;
   for (const k in d.bld) d.bld[k] = Math.max(0, (o.bld && +o.bld[k]) || 0);
-  Object.assign(d.upg, o.upg || {}); Object.assign(d.found, o.found || {}); Object.assign(d.ach, o.ach || {});
+  Object.assign(d.upg, o.upg || {}); Object.assign(d.found, o.found || {}); Object.assign(d.ach, o.ach || {}); Object.assign(d.evSeen, o.evSeen || {});
   d.achNew = Math.max(0, o.achNew | 0); d.lastSeen = +o.lastSeen || 0;
   Object.assign(d.perk, o.perk || {}); d.seeds = Math.max(0, +o.seeds || 0); d.seedsUsed = Math.max(0, +o.seedsUsed || 0); d.prestiges = Math.max(0, o.prestiges | 0); d.kiseki = Math.max(0, o.kiseki | 0);
   d.presNotified = !!o.presNotified; d.bgm = o.bgm !== false;
@@ -49,11 +49,13 @@ function recalc(){
   D.flickPct = (S.upg.tap3 ? .01 : 0) + (S.upg.tap4 ? .02 : 0) + (S.upg.tap5 ? .04 : 0) + (S.upg.tap6 ? .08 : 0);
   D.rareChance = Math.min(.2, .025*(S.upg.rare1 ? 1.5 : 1)*(S.upg.rare2 ? 1.5 : 1)*(S.upg.rare4 ? 1.5 : 1)*(S.perk.jouro ? 1.25 : 1)*(S.perk.manako ? 1.5 : 1)*(1 + .02*S.bld.lab));
   D.rareMult = (S.upg.rare3 ? 2 : 1)*(S.upg.rare5 ? 2 : 1);
+  /* わる芋の出やすさ：レア芋がふえたら、わる芋もふやす（ver 3.0・「レア芋に対してわる芋が少なすぎる」）。はじめ 29%・レア20%のとき 50% */
+  D.badChance = Math.min(.55, BAD_BASE + BAD_K*D.rareChance);
   D.interval = Math.max(.5, 1.6*Math.pow(.93, S.bld.hatake));
   D.feverDur = 20 + (S.upg.fever1 ? 10 : 0) + (S.perk.matsuri ? 10 : 0) + (S.perk.matsuri2 ? 20 : 0);
   D.feverMul = S.upg.fever2 ? 7 : 5;
-  /* ふつう芋の割合は、レアでない（1-レア）× わるでない（1-わる）。芋の決め方 pickKind と同じ（ver 2.7） */
-  D.lineRate = (1 - D.rareChance)*(1 - BAD_RATE)/(D.interval*(1.4 - .4*warm()))*D.linePrice;
+  /* ふつう芋の割合は、のこり（1 - レア - わる）。芋の決め方 pickKind と同じ（ver 3.0） */
+  D.lineRate = (1 - D.rareChance - D.badChance)/(D.interval*(1.4 - .4*warm()))*D.linePrice;
   D.rate = D.cps + D.lineRate;
 }
 let feverM = 5;
@@ -103,15 +105,20 @@ function resize(){
   cachePos(); requestAnimationFrame(cachePos);
 }
 function layout(){
-  const RAIL = 8, WALK = 14, inner = Math.min(AW - RAIL*2 - WALK*2, 128);
+  /* 通路は 18（ver 3.0：スタッフをぎっしり・施設の設備を置くため 14 から広げた） */
+  const RAIL = 8, WALK = 18, inner = Math.min(AW - RAIL*2 - WALK*2, 128);
   G.x0 = Math.floor((AW - inner - RAIL*2)/2); G.ix0 = G.x0 + RAIL; G.ix1 = G.ix0 + inner; G.x1 = G.ix1 + RAIL;
   G.gateH = 26; G.gateY = AH - SAFE_B - G.gateH;
   G.run = G.gateY + 24; G.speed = G.run/9;
-  G.st = {part:Math.round(AH*.42), air:Math.round(AH*.57), robo:Math.round(AH*.705)};
+  /* スタッフの持ち場はベルトの下のほう。上のほうは手でポイッする場所（ver 3.0・「レア芋に対してわる芋が少なすぎる」） */
+  G.zoneY = Math.round(G.gateY*.54);
 }
 function cachePos(){
   const a = $('walletCoin').getBoundingClientRect(); if (a.width) POS.wallet = [(a.left + a.width/2)/A, (a.top + a.height/2)/A];
-  const b = $('zukanBtn').getBoundingClientRect(); if (b.width) POS.zukan = [(b.left + b.width/2)/A, (b.top + b.height/2)/A];
+  const b = $('zukanBtn').getBoundingClientRect(); if (b.width){ POS.zukan = [(b.left + b.width/2)/A, (b.top + b.height/2)/A]; POS.dockTop = b.top/A; }
+  /* 通路の上のほうで、上の表示（お金・めあて）にかからない高さ（施設の設備を置く・ver 3.0） */
+  const w = $('wallet').getBoundingClientRect(), q = $('questTab').getBoundingClientRect();
+  POS.topL = w.height ? w.bottom/A + 2 : 24; POS.topR = q.height ? q.bottom/A + 2 : 24;
 }
 function rail(g, x, mir){
   const cols = ['#15171c','#525a67',null,null,null,'#a3abb7','#666e7b','#20232a'];
@@ -213,6 +220,10 @@ const SFX = {
   tick:  () => { const n = performance.now(); if (n - lastTick > 90){ lastTick = n; tone(2600, .02, 'square', .008); } },
   seed:  () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, .12, 'triangle', .1, 1, i*.07)),
   prestige: () => { [262, 330, 392, 523, 659, 784, 1047].forEach((f, i) => tone(f, .14, 'square', .04, 1, i*.09)); [523, 659, 784, 1047].forEach(f => tone(f, .9, 'triangle', .07, 1, .7)); },
+  /* ver 3.0：おきゃくさん・トラック・ラッシュ */
+  visit: () => { tone(988, .08, 'triangle', .05); tone(1319, .14, 'triangle', .05, 1, .08); },
+  honk:  () => { tone(392, .12, 'square', .035); tone(330, .18, 'square', .035, 1, .15); },
+  rush:  () => { for (let i = 0; i < 3; i++){ tone(740, .09, 'square', .045, 1, i*.2); tone(554, .09, 'square', .045, 1, i*.2 + .1); } },
   superFever: () => { [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .1, 'square', .05, 1, i*.06)); tone(2093, .4, 'triangle', .08, 1, .5); },
 };
 

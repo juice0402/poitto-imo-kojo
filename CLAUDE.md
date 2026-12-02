@@ -9,3 +9,4 @@
 - LICENSE は入れない（著作権はしょーくん）
 - ゲーム工房に新しい版を出すときは RELEASES.md のいちばん上に版を足す（マージで Actions がタグと Releases を作る）
 - Game Center：src/game-gc.js と docs/kobo/gamecenter.json（実績の ID は変えない）。バッジは python3 tools/badges.py
+- App Store に出す前に `python3 tools/mash.py 30 3 all all`（連打テスト・NG 0 を確かめる）
