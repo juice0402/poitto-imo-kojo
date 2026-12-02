@@ -20,7 +20,7 @@
   - game-ui.js：toast・alignRows・fitText・hudTick（お知らせの順番・calmT）・fitCoins/fitRate（上のお金・毎秒をボタンにかからない大きさに）・setQuest・checkGoal・holdAchPop／実績 checkAch・renderAch／留守 calcAway・showAway／工場 renderShop・bldRow・buyBld・buyUpg／転生 renderSeed・doPrestige
   - game-gc.js：Game Center（ver 2.9）。アプリが APP_SCORE・APP_ACHIEVE を用意したときだけ送る。GC_ACH（実績15こ・ID は 'imo_' + ACH の id）・gcAch（checkAch から）・gcScore（出荷数・5秒ごとの save と画面を閉じたとき・60秒に1回まで）・gcSync（開いたときと app-gamecenter）
   - game-shot.js：スクショの場面（App Store 用・ver 2.8）。URL の #shot=belt・fever・zukan・card:<芋>・shop・icon・badge:<実績の id> で、きまった場面を出す（セーブしない）。shotState（見本の工場）・shotBelt（ベルトを動かしたあとの形）・shotIcon（アイコン 1024）
-  - game-screens.js：図鑑 renderZukan／引き出し openDrawer・closeDrawers／カード・メニュー openCard・openMenu／タイトル startGame／はじまり frame・start
+  - game-screens.js：図鑑 renderZukan／引き出し openDrawer・closeDrawers／カード・メニュー openCard・openMenu／タイトル startGame／はじまり frame（1コマでエラーが出ても次のコマは動かす）・start
 - 1つの .js は500行くらいまで。大きくなったら、節（`/* ---------- 〇〇 ---------- */`）の切れ目で分けて、shell.html に「@@include」を足す
 
 ## ビルドと確かめ
@@ -30,7 +30,8 @@
 - `node tools/build.mjs`：index.html を作る（Node の標準だけ）
 - `node tools/build.mjs --check`（＝ `npm test`）：index.html が src と同じか
 - `tools/release/tag_releases.py`：RELEASES.md の版でタグのないものにタグと Releases（main へのマージで .github/workflows/release.yml が動かす）
-- `python3 tools/loadtest.py`：負荷テスト（Playwright。転生をくり返し・施設を大量にして、1コマの時間とエラーを見る）
+- `python3 tools/loadtest.py`：負荷テスト（Playwright。転生をくり返し・施設を大量にして、1コマの時間とエラーを見る。早送りのロボットで1回目の転生の時間も）
+- `python3 tools/mash.py [秒] [回] [ipad|ipadl|phone|all] [new|mid|late|both|all]`：連打テスト（タッチのまねで画面・ボタン・芋を連打 → ふつうの手順でもとにもどれるか）。**App Store に出す前にかならず**（ほかのゲームが「チュートリアルで連打して進めない」で審査に戻された・12/2）
 
 ## 枠の決まり（ver 2.4〜）
 - 同じしゅるいの枠は、中身にかかわらず同じ大きさ。1行の名前は class="fit"（はみ出したら 16→14→12px）、説明は class="clamp2"（14px・高さ38px・2行まで）

@@ -175,7 +175,8 @@ function showAway(){
   $('awayModal').hidden = false; $('awayModal').querySelector('.mpanel').focus({preventScroll:true}); SFX.upg();
 }
 function takeAway(){
-  if (!awayPend) return;
+  /* うけとる物がなくても、窓はかならず閉じる（窓だけ残ってベルトが止まったままにならないように・ver 3.0） */
+  if (!awayPend){ $('awayModal').hidden = true; return; }
   earn(awayPend.amt); S.stats.away++; S.stats.awayEarned += awayPend.amt; awayPend = null;
   $('awayModal').hidden = true; SFX.get(); restart($('wallet'), 'bump'); checkAch(); save();
 }
