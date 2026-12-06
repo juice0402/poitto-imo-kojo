@@ -1,4 +1,4 @@
-"""連打テスト（ぽいっと！いも工場・ver 3.0）
+"""連打テスト（ぽいっと！いも工場・ver 3.1）
 App Store の審査で、ほかのゲームが「チュートリアルで連打したら進めなくなった」（2.1(a)）で戻されたので、同じことが起きないか見る。
 タッチのまねで、画面のあちこち・ボタン・芋を すごい速さでタップしつづけ、そのあと ふつうの手順で もとにもどれるか（unstick）を見る。
 
@@ -8,6 +8,9 @@ App Store の審査で、ほかのゲームが「チュートリアルで連打�
     画面 ：ipad（たて 631×908＝アプリの iPad Air 11 の拡大のあと）・ipadl（よこ 1180×820）・phone（390×844）・all（3つとも）
     データ：new（データなし＝チュートリアルから）・mid（工場がそだったデータ・留守の窓・とちゅうで ラッシュと おきゃくさん を起こす）
             late（転生できるデータ）・both（new と mid）・all（3つとも）
+
+  アプリのまね（ver 3.1）：Game Center にログインした形（APP_GAMECENTER と APP_RANKING などを空の関数で用意）で動かすので、
+  ランキング・Game Center の実績のボタンも連打する（アプリでは Apple の画面が開くが、ここでは何も開かない）
 
   出る行：「OK」か「NG …」（NG はスクショを /tmp/imo_mash に）。最後に まとめ
 """
@@ -33,6 +36,8 @@ open(page_file, 'w', encoding='utf-8').write(html)
 BLD_MID = {'part': 30, 'air': 20, 'hatake': 15, 'robo': 8, 'line2': 5, 'chips': 3, 'truck': 2, 'lab': 1, 'sky': 1, 'space': 1, 'shrine': 1, 'time': 1, 'imo': 1}
 SAVES = {'mid': {'tut': 7, 'seenHelp': True, 'coins': 5e7, 'stats': {'earned': 1e8, 'earnedRun': 1e8, 'play': 4000, 'shipped': 3000}, 'bld': BLD_MID},
          'late': {'tut': 7, 'seenHelp': True, 'lastSeen': 0, 'coins': 3e12, 'stats': {'earned': 3e12, 'earnedRun': 3e12, 'play': 9000, 'shipped': 9000}, 'bld': BLD_MID}}
+APP = ("window.APP_GAMECENTER = true; for (const f of ['APP_RANKING', 'APP_ACHIEVEMENTS', 'APP_REVIEW', 'APP_SCORE', 'APP_ACHIEVE'])"
+       " window[f] = () => {};")
 MODALS = ['cardModal', 'helpModal', 'menuModal', 'achModal', 'awayModal', 'presModal']
 CLOSE = {'cardModal': '#cardClose', 'helpModal': '#helpClose', 'menuModal': '#menuClose', 'achModal': '#achClose', 'awayModal': '#awayOk', 'presModal': '#presNo'}
 STATE = """() => { const m = window.__imo, vis = id => { const e = document.getElementById(id); return !!e && !e.hidden; };
@@ -118,7 +123,7 @@ with sync_playwright() as p:
                 pg.on('pageerror', lambda e: errs.append(str(e)))
                 sv = dict(SAVES[data], lastSeen=0) if data in SAVES else None
                 init = ("try{localStorage.setItem('imo-v2', JSON.stringify(Object.assign(%s, {lastSeen:%s})))}catch(e){}" % (json.dumps(sv), 'Date.now() - 3600e3' if data == 'mid' else '0')) if sv else ''
-                if init: pg.add_init_script(init)
+                pg.add_init_script(APP + init)
                 pg.goto('file://' + page_file); pg.wait_for_timeout(700)
                 taps = mash(pg, rnd, SEC, w, h, data)
                 why = unstick(pg)

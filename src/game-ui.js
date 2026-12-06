@@ -34,14 +34,14 @@ const fitAll = () => ['bldList', 'perkList', 'upgDetail', 'zkGrid', 'achList'].f
 window.addEventListener('resize', fitAll); if (document.fonts) document.fonts.ready.then(fitAll);
 
 let disp = 0, shownC = -1, shownS = '', shownR = '', rateT = 0, affT = 0;
-/* 上のお金と毎秒：右のボタンにかからないように字をちぢめる（お金 32→24→20→16px・毎秒 16→14→12px）。数字の形（けた・単位）が変わったときだけ測る（ver 2.7）。
+/* 上のお金と毎秒：右のボタンにかからないように字をちぢめる（お金 32→24→20→16→14→12px〔12・14 はアプリでランキングのボタンがふえたとき・ver 3.1〕・毎秒 16→14→12px）。数字の形（けた・単位）が変わったときだけ測る（ver 2.7）。
    工場の中のお金は広いので、いままでどおり長さで決める */
 const wnumEl = coinsEl.closest('.wnum'); let coinShape = '', rateShape = '';
 const hudFits = () => wnumEl.scrollWidth <= wnumEl.clientWidth + 1;
 function fitCoins(s){
   const shape = s.replace(/\d/g, '0'); if (shape === coinShape) return; coinShape = shape;
   const sfs = s.length > 9 ? '20px' : s.length > 7 ? '24px' : ''; if (shopCoinsEl.style.fontSize !== sfs) shopCoinsEl.style.fontSize = sfs;
-  coinsEl.style.fontSize = ''; for (const fs of ['24px', '20px', '16px']){ if (hudFits()) break; coinsEl.style.fontSize = fs; }
+  coinsEl.style.fontSize = ''; for (const fs of ['24px', '20px', '16px', '14px', '12px']){ if (hudFits()) break; coinsEl.style.fontSize = fs; }
 }
 function fitRate(r){
   const shape = r.replace(/\d/g, '0'); if (shape === rateShape) return; rateShape = shape;
@@ -362,7 +362,7 @@ function doPrestige(){
   recalc(); $('presModal').hidden = true; closeDrawers(true);
   restart($('flash'), 'go'); SFX.prestige();
   toast(`新しい土地で、いも工場をはじめよう！ いもの種 +${fmt(g)}`, 'gold');
-  checkGoal(); checkAch(); save();
+  checkGoal(); checkAch(); save(); gcReview();
 }
 $('shopTabs').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; ensureAudio(); SFX.sel(); setShopTab(b.dataset.t); });
 $('seedBody').addEventListener('click', e => {
