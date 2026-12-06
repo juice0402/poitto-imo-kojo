@@ -272,6 +272,7 @@ button.qnote.open:active:not([aria-disabled="true"]){transform:none}
 .mscroll > *{flex:none}
 .mpanel.tall .tabs{align-self:stretch;padding:2px 4px 2px}
 .alist{display:flex;flex-direction:column;gap:calc(var(--px)*3);width:100%;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 4px 20px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent)}
+#gcAchBtn{width:calc(100% - 8px);flex:none}
 .arow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center;text-align:left;padding:6px 10px 6px 6px;--bg:var(--cream-2);--l2:var(--lo);color:var(--ink-2)}
 .arow.got{--bg:#fff6d2;--h2:#fffbe8;--l2:var(--gold);color:var(--ink)}
 .arow b{display:block;font-weight:400;line-height:1.35}
@@ -367,6 +368,7 @@ button.qnote.open:active:not([aria-disabled="true"]){transform:none}
       <div class="wnum"><div class="amt"><b id="coins">0</b><span class="yen">円</span></div><span class="rate" id="rate">毎秒 +0円</span></div>
     </div>
     <div class="hbtns">
+      <button class="sq pix" id="rankBtn" type="button" aria-label="ランキング" hidden><img class="pi" data-icon="rank" alt=""></button>
       <button class="sq pix" id="achBtn" type="button" aria-label="実績"><span class="badge pix fine flat" id="achBadge" hidden>0</span><img class="pi" data-icon="trophy" alt=""></button>
       <button class="sq pix" id="menuBtn" type="button" aria-label="メニュー"><img class="pi" data-icon="gear" alt=""></button>
     </div>
@@ -448,6 +450,7 @@ button.qnote.open:active:not([aria-disabled="true"]){transform:none}
     <div class="meta">実績ボーナス 生産 <b class="asum">+<span id="achBonus">0</span>%</b><span id="achCat"></span></div>
     <div class="tabs" id="achTabs" role="group" aria-label="実績のしぼりこみ"><button type="button" class="pix fine flat" data-a="todo">まだ</button><button type="button" class="pix fine flat" data-a="got">とった</button><button type="button" class="pix fine flat" data-a="all">すべて</button></div>
     <div class="alist" id="achList"></div>
+    <button class="mrow pix fine" id="gcAchBtn" type="button" hidden><img class="pi" data-icon="trophy" alt="">Game Center の実績</button>
     <button class="pix gold big" id="achClose" type="button">とじる</button>
   </div>
 </div>
@@ -490,7 +493,7 @@ button.qnote.open:active:not([aria-disabled="true"]){transform:none}
   <div class="logo"><span class="l1">ぽいっと！</span><span class="l2">いも工場</span></div>
   <div class="tpots" id="tpots"></div>
   <p class="tap">タップしてはじめる</p>
-  <p class="tver">ver 3.0</p>
+  <p class="tver">ver 3.1</p>
 </div>
 
 <script>
@@ -1383,6 +1386,8 @@ IC.map = () => { const p = new PB(16, 16); p.poly([[1, 3], [5, 2], [10, 3.5], [1
 IC.scroll = () => { const p = new PB(16, 16); p.rect(3, 2, 10, 12, '#fbf1dc'); p.rect(2, 1, 12, 2, '#d8b77a'); p.rect(2, 13, 12, 2, '#d8b77a'); p.rect(5, 5, 6, 1, '#b9a27a'); p.rect(5, 7, 6, 1, '#b9a27a'); p.rect(5, 9, 3, 1, '#b9a27a'); p.disc(10.5, 10.5, 1.8, '#e2553f'); return p.outline(INK); };
 IC.star = () => { const p = new PB(16, 16), pts = []; for (let i = 0; i < 10; i++){ const a = -Math.PI/2 + i*Math.PI/5, r = i % 2 ? 3.1 : 7.2; pts.push([8 + Math.cos(a)*r, 8.6 + Math.sin(a)*r]); } p.poly(pts, '#ffd23f'); shadeCol(p, '#ffd23f', 8, 8.6, 6, '#fff3a0', '#e0a01c'); return p.outline(INK); };
 IC.trophy = () => { const p = new PB(16, 16), G = '#f4be2a'; p.poly([[3, 2], [13, 2], [12.4, 6.5], [10, 9.2], [6, 9.2], [3.6, 6.5]], G); p.rect(7, 9, 2, 3, G); p.rect(4, 12, 8, 3, '#a8744a'); p.rect(4, 12, 8, 1, '#c98a5a'); p.rect(6, 13, 4, 1, '#ffe27a'); for (const [x, y] of [[1, 3], [1, 4], [1, 5], [2, 6], [3, 7]]) p.set(x, y, G); for (const [x, y] of [[14, 3], [14, 4], [14, 5], [13, 6], [12, 7]]) p.set(x, y, G); shadeCol(p, G, 8, 5, 6, '#fff2a0', '#c8860f', .4, -.2); p.rect(5, 3, 1, 3, '#ffffff'); return p.outline(INK); };
+/* ランキングの表彰台（ver 3.1・Game Center のランキングを開くボタン。アプリのときだけ出る） */
+IC.rank = () => { const p = new PB(16, 16); p.rect(1, 9, 5, 6, '#c9d0d8'); p.rect(1, 9, 5, 1, '#eef1f5'); p.rect(11, 11, 4, 4, '#d39a55'); p.rect(11, 11, 4, 1, '#efbd82'); p.rect(6, 6, 5, 9, '#f4be2a'); p.rect(6, 6, 5, 1, '#fff2a0'); p.rect(10, 7, 1, 8, '#c8860f'); p.rect(8, 8, 1, 5, '#8a5a10'); p.set(7, 9, '#8a5a10'); p.rect(6, 4, 5, 1, '#f4be2a'); for (const x of [6, 8, 10]){ p.set(x, 2, '#f4be2a'); p.set(x, 3, '#f4be2a'); } p.set(8, 4, '#e2553f'); return p.outline(INK); };
 function note(p){ p.rect(9, 2, 1, 9, INK); p.rect(10, 2, 3, 1, INK); p.rect(12, 3, 1, 2, INK); p.ell(7, 11.5, 2.8, 2.1, '#ffcd3c'); p.outline(INK); }
 IC.note = () => { const p = new PB(16, 16); note(p); return p; };
 IC.noteOff = () => { const p = new PB(16, 16); note(p); for (let i = 0; i < 4; i++){ p.set(11 + i, 9 + i, '#e2553f', 'fx'); p.set(14 - i, 9 + i, '#e2553f', 'fx'); } return p; };
@@ -1948,7 +1953,7 @@ const achCount = () => ACH.filter(a => S.ach[a.id]).length;
 
 /* ---------- 状態 ---------- */
 const DEF = () => ({coins:0, bld:Object.fromEntries(BLD.map(b => [b.id, 0])), upg:{}, found:{}, ach:{}, achNew:0, goal:0, buy:1, lastSeen:0,
-  perk:{}, seeds:0, seedsUsed:0, prestiges:0, kiseki:0, presNotified:false, bgm:true,
+  perk:{}, seeds:0, seedsUsed:0, prestiges:0, kiseki:0, presNotified:false, revAsked:false, bgm:true,
   stats:{shipped:0, flicked:0, auto:0, rares:0, complaints:0, misses:0, upgs:0, blds:0, fevers:0, superFevers:0, earned:0, earnedRun:0, play:0, away:0, awayEarned:0, goldFevers:0, diaFevers:0, rushes:0, rushHits:0, rushBest:0, visits:0}, sound:true, seenHelp:false, tut:0, znew:[], evSeen:{}});
 let S = DEF();
 function merge(o){
@@ -1958,7 +1963,7 @@ function merge(o){
   Object.assign(d.upg, o.upg || {}); Object.assign(d.found, o.found || {}); Object.assign(d.ach, o.ach || {}); Object.assign(d.evSeen, o.evSeen || {});
   d.achNew = Math.max(0, o.achNew | 0); d.lastSeen = +o.lastSeen || 0;
   Object.assign(d.perk, o.perk || {}); d.seeds = Math.max(0, +o.seeds || 0); d.seedsUsed = Math.max(0, +o.seedsUsed || 0); d.prestiges = Math.max(0, o.prestiges | 0); d.kiseki = Math.max(0, o.kiseki | 0);
-  d.presNotified = !!o.presNotified; d.bgm = o.bgm !== false;
+  d.presNotified = !!o.presNotified; d.revAsked = !!o.revAsked; d.bgm = o.bgm !== false;
   for (const k in d.stats) d.stats[k] = (o.stats && +o.stats[k]) || 0;
   if (!o.stats || o.stats.earnedRun == null) d.stats.earnedRun = d.stats.earned;
   d.goal = o.goal | 0; d.buy = [1, 10, 100].includes(o.buy) ? o.buy : 1; d.sound = o.sound !== false; d.seenHelp = !!o.seenHelp;
@@ -2849,14 +2854,16 @@ const fitAll = () => ['bldList', 'perkList', 'upgDetail', 'zkGrid', 'achList'].f
 window.addEventListener('resize', fitAll); if (document.fonts) document.fonts.ready.then(fitAll);
 
 let disp = 0, shownC = -1, shownS = '', shownR = '', rateT = 0, affT = 0;
-/* 上のお金と毎秒：右のボタンにかからないように字をちぢめる（お金 32→24→20→16px・毎秒 16→14→12px）。数字の形（けた・単位）が変わったときだけ測る（ver 2.7）。
+/* 上のお金と毎秒：右のボタンにかからないように字をちぢめる（お金 32→24→20→16→14→12px〔12・14 はアプリでランキングのボタンがふえたとき・ver 3.1〕・毎秒 16→14→12px）。数字の形（けた・単位）が変わったときだけ測る（ver 2.7）。
    工場の中のお金は広いので、いままでどおり長さで決める */
-const wnumEl = coinsEl.closest('.wnum'); let coinShape = '', rateShape = '';
+const wnumEl = coinsEl.closest('.wnum'), yenEl = wnumEl.querySelector('.yen'); /* 円は数字より大きくしない（ver 3.1） */
+let coinShape = '', rateShape = '';
 const hudFits = () => wnumEl.scrollWidth <= wnumEl.clientWidth + 1;
 function fitCoins(s){
   const shape = s.replace(/\d/g, '0'); if (shape === coinShape) return; coinShape = shape;
   const sfs = s.length > 9 ? '20px' : s.length > 7 ? '24px' : ''; if (shopCoinsEl.style.fontSize !== sfs) shopCoinsEl.style.fontSize = sfs;
-  coinsEl.style.fontSize = ''; for (const fs of ['24px', '20px', '16px']){ if (hudFits()) break; coinsEl.style.fontSize = fs; }
+  coinsEl.style.fontSize = ''; yenEl.style.fontSize = '';
+  for (const fs of ['24px', '20px', '16px', '14px', '12px']){ if (hudFits()) break; coinsEl.style.fontSize = fs; if (parseInt(fs) < 16) yenEl.style.fontSize = fs; }
 }
 function fitRate(r){
   const shape = r.replace(/\d/g, '0'); if (shape === rateShape) return; rateShape = shape;
@@ -3177,7 +3184,7 @@ function doPrestige(){
   recalc(); $('presModal').hidden = true; closeDrawers(true);
   restart($('flash'), 'go'); SFX.prestige();
   toast(`新しい土地で、いも工場をはじめよう！ いもの種 +${fmt(g)}`, 'gold');
-  checkGoal(); checkAch(); save();
+  checkGoal(); checkAch(); save(); gcReview();
 }
 $('shopTabs').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; ensureAudio(); SFX.sel(); setShopTab(b.dataset.t); });
 $('seedBody').addEventListener('click', e => {
@@ -3338,6 +3345,31 @@ function gcSync(){
   gcSent = -1; gcScore(true);
 }
 window.addEventListener('app-gamecenter', gcSync);
+
+/* ---------- ランキング・実績のボタンと、評価のお願い（ver 3.1・アプリのときだけ） ----------
+   App Store のはじめてのレビュー「ランキング機能つけて欲しいです！」から。ランキングは Game Center にあるのに、開くボタンがなかった
+   アプリは Game Center にログインできたら window.APP_GAMECENTER = true にして、'app-gamecenter' を送る（Web の工房では出さない） */
+const gcOn = fn => !SHOT && window.APP_GAMECENTER === true && typeof window[fn] === 'function';
+function gcBtns(){
+  const r = gcOn('APP_RANKING'), a = gcOn('APP_ACHIEVEMENTS');
+  if ($('rankBtn').hidden === !r && $('gcAchBtn').hidden === !a) return;
+  $('rankBtn').hidden = !r; $('gcAchBtn').hidden = !a;
+  /* 上のボタンがふえたので、お金と毎秒の字の大きさを測りなおす */
+  coinShape = rateShape = ''; fitCoins(shownS); fitRate(shownR);
+}
+function gcOpen(fn){
+  ensureAudio(); SFX.sel(); save(); gcScore(true);
+  try{ if (gcOn(fn)) window[fn](); }catch(e){}
+}
+$('rankBtn').addEventListener('click', () => gcOpen('APP_RANKING'));
+$('gcAchBtn').addEventListener('click', () => gcOpen('APP_ACHIEVEMENTS'));
+window.addEventListener('app-gamecenter', gcBtns);
+/* はじめて工場をたたんだあとに1回だけ、Apple の評価の画面をたのむ（ごほうびはつけない・ゲームで自分のお願い画面は作らない） */
+function gcReview(){
+  if (SHOT || S.revAsked || S.prestiges < 1 || typeof window.APP_REVIEW !== 'function') return;
+  S.revAsked = true; save();
+  setTimeout(() => { try{ window.APP_REVIEW(); }catch(e){} }, 2500);
+}
 /* 図鑑（左） */
 let zkTab = 'rare';
 const CAT_NAME = {rare:'レア', good:'ふつう', bad:'わる'};
@@ -3516,7 +3548,7 @@ function start(data){
   if (document.fonts && document.fonts.load) document.fonts.load(`16px ${FONT}`).then(() => cachePos()).catch(() => {});
   $('title').focus({preventScroll:true});
   requestAnimationFrame(frame);
-  shotGo(); gcSync();
+  shotGo(); gcSync(); gcBtns();
 }
 const hot = window.claude && window.claude.hot;
 if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => ({S, playing:!titleOn}));

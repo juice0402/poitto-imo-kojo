@@ -22,3 +22,28 @@ function gcSync(){
   gcSent = -1; gcScore(true);
 }
 window.addEventListener('app-gamecenter', gcSync);
+
+/* ---------- ランキング・実績のボタンと、評価のお願い（ver 3.1・アプリのときだけ） ----------
+   App Store のはじめてのレビュー「ランキング機能つけて欲しいです！」から。ランキングは Game Center にあるのに、開くボタンがなかった
+   アプリは Game Center にログインできたら window.APP_GAMECENTER = true にして、'app-gamecenter' を送る（Web の工房では出さない） */
+const gcOn = fn => !SHOT && window.APP_GAMECENTER === true && typeof window[fn] === 'function';
+function gcBtns(){
+  const r = gcOn('APP_RANKING'), a = gcOn('APP_ACHIEVEMENTS');
+  if ($('rankBtn').hidden === !r && $('gcAchBtn').hidden === !a) return;
+  $('rankBtn').hidden = !r; $('gcAchBtn').hidden = !a;
+  /* 上のボタンがふえたので、お金と毎秒の字の大きさを測りなおす */
+  coinShape = rateShape = ''; fitCoins(shownS); fitRate(shownR);
+}
+function gcOpen(fn){
+  ensureAudio(); SFX.sel(); save(); gcScore(true);
+  try{ if (gcOn(fn)) window[fn](); }catch(e){}
+}
+$('rankBtn').addEventListener('click', () => gcOpen('APP_RANKING'));
+$('gcAchBtn').addEventListener('click', () => gcOpen('APP_ACHIEVEMENTS'));
+window.addEventListener('app-gamecenter', gcBtns);
+/* はじめて工場をたたんだあとに1回だけ、Apple の評価の画面をたのむ（ごほうびはつけない・ゲームで自分のお願い画面は作らない） */
+function gcReview(){
+  if (SHOT || S.revAsked || S.prestiges < 1 || typeof window.APP_REVIEW !== 'function') return;
+  S.revAsked = true; save();
+  setTimeout(() => { try{ window.APP_REVIEW(); }catch(e){} }, 2500);
+}

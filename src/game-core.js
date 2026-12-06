@@ -1,6 +1,6 @@
 /* ---------- 状態 ---------- */
 const DEF = () => ({coins:0, bld:Object.fromEntries(BLD.map(b => [b.id, 0])), upg:{}, found:{}, ach:{}, achNew:0, goal:0, buy:1, lastSeen:0,
-  perk:{}, seeds:0, seedsUsed:0, prestiges:0, kiseki:0, presNotified:false, bgm:true,
+  perk:{}, seeds:0, seedsUsed:0, prestiges:0, kiseki:0, presNotified:false, revAsked:false, bgm:true,
   stats:{shipped:0, flicked:0, auto:0, rares:0, complaints:0, misses:0, upgs:0, blds:0, fevers:0, superFevers:0, earned:0, earnedRun:0, play:0, away:0, awayEarned:0, goldFevers:0, diaFevers:0, rushes:0, rushHits:0, rushBest:0, visits:0}, sound:true, seenHelp:false, tut:0, znew:[], evSeen:{}});
 let S = DEF();
 function merge(o){
@@ -10,7 +10,7 @@ function merge(o){
   Object.assign(d.upg, o.upg || {}); Object.assign(d.found, o.found || {}); Object.assign(d.ach, o.ach || {}); Object.assign(d.evSeen, o.evSeen || {});
   d.achNew = Math.max(0, o.achNew | 0); d.lastSeen = +o.lastSeen || 0;
   Object.assign(d.perk, o.perk || {}); d.seeds = Math.max(0, +o.seeds || 0); d.seedsUsed = Math.max(0, +o.seedsUsed || 0); d.prestiges = Math.max(0, o.prestiges | 0); d.kiseki = Math.max(0, o.kiseki | 0);
-  d.presNotified = !!o.presNotified; d.bgm = o.bgm !== false;
+  d.presNotified = !!o.presNotified; d.revAsked = !!o.revAsked; d.bgm = o.bgm !== false;
   for (const k in d.stats) d.stats[k] = (o.stats && +o.stats[k]) || 0;
   if (!o.stats || o.stats.earnedRun == null) d.stats.earnedRun = d.stats.earned;
   d.goal = o.goal | 0; d.buy = [1, 10, 100].includes(o.buy) ? o.buy : 1; d.sound = o.sound !== false; d.seenHelp = !!o.seenHelp;
