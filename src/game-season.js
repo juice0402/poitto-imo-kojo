@@ -177,7 +177,7 @@ function seaAdd(kind, y, x){
   seaP.push(p);
 }
 /* 花火：下から小さな玉がのぼって、ぱっと開く */
-const SEA_FW = ['#ffd23f', '#ff7aa8', '#7cf2ff', '#9cff7a'], SEA_CONF = ['#ffd23f', '#fff3a0', '#f2a81e'];
+const SEA_FW = ['#ffd23f', '#ff7aa8', '#7cf2ff', '#9cff7a'], SEA_CONF = ['#ff7aa8', '#7cc8ff', '#9cff7a']; /* 紙ふぶきは金色にしない（レア芋のキラキラ・コインとまちがえないように） */
 function seaFire(){
   if (seaP.length + seaFx.length + 13 > SEA_MAX) return;
   const x = 10 + Math.random()*(AW - 20), y = Math.round(G.zoneY*(.32 + Math.random()*.42));
