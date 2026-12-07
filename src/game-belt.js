@@ -244,7 +244,7 @@ function drawStations(){
     for (const [y, i] of order(ys)){
       const act = st.anim > 0 && st.who === i, bob = ((T*2 + i*.37) | 0) % 2, x = G.x0 - 18 + (tight && i % 2 ? 2 : 0), ld = lv >= 1 && i === ys.length - 1;
       if (!tight || i === ys.length - 1){ lc.fillStyle = '#15171c'; lc.fillRect(x + 4, y + 3, 12, 4); lc.fillStyle = '#8a93a1'; lc.fillRect(x + 5, y + 3, 10, 1); lc.fillStyle = '#5c6370'; lc.fillRect(x + 5, y + 4, 10, 2); }
-      lc.drawImage(ART.worker(act ? 1 : 0, lv, ld ? 1 : 0), x, y - 16 + (act ? 0 : bob));
+      lc.drawImage(seaWorker(act ? 1 : 0, lv, ld ? 1 : 0), x, y - 16 + (act ? 0 : bob));
     }
   }
   if (S.bld.air){
@@ -288,7 +288,7 @@ function ring(cx, cy, r){
 }
 function drawScene(){
   lc.drawImage(statCv, 0, 0);
-  drawBelt(); drawRush(); drawZone(); drawPanels();
+  drawBelt(); drawRush(); drawZone(); seaBack(); drawPanels();
   lc.globalAlpha = .42; for (const p of pots) lc.drawImage(ART.shadow(p.kind), Math.round(p.x - p.w/2) + 1, Math.round(p.y - p.h/2) + 2); lc.globalAlpha = 1;
   for (const p of pots) drawPot(p);
   if (tutPot && tutPot.y > 0){
