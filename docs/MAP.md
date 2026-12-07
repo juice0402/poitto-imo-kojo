@@ -10,10 +10,11 @@
 - 絵の表 ART（1つ目の script。`const ART = (() => {` は art-imo.js、`})();` は art-icons.js の最後）
   - art-imo.js：色の計算・PB（ドット絵の板）・いも39しゅるい（PAL・POT・shapeOf）
   - art-imo70.js：畑5〜11の70しゅるい（COL・XA・XB）・顔 face・potatoPB（わる芋のかざり holes・mold・wrinkle・cinder・burnt・rust は ver 3.0）
+  - art-imo-plus.js：ver 3.2 で足した53しゅるいの絵（PAL・POT・XA・XB に Object.assign で足す。face:'none' の芋は XB で顔を描く・fpos で顔の位置）
   - art-scene.js：施設の景色の絵（ver 3.0）。item（出荷口から出る品物・施設ごと）・scn（おきゃくさんの絵・2コマ）
   - art-icons.js：アイコン IC（rank はランキングの表彰台・ver 3.1）・パートさんなど worker/airBox/roboBase（人数の段 lv で見た目が変わる・ver 3.0）・書き出し（ART の中身の一覧）
 - ゲーム本体（2つ目の script。`(() => {` は game-data.js の1行目、`})();` は game-screens.js の最後）
-  - game-data.js：いも KINDS（115）・FARMS・GOOD_W/RARE_W/BAD_W・BAD_BASE/BAD_K（わる芋の出やすさ）・RARE_SEC／施設 BLD（20）・TIERS・UPG・FARM_DEALS・CATS・GOALS（めあて）／スタッフ STN・stLv（10・25・50・100 の段）／転生 PRES_MIN・PERKS・applyPerk／実績 ACH
+  - game-data.js：いも KINDS（168。ver 3.2 で足した53しゅるいは最後・RARE_ADD でレアの重さの合計を変えない）・FARMS・GOOD_W/RARE_W/BAD_W・BAD_BASE/BAD_K（わる芋の出やすさ）・RARE_SEC／施設 BLD（20）・TIERS・UPG・FARM_DEALS・CATS・GOALS（めあて）／スタッフ STN・stLv（10・25・50・100 の段）／転生 PRES_MIN・PERKS・applyPerk／実績 ACH
   - game-core.js：状態 DEF・merge（古いセーブの補い）・load・save（セーブ名 imo-v2）／計算 recalc（D.cps・D.interval・D.lineRate）・earn／数字 fmt・fmtR・fmtTime／画面の大きさ resize・layout・buildStatic／pix・img（ドット絵を部品に）／音 SFX・BGM
   - game-belt.js：ベルトの上 warm（はじめのゆっくり）・spawn・tapAt・ship・startFever・beltTick・fxTick・econTick／スタッフ stZone・stYs（持ち場は G.zoneY から下・ぎっしり）／描く drawBelt・drawPot・drawStations・draw
   - game-scene.js：施設の景色とラッシュ（ver 3.0）。drawZone（持ち場のしるし）・drawPanels（通路の設備）・popProduct（出荷の品物）・EVS/evTick/evTap（おきゃくさん・タップでおまけ）・rushTick（わる芋ラッシュ）

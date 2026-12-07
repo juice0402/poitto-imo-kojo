@@ -128,13 +128,69 @@ const KINDS = {
   fushichou:{name:'ふしちょういも', cat:'rare', star:6, farm:11, desc:'炎の中から何度でもよみがえる。焼きいもになっても、すぐもとにもどる。'},
   imoou:  {name:'いものおうさま',   cat:'rare', star:7, farm:11, desc:'すべてのいもの頂点。王かんが重くて、ちょっと首がこっている。'},
   densetsu:{name:'でんせつのいも',  cat:'rare', star:7, farm:11, desc:'金とダイヤでできた、伝説の芋。見た人はまだいない。いま見ているあなたをのぞけば。'},
+  /* ver 3.2：シュールな芋を53しゅるい（12/7・しょーくん「なめこに負けないくらい」）。絵は art-imo-plus.js */
+  kaigi:  {name:'かいぎちゅういも',   cat:'rare', star:2, farm:0, desc:'ネクタイをしめて、ずっと会議をしている。まだ何も決まっていない。'},
+  getsuyou:{name:'げつよういも',      cat:'rare', star:2, farm:0, desc:'月曜の朝の顔をしている。金曜日に会っても、同じ顔。'},
+  satori: {name:'さとりいも',         cat:'rare', star:3, farm:0, desc:'すべてをさとった顔。選別されることも、とっくに受け入れている。'},
+  gunte:  {name:'かたっぽのぐんて',   cat:'bad',  farm:0, desc:'だれかの軍手の片方。いもにまぎれて、ずっと相方をさがしている。'},
+  yamabiko:{name:'やまびこいも',      cat:'rare', star:2, farm:1, desc:'「やっほー」と言うと、少しおくれて同じことを言う。たまに言いまちがえる。'},
+  tozan:  {name:'とざんいも',         cat:'rare', star:3, farm:1, desc:'小さなリュックをせおっている。ベルトの上を、のぼり坂だと思っている。'},
+  onsen:  {name:'おんせんいも',       cat:'rare', star:3, farm:1, desc:'頭に手ぬぐいをのせて、ほかほか。出荷される気は、あまりない。'},
+  matsubokkuri:{name:'まつぼっくり',  cat:'bad',  farm:1, desc:'いもの列に、しれっとならんでいた。いつからいたのかは、だれも知らない。'},
+  sakasa: {name:'さかさいも',         cat:'rare', star:2, farm:2, desc:'上下さかさまに育った。本人は、まわりがさかさまだと思っている。'},
+  dejavu: {name:'デジャヴいも',       cat:'rare', star:3, farm:2, desc:'前にも見た気がする。図鑑をたしかめたら、やっぱりはじめてだった。'},
+  toumei: {name:'とうめいいも',       cat:'rare', star:4, farm:2, desc:'すきとおって、ほとんど見えない。図鑑にのせるのに3日かかった。'},
+  kage:   {name:'いものかげ',         cat:'bad',  farm:2, desc:'いもだと思ったら、かげだけだった。本体はどこかで、のんびりしている。'},
+  umore:  {name:'うもれいも',         cat:'rare', star:2, farm:3, desc:'砂にうまって、顔だけ出している。ひなたぼっこが、なによりの楽しみ。'},
+  ukiwa:  {name:'うきわいも',         cat:'rare', star:3, farm:3, desc:'うきわをつけている。およげないのに、海がだいすき。'},
+  fune:   {name:'ふねいも',           cat:'rare', star:4, farm:3, desc:'小さな帆をはって、ベルトの上を航海中。行き先は、出荷口。'},
+  wakame: {name:'わかめのかたまり',   cat:'bad',  farm:3, desc:'いもにからまって流れてきた。はなれる気は、なさそう。'},
+  negai:  {name:'ねがいごといも',     cat:'rare', star:3, farm:4, desc:'流れ星に「いもになりたい」とねがったら、いもになった。前はなんだったかは、ないしょ。'},
+  seiza:  {name:'せいざいも',         cat:'rare', star:3, farm:4, desc:'皮のもようをつなぐと、星座になる。何座なのかは、まだ発表されていない。'},
+  uranai: {name:'ほしうらないいも',   cat:'rare', star:4, farm:4, desc:'毎朝、今日の運勢をうらなう。毎日「出荷されるでしょう」と出る。'},
+  hoshikuzu:{name:'ほしくず',         cat:'bad',  farm:4, desc:'星のかけら。いもにしては軽すぎて、ベルトの上でふわふわしている。'},
+  chokin: {name:'ちょきんばこいも',   cat:'rare', star:2, farm:5, desc:'背中にお金の入り口がある。入れたお金は、二度と出てこない。'},
+  okanemochi:{name:'おかねもちいも',  cat:'rare', star:3, farm:5, desc:'毎日ちがう金のくつをはいている。くつ下は、いつも同じ。'},
+  kinzou: {name:'きんぞういも',       cat:'rare', star:4, farm:5, desc:'自分の金の像をたてた。本人より、像のほうが少し大きい。'},
+  nisekin:{name:'にせきんいも',       cat:'bad',  farm:5, desc:'自分で金色にぬった。手が、まだちょっと黄色い。'},
+  tsutsumi:{name:'きんいろのつつみがみ', cat:'bad', farm:5, desc:'中身はもう、だれかが食べた。つつみ紙だけが、まだかがやいている。'},
+  biidama:{name:'ビーだまいも',       cat:'rare', star:2, farm:6, desc:'中に小さなうずまき。のぞくと、なぜか夏休みを思い出す。'},
+  kantei: {name:'かんていしいも',     cat:'rare', star:3, farm:6, desc:'ルーペで、まわりの芋を鑑定している。自分の値段は、はかったことがない。'},
+  mirrorball:{name:'ミラーボールいも', cat:'rare', star:4, farm:6, desc:'くるくる回って、工場をおどり場にしてしまう。'},
+  karabako:{name:'からっぽのはこ',    cat:'bad',  farm:6, desc:'指輪のはこ。わくわくして開けたら、からっぽだった。'},
+  kumori: {name:'くもりいし',         cat:'bad',  farm:6, desc:'みがいても、ちっとも光らない。本人は、内面がかがやいていると言う。'},
+  senbei: {name:'せんべいいも',       cat:'rare', star:2, farm:7, desc:'うすくのびた。かじると、パリッといい音がする。'},
+  ajimi:  {name:'あじみいも',         cat:'rare', star:3, farm:7, desc:'味見をしすぎて、自分が何味なのかわからなくなった。'},
+  okashinoie:{name:'おかしのいえいも', cat:'rare', star:4, farm:7, desc:'屋根はクッキー、まどはあめ。中に住んでいるのは、もちろん芋。'},
+  tokeaisu:{name:'とけたアイス',      cat:'bad',  farm:7, desc:'とけて、ぼうだけになった。ぼうは、まだがんばっている。'},
+  hoobukuro:{name:'ほおぶくろいも',   cat:'rare', star:2, farm:8, desc:'ほっぺに何かつめこんでいる。中身は、たぶん小さないも。'},
+  namakemono:{name:'なまけものいも',  cat:'rare', star:3, farm:8, desc:'ほとんど動かない。ベルトの上がいちばん楽だと、気づいてしまった。'},
+  kujaku: {name:'くじゃくいも',       cat:'rare', star:4, farm:8, desc:'羽を広げると、とてもりっぱ。広げるのに、毎回10分かかる。'},
+  kedama: {name:'けだま',             cat:'bad',  farm:8, desc:'だれかのぬけ毛のかたまり。いもより、ちょっとあたたかい。'},
+  hone:   {name:'ほね',               cat:'bad',  farm:8, desc:'犬がうめたほね。いもといっしょにほり出されて、ちょっと気まずい。'},
+  mujuryoku:{name:'むじゅうりょくいも', cat:'rare', star:2, farm:9, desc:'少しうかんでいる。ベルトにのせるのに、ひもでしばった。'},
+  hikoushi:{name:'うちゅうひこうしいも', cat:'rare', star:3, farm:9, desc:'ヘルメットの中が、いつもくもっている。ため息のせいらしい。'},
+  tenmon: {name:'てんもんだいいも',   cat:'rare', star:4, farm:9, desc:'頭のドームが開いて、望遠鏡が出てくる。見ているのは、となりの工場。'},
+  karabukuro:{name:'からのうちゅうしょく', cat:'bad', farm:9, desc:'ふくろだけが流れてきた。中身は、もう宇宙に行った。'},
+  crater: {name:'クレーターいし',     cat:'bad',  farm:9, desc:'でこぼこが多すぎて、いもとまちがえられた。本人は、月の出身だと言いはる。'},
+  bikkuri:{name:'びっくりばこいも',   cat:'rare', star:2, farm:10, desc:'箱を開けると、バネで飛び出す。毎回、自分がいちばんおどろいている。'},
+  tokei:  {name:'とけいいも',         cat:'rare', star:3, farm:10, desc:'毎時ちょうどに「いも」と鳴く。目ざましにすると、工場のみんながおこる。'},
+  gattai: {name:'がったいいも',       cat:'rare', star:4, farm:10, desc:'5この芋が合体した。決めポーズを考えるのに、1週間かかった。'},
+  remocon:{name:'こわれたリモコン',   cat:'bad',  farm:10, desc:'何を動かすリモコンなのか、もうだれにもわからない。'},
+  yuusha: {name:'ゆうしゃいも',       cat:'rare', star:3, farm:11, desc:'木の剣と、手づくりの盾。冒険に出る日を、ベルトの上でまっている。'},
+  kataribe:{name:'かたりべいも',      cat:'rare', star:3, farm:11, desc:'伝説の芋たちの話をしてくれる。半分くらいは、作り話。'},
+  sennin: {name:'せんにんいも',       cat:'rare', star:4, farm:11, desc:'山で1000年修行した。いまは、かすみと日の光だけで育つ。'},
+  nisedensetsu:{name:'にせでんせつのいも', cat:'bad', farm:11, desc:'「でんせつ」と自分で書いたシールをはっている。'},
+  sabiken:{name:'さびたけん',         cat:'bad',  farm:11, desc:'伝説の剣……ではなかった。すぐぬけたけど、だれもよろこばなかった。'},
 };
 const ORDER = Object.keys(KINDS);
 const FARMS = ['はじまりの畑','やまの畑','ふしぎな畑','うみべの畑','星ふる畑','黄金の畑','宝石の畑','おかしの畑','どうぶつの畑','宇宙の畑','からくりの畑','伝説の畑'];
 const FARM_IDS = ['farm1','farm2','farm3','farm4','farm5','farm6','farm7','farm8','farm9','farm10','farm11'];
 const GOOD_W = {futsu:5, maru:3, noppo:2, aka:2.5, chibi:2};
 /* わる芋：畑がふえると、わる芋もふえる（ver 3.0） */
-const BAD_W  = {me:3, kusari:3, ishi:1.5, tsuchi:2.5, mushi:2.5, kabi:2.5, shiwa:2.5, moekasu:2, koge:2.5, garakuta:2};
+const BAD_W  = {me:3, kusari:3, ishi:1.5, tsuchi:2.5, mushi:2.5, kabi:2.5, shiwa:2.5, moekasu:2, koge:2.5, garakuta:2,
+  gunte:2.5, matsubokkuri:2.5, kage:2.5, wakame:2.5, hoshikuzu:2.5, nisekin:2.5, tsutsumi:2.5, karabako:2.5, kumori:2.5, tokeaisu:2.5,
+  kedama:2.5, hone:2.5, karabukuro:2.5, crater:2.5, remocon:2.5, nisedensetsu:2.5, sabiken:2.5};
 const RARE_W = {heart:10, futago:10, niko:10, kin:1.5, nemuri:10, shikaku:3.5, deka:3.5, hoshi:3.5, donut:3.5, niji:.8,
   yaki:10, mitsugo:10, hige:3.5, murasaki:10, yuki:3.5, kinoko:10, onigiri:3.5, tsuki:3.5, obake:3.5, kagami:10, ouji:1.2,
   umi:10, kai:3.5, shizuku:10, tako:3.5, shinju:1.2, hoshizora:3.5, sakura:3.5, tenshi:1.2, maboroshi:.25,
@@ -145,6 +201,21 @@ const RARE_W = {heart:10, futago:10, niko:10, kin:1.5, nemuri:10, shikaku:3.5, d
   kasei:10, inseki:10, dosei:3.5, suisei:3.5, uchujin:3.5, ufo:1.2, eisei:1.2, taiyou:.25, ginga:.25, blackhole:.12,
   zenmai:10, denchi:10, haguruma:3.5, jishaku:3.5, denkyu:3.5, robot:1.2, kikansha:1.2, rocket:.25, orgel:.25, tokitome:.12,
   yousei:3.5, oni:3.5, seirei:1.2, unicorn:1.2, seiken:.25, mahou:.25, dragon:.12, fushichou:.12, imoou:.04, densetsu:.04};
+/* ver 3.2：足したレア芋は、同じ畑・同じ★のグループに入る。グループの重さの合計は足す前と同じ（＝★ごとの出やすさ・フィーバーの来やすさは変えない。1こ1こは少し出にくくなる） */
+const RARE_ADD = ['kaigi','getsuyou','satori','yamabiko','tozan','onsen','sakasa','dejavu','toumei','umore','ukiwa','fune','negai','seiza','uranai',
+  'chokin','okanemochi','kinzou','biidama','kantei','mirrorball','senbei','ajimi','okashinoie','hoobukuro','namakemono','kujaku',
+  'mujuryoku','hikoushi','tenmon','bikkuri','tokei','gattai','yuusha','kataribe','sennin'];
+{
+  const grp = {};
+  for (const k of [...Object.keys(RARE_W), ...RARE_ADD]){ const g = KINDS[k].farm + ':' + KINDS[k].star; (grp[g] = grp[g] || []).includes(k) || grp[g].push(k); }
+  for (const ks of Object.values(grp)){
+    const old = ks.filter(k => !RARE_ADD.includes(k)); if (old.length === ks.length) continue;
+    const T = old.reduce((s, k) => s + RARE_W[k], 0);
+    for (const k of ks) if (RARE_ADD.includes(k)) RARE_W[k] = T/old.length;
+    const all = ks.reduce((s, k) => s + RARE_W[k], 0);
+    for (const k of ks) RARE_W[k] *= T/all;
+  }
+}
 const BAD_BASE = .26, BAD_K = 1.2;
 const RARE_SEC = {2:10, 3:30, 4:60, 5:180, 6:900, 7:3600}, RARE_MIN = {2:20, 3:60, 4:200, 5:1000, 6:1e6, 7:1e8};
 const GROW = 1.17, AWAY_RATE = .1, AWAY_MAX = 8*3600;
@@ -213,7 +284,7 @@ UPG.push(
   {id:'box1',  name:'ていねい箱づめ',   icon:'box',    tier:1, cost:60,  desc:'出荷でもらえるお金が2倍',               unlock:() => S.stats.shipped >= 20},
   {id:'tap1',  name:'軍手',             icon:'glove',  tier:1, cost:100, desc:'ポイッでもらえるお金が2倍',             unlock:() => S.stats.flicked >= 10},
   {id:'rare1', name:'虫めがね',         icon:'lens',   tier:1, cost:400, desc:'レア芋が1.5倍出やすい',                 unlock:() => S.stats.rares >= 1},
-  {id:'farm1', name:'やまの畑と契約',   icon:'map',    tier:1, cost:2000, desc:'やまの畑の芋が流れてくる（10しゅるい）', unlock:() => S.bld.hatake >= 1},
+  {id:'farm1', name:'やまの畑と契約',   icon:'map',    tier:1, cost:2000, desc:`やまの畑の芋が流れてくる（${ORDER.filter(k => KINDS[k].farm === 1).length}しゅるい）`, unlock:() => S.bld.hatake >= 1},
   {id:'tap2',  name:'すべり止め軍手',   icon:'glove',  tier:2, cost:2000, desc:'ポイッでもらえるお金がさらに2倍',       unlock:() => S.stats.flicked >= 40},
   {id:'box2',  name:'化粧箱',           icon:'box',    tier:2, cost:3000, desc:'出荷でもらえるお金がさらに2倍',        unlock:() => S.stats.shipped >= 150},
   {id:'rare2', name:'ルーペ',           icon:'lens',   tier:2, cost:4e4, desc:'レア芋がさらに1.5倍出やすい',           unlock:() => S.stats.rares >= 5},
@@ -236,7 +307,7 @@ UPG.push(
   {id:'zk2',   name:'いも図鑑・下巻',     icon:'book',   tier:2, cost:1e13, desc:'図鑑ボーナスが1しゅるい +4% になる',     unlock:() => S.upg.zk1 && foundCount() >= 30},
 );
 const FARM_DEALS = [[5, 1e15, 'ougon'], [6, 1e18, 'houseki'], [7, 1e21, 'okashi'], [8, 1e25, 'doubutsu'], [9, 1e30, 'uchu'], [10, 1e36, 'karakuri'], [11, 1e43, 'densetsu']];
-for (const [f, cost, pk] of FARM_DEALS) UPG.push({id:'farm' + f, name:`${FARMS[f]}と契約`, icon:'map', tier:Math.min(6, f - 2), cost, desc:`${FARMS[f]}の芋が流れてくる（10しゅるい）`, unlock:() => S.upg['farm' + (f - 1)] && S.perk[pk]});
+for (const [f, cost, pk] of FARM_DEALS) UPG.push({id:'farm' + f, name:`${FARMS[f]}と契約`, icon:'map', tier:Math.min(6, f - 2), cost, desc:`${FARMS[f]}の芋が流れてくる（${ORDER.filter(k => KINDS[k].farm === f).length}しゅるい）`, unlock:() => S.upg['farm' + (f - 1)] && S.perk[pk]});
 const CATS = [['neko1','みならいねこ',15,9e6,.1], ['neko2','しごとねこ',35,9e9,.125], ['neko3','ベテランねこ',60,9e12,.15], ['neko4','ねこ係長',90,9e16,.175], ['neko5','ねこ部長',130,9e21,.2], ['neko6','ねこ社長',170,9e27,.2], ['neko7','ねこ会長',210,9e34,.2]];
 CATS.forEach(([id, name, need, cost, f], i) => UPG.push({id, name, icon:'cat', tier:Math.min(6, i + 1), cost, desc:`ねこが工場を手伝う。実績1つにつき 生産 +${(f*4).toFixed(1)}%（かけ算）`, unlock:() => achCount() >= need}));
 const UI = Object.fromEntries(UPG.map(u => [u.id, u]));
@@ -426,7 +497,8 @@ const ACH = [
   for (const b of BLD) for (const n of [1, 50, 100, 150, 200, 300]){ if (b.id === 'part' && n === 50) continue;
     add(`b_${b.id}_${n}`, n === 1 ? `はじめての${b.name}` : `${b.name} ${n}${b.unit}`, `${b.name}を${n}${b.unit}にする`, () => S.bld[b.id], n); }
   FARMS.forEach((fm, f) => { const ks = ORDER.filter(k => KINDS[k].farm === f); if (ks.length) add('zf' + f, `${fm}コンプリート`, `${fm}の図鑑をうめる`, () => ks.filter(k => S.found[k] > 0).length, ks.length); });
-  [[50,'いも博士'],[75,'いも大博士'],[100,'いも名誉博士'],[ORDER.length,'いも図鑑の神さま']].forEach(([n, name]) => add('zt' + n, name, `図鑑を${n}しゅるいうめる`, () => foundCount(), n));
+  /* いも図鑑の神さまの id は zt115 のまま（芋がふえても id は変えない・ver 3.2）。うめる数は ぜんぶ */
+  [[50,'いも博士'],[75,'いも大博士'],[100,'いも名誉博士'],[115,'いも図鑑の神さま', ORDER.length]].forEach(([n, name, need = n]) => add('zt' + n, name, `図鑑を${need}しゅるいうめる`, () => foundCount(), need));
   [[1000,'レア芋コレクター'],[5000,'レア芋マスター'],[20000,'レア芋の神さま']].forEach(([n, name]) => add('rc' + n, name, `レア芋を${fmt(n)}こつかまえる`, () => S.stats.rares, n));
   add('gfev', '黄金の時間', '黄金フィーバーを1回', () => S.stats.goldFevers, 1);
   add('dfev', 'ダイヤモンドの時間', 'ダイヤモンドフィーバーを1回', () => S.stats.diaFevers, 1);
