@@ -32,7 +32,7 @@ function drawPanels(){
   show.forEach((id, i) => {
     const [x, y] = slots[i], ph = i*.73, hot = evs.some(e => e.id === id), up = hot ? ((T*8) | 0) % 2 : ((T*1.1 + ph) | 0) % 2;
     lc.fillStyle = 'rgba(0,0,0,.35)'; lc.fillRect(x + 2, y + 15, 12, 2);
-    lc.drawImage(ART.iconCv(id), x, y - up);
+    lc.drawImage(ART.iconCv(id), x, y - up); seaPanel(id, x, y - up);
     lc.fillStyle = ((T*1.7 + ph) | 0) % 3 ? '#4fd86a' : '#245a24'; lc.fillRect(x + 13, y + 14, 2, 2);
   });
 }

@@ -89,6 +89,7 @@ function renderSound(){
   setImg($('sndIco'), 'i:' + (S.sound ? 'sndOn' : 'sndOff'), icoPB(S.sound ? 'sndOn' : 'sndOff'), A);
   $('bgmToggle').setAttribute('aria-pressed', String(S.bgm)); $('bgmState').textContent = S.bgm ? 'オン' : 'オフ';
   setImg($('bgmIco'), 'i:' + (S.bgm ? 'note' : 'noteOff'), icoPB(S.bgm ? 'note' : 'noteOff'), A);
+  seaMenu();
 }
 function openMenu(){
   const st = S.stats;
@@ -107,7 +108,7 @@ $('resetRow').addEventListener('click', e => {
   if (e.target.closest('#resetBtn')){ $('resetRow').innerHTML = `<p class="warn">お金・施設・改良・図鑑が、ぜんぶ消えるよ</p><div class="two"><button type="button" class="pix fine danger" id="resetYes">消す</button><button type="button" class="pix fine" id="resetNo">やめる</button></div>`; return; }
   if (e.target.closest('#resetNo')){ openMenu(); return; }
   if (e.target.closest('#resetYes')){
-    const snd = S.sound, bgm = S.bgm; S = DEF(); S.sound = snd; S.bgm = bgm; S.seenHelp = true; feverM = 5; BGM.fever(false);
+    const snd = S.sound, bgm = S.bgm, sea = S.seasonOff; S = DEF(); S.sound = snd; S.bgm = bgm; S.seasonOff = sea; S.seenHelp = true; feverM = 5; BGM.fever(false);
     pots = []; flies = []; parts = []; coinsFly = []; texts = []; feverT = 0; tutPot = null; tutSpawnN = 0; $('fever').hidden = true; disp = 0; selUpg = null; lastBadge = -1;
     /* 前のデータのお知らせ（めあて達成・実績・レア芋）がのこらないように（ver 2.7） */
     holdAchPop(); hideRarePop(); qDoneQ.length = 0; qHold = 0; qKey = ''; $('achPop').classList.remove('show');
