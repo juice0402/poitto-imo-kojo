@@ -4,7 +4,7 @@
    画面に出る字は src/i18n/<言語>.json の「ことばの表」から t('節.名前', {n:…}) で引く（コードに字を直書きしない）
    ・表は build.mjs が I18N_TABLES に埋めこむ（ja はかならずある）。表にない言葉は en → ja の順でさがす
    ・えらび方：URL の ?lang=<言語>（セーブしない）→ セーブの S.lang（メニューの「ことば」・null＝自動）→ 端末の言語（navigator.languages）
-   ・?lang=xx は確かめ用（メニューに出さない）。ja の文をアクセントつきのラテン文字で約1.5倍の長さにした表を、その場で作る
+   ・?lang=xx は確かめ用（メニューに出さない）。ja の文をアクセントつきのラテン文字にして、見た目の幅を約1.5倍にした表を、その場で作る
    ・shell.html の字は <!--t:キー--> （その場所に文字を入れる）と data-ta="キー"（aria-label）
    ・大きい数：ja・ko・zh は4けたごとの単位（num.units）、ほかは K・M・B・T → aa・ab…（1e15 = aa）。1e76 から ×10^ */
 const I18N_TABLES = /*@@i18n*/{};
@@ -37,10 +37,9 @@ const PS_CH = 'ŝĥöpàéîüçñøåëïôûŵŷźđ';
 function pseudo(s){
   if (typeof s !== 'string') return s;
   let c = 0;
-  const out = s.split(/(\{\w+\}|<[^>]+>|&[a-z]+;|\n)/).map((seg, j) => j % 2 ? seg : seg.replace(/[　-ヿ㐀-鿿＀-￯]/g, () => {
-    let r = PS_CH[c % PS_CH.length]; c++;
-    if (c % 3 === 0) r += PS_CH[(c*7) % PS_CH.length];
-    if (c % 6 === 0) r += ' ';
+  const out = s.split(/(\{\w+\}|<[^>]+>|&[a-z]+;|\n)/).map((seg, j) => j % 2 ? seg : seg.replace(/[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]/g, () => {
+    /* 日本語の字は横に2つぶん。ラテン文字3つ（ときどき空白）で、見た目の幅が約1.5倍になる */
+    const r = PS_CH[c % PS_CH.length] + PS_CH[(c*7 + 3) % PS_CH.length] + (c % 2 ? ' ' : PS_CH[(c*5 + 1) % PS_CH.length]); c++;
     return r;
   })).join('');
   return '[' + out + ']';
