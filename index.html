@@ -2414,7 +2414,7 @@ function recalc(){
   D.seedMul = seedMulOf(S.seeds);
   D.perkMul = Math.pow(10, S.kiseki)*(S.perk.kago1 ? 1.25 : 1)*(S.perk.kago2 ? 1.5 : 1)*(S.perk.kago3 ? 2 : 1)*(S.perk.kago4 ? 3 : 1)*(S.perk.kago5 ? 5 : 1)*(S.perk.kago6 ? 10 : 1)*(S.perk.kago7 ? 20 : 1);
   const ac = achCount(), milk = ac*.04*(S.perk.nekote ? 1.5 : 1);
-  D.catMul = CATS.reduce((m, c) => S.upg[c[0]] ? m*(1 + milk*c[4]) : m, 1);
+  D.catMul = CATS.reduce((m, c) => S.upg[c[0]] ? m*(1 + milk*c[3]) : m, 1);   /* CATS は [id, 実績の数, 値段, 倍]（名前は表・ver 3.3） */
   D.zk = (1 + D.zkp*foundCount())*(1 + D.achp*ac)*D.seedMul*D.perkMul*D.catMul;
   D.cps = cps*D.zk;
   D.linePrice = (S.upg.box1 ? 2 : 1)*(S.upg.box2 ? 2 : 1)*(S.upg.box3 ? 3 : 1)*(S.upg.box4 ? 3 : 1)*D.zk;
