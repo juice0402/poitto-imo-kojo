@@ -1,20 +1,19 @@
 /* 図鑑（左） */
 let zkTab = 'rare';
-const CAT_NAME = {rare:'レア', good:'ふつう', bad:'わる'};
 function renderZukan(){
   const fc = foundCount();
   $('zkCount').textContent = `${fc}/${ORDER.length}`; $('zkBonus').textContent = Math.round(fc*D.zkp*100); $('zkFill').style.width = (fc/ORDER.length*100) + '%';
   document.querySelectorAll('#zkTabs button').forEach(b => {
     const ks = ORDER.filter(k => KINDS[k].cat === b.dataset.c), n = ks.filter(k => S.found[k] > 0).length;
-    b.innerHTML = `<span>${CAT_NAME[b.dataset.c]}</span> <span>${n}/${ks.length}</span>${b.dataset.c !== zkTab && ks.some(k => S.znew.includes(k)) ? '<span class="tdot"></span>' : ''}`; b.setAttribute('aria-pressed', String(b.dataset.c === zkTab));
+    b.innerHTML = `<span>${t('cat.' + b.dataset.c)}</span> <span>${n}/${ks.length}</span>${b.dataset.c !== zkTab && ks.some(k => S.znew.includes(k)) ? '<span class="tdot"></span>' : ''}`; b.setAttribute('aria-pressed', String(b.dataset.c === zkTab));
   });
   const lv = farmLv();
   $('zkGrid').innerHTML = ORDER.filter(k => KINDS[k].cat === zkTab).sort((a, b) => KINDS[a].farm - KINDS[b].farm || (KINDS[a].star || 0) - (KINDS[b].star || 0)).map(k => {
     const kk = KINDS[k], f = S.found[k] > 0;
-    const sub = f ? `みつけた ${S.found[k]}` : kk.farm > lv ? `${FARMS[kk.farm]}で` : 'みつけてない';
+    const sub = f ? t('zk.found', {n:S.found[k]}) : kk.farm > lv ? t('zk.farm', {farm:FARMS[kk.farm]}) : t('zk.notyet');
     return `<button type="button" class="zcell pix fine${f ? '' : ' unk'}" data-k="${k}" data-r="${kk.star || 0}"${f ? '' : ' aria-disabled="true"'}>${S.znew.includes(k) ? '<span class="znw">NEW</span>' : ''}
       <span class="zimg">${(sc => f ? img('p:' + k + sc, () => ART.potatoPB(k), sc) : img('s:' + k + sc, () => ART.silPB(k), sc))(Math.max(...ART.size(k)) > 19 ? 3 : 4)}</span>
-      <span class="zn fit">${f ? kk.name : '？？？'}</span><span class="zs">${kk.star ? '★'.repeat(kk.star) : ''}</span><span class="zc fit">${sub}</span></button>`;
+      <span class="zn fit">${f ? kk.name : t('ui.unknown')}</span><span class="zs">${kk.star ? '★'.repeat(kk.star) : ''}</span><span class="zc fit">${sub}</span></button>`;
   }).join('');
   fitText($('zkGrid'));
   if (S.znew.length){ S.znew = S.znew.filter(k => KINDS[k].cat !== zkTab); renderDock(); }
@@ -60,7 +59,6 @@ for (const [dr, dir] of [[$('shopDrawer'), 1], [$('zukanDrawer'), -1]]){
 
 /* カード・あそびかた・メニュー */
 const BAND = {good:'#9fdc7a', bad:'#d9a68a', 2:'#8fd0f5', 3:'#c3adf5', 4:'#ffd23f', 5:'linear-gradient(90deg,#ff9aa8,#ffe887,#8fd2f4,#b9a2f4)', 6:'linear-gradient(90deg,#fff2a0,#ffcd3c,#d8901a,#ffcd3c)', 7:'linear-gradient(90deg,#e6f8ff,#9fd8f5,#ffffff,#9fd8f5,#e6f8ff)'};
-const CAT_LABEL = {good:'ふつう芋・そのまま出荷', bad:'わる芋・タップでポイッ', rare:'レア芋・タップでゲット'};
 function openCard(kind, isNew){
   const k = KINDS[kind], [w, h] = ART.size(kind);
   $('cardBand').style.background = BAND[k.star || k.cat];
@@ -68,10 +66,10 @@ function openCard(kind, isNew){
   setImg($('cardImg'), 'p:' + kind, () => ART.potatoPB(kind), clamp(Math.floor(150/Math.max(w, h)), 4, 9));
   $('cardName').textContent = k.name;
   $('cardStars').textContent = k.star ? '★'.repeat(k.star) : '';
-  $('cardCat').textContent = CAT_LABEL[k.cat];
+  $('cardCat').textContent = t('cat.' + k.cat + '.label');
   $('cardDesc').textContent = k.desc;
-  $('cardMeta').textContent = `${FARMS[k.farm]}・みつけた数 ${S.found[kind] || 0}`;
-  $('cardClose').textContent = openDr ? 'とじる' : 'つづける';
+  $('cardMeta').textContent = t('card.meta', {farm:FARMS[k.farm], n:S.found[kind] || 0});
+  $('cardClose').textContent = t(openDr ? 'ui.close' : 'ui.card.cont');
   $('cardModal').hidden = false; $('cardModal').querySelector('.mpanel').focus({preventScroll:true});
 }
 function closeCard(){ $('cardModal').hidden = true; if (openDr === 'zukan') renderZukan(); }
@@ -85,18 +83,36 @@ function closeHelp(){ $('helpModal').hidden = true; S.seenHelp = true; save(); }
 $('helpClose').addEventListener('click', () => { ensureAudio(); closeHelp(); });
 function renderSound(){
   const b = $('sndToggle'); b.setAttribute('aria-pressed', String(S.sound));
-  $('sndState').textContent = S.sound ? 'オン' : 'オフ';
+  $('sndState').textContent = t(S.sound ? 'ui.on' : 'ui.off');
   setImg($('sndIco'), 'i:' + (S.sound ? 'sndOn' : 'sndOff'), icoPB(S.sound ? 'sndOn' : 'sndOff'), A);
-  $('bgmToggle').setAttribute('aria-pressed', String(S.bgm)); $('bgmState').textContent = S.bgm ? 'オン' : 'オフ';
+  $('bgmToggle').setAttribute('aria-pressed', String(S.bgm)); $('bgmState').textContent = t(S.bgm ? 'ui.on' : 'ui.off');
   setImg($('bgmIco'), 'i:' + (S.bgm ? 'note' : 'noteOff'), icoPB(S.bgm ? 'note' : 'noteOff'), A);
-  seaMenu();
+  seaMenu(); renderLangRow();
 }
 function openMenu(){
   const st = S.stats;
-  $('mStats').innerHTML = [['遊んだ時間', fmtTime(st.play)], ['かせいだ合計', fmt(st.earned) + '円'], ['出荷', fmt(st.shipped) + 'こ'], ['ポイッ（手）', fmt(st.flicked) + 'こ'], ['自動ではじいた', fmt(st.auto) + 'こ'], ['レア芋', fmt(st.rares) + 'こ'], ['フィーバー', fmt(st.fevers) + '回'], ['クレーム', fmt(st.complaints) + '回'], ['施設', fmt(Object.values(S.bld).reduce((a, b) => a + b, 0))], ['改良', fmt(Object.keys(S.upg).length) + '/' + UPG.length], ['実績', achCount() + '/' + ACH.length], ['留守ボーナス', fmt(st.awayEarned) + '円'], ['転生', S.prestiges + '回'], ['いもの種', fmt(S.seeds) + 'こ'], ['いもの奇跡', 'Lv.' + S.kiseki]]
+  const c = n => t('ui.count', {n:fmt(n)}), x = n => t('ui.times', {n});
+  $('mStats').innerHTML = [[t('st.play'), fmtTime(st.play)], [t('st.earned'), money(st.earned)], [t('st.ship'), c(st.shipped)], [t('st.flickHand'), c(st.flicked)], [t('st.auto'), c(st.auto)], [t('st.rare'), c(st.rares)], [t('st.fever'), x(fmt(st.fevers))], [t('st.claim'), x(fmt(st.complaints))], [t('st.bld'), fmt(Object.values(S.bld).reduce((a, b) => a + b, 0))], [t('st.upg'), fmt(Object.keys(S.upg).length) + '/' + UPG.length], [t('st.ach'), achCount() + '/' + ACH.length], [t('st.away'), money(st.awayEarned)], [t('st.pres'), x(S.prestiges)], [t('seed.name'), c(S.seeds)], [t('kiseki.name'), 'Lv.' + S.kiseki]]
     .map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('');
-  $('resetRow').innerHTML = `<button type="button" class="mrow pix fine danger-t" id="resetBtn">データを消して、さいしょから</button>`;
+  $('resetRow').innerHTML = `<button type="button" class="mrow pix fine danger-t" id="resetBtn">${t('menu.reset')}</button>`;
   renderSound(); $('menuModal').hidden = false; $('menuModal').querySelector('.mpanel').focus({preventScroll:true});
+}
+/* ことば（ver 3.3）：表がある言語が2つ以上のときだけメニューに出す。押すたびに 自動 → 日本語 → English … */
+function renderLangRow(){
+  const ch = langChoices(), b = $('langToggle'); b.hidden = ch.length < 2; if (b.hidden) return;
+  $('langState').textContent = S.lang ? t('lang.name') : t('ui.lang.auto');
+}
+$('langToggle').addEventListener('click', () => {
+  const ch = [null, ...langChoices()], i = ch.indexOf(S.lang); S.lang = ch[(i + 1) % ch.length]; save();
+  if (!URL_LANG) setLang(pickLang(S.lang));
+  relang(); SFX.sel();
+});
+/* ことばを変えたあと、出ている字をぜんぶ作りなおす */
+function relang(){
+  shownR = ''; rateT = 1; coinShape = rateShape = '';
+  renderSound(); renderDock(); renderAchBadge(); checkGoal(); updateAfford();
+  if (!$('menuModal').hidden) openMenu();
+  if (openDr === 'shop') renderShop(); else if (openDr === 'zukan') renderZukan();
 }
 $('menuBtn').addEventListener('click', () => { ensureAudio(); openMenu(); });
 $('menuClose').addEventListener('click', () => { $('menuModal').hidden = true; });
@@ -105,14 +121,14 @@ $('bgmToggle').addEventListener('click', () => { S.bgm = !S.bgm; ensureAudio(); 
 $('sndToggle').addEventListener('click', () => { S.sound = !S.sound; ensureAudio(); renderSound(); save(); if (S.sound) SFX.sel(); });
 $('helpOpen').addEventListener('click', () => { $('menuModal').hidden = true; openHelp(); });
 $('resetRow').addEventListener('click', e => {
-  if (e.target.closest('#resetBtn')){ $('resetRow').innerHTML = `<p class="warn">お金・施設・改良・図鑑が、ぜんぶ消えるよ</p><div class="two"><button type="button" class="pix fine danger" id="resetYes">消す</button><button type="button" class="pix fine" id="resetNo">やめる</button></div>`; return; }
+  if (e.target.closest('#resetBtn')){ $('resetRow').innerHTML = `<p class="warn">${t('menu.resetWarn')}</p><div class="two"><button type="button" class="pix fine danger" id="resetYes">${t('menu.resetYes')}</button><button type="button" class="pix fine" id="resetNo">${t('ui.no')}</button></div>`; return; }
   if (e.target.closest('#resetNo')){ openMenu(); return; }
   if (e.target.closest('#resetYes')){
     const snd = S.sound, bgm = S.bgm, sea = S.seasonOff; S = DEF(); S.sound = snd; S.bgm = bgm; S.seasonOff = sea; S.seenHelp = true; feverM = 5; BGM.fever(false);
     pots = []; flies = []; parts = []; coinsFly = []; texts = []; feverT = 0; tutPot = null; tutSpawnN = 0; $('fever').hidden = true; disp = 0; selUpg = null; lastBadge = -1;
     /* 前のデータのお知らせ（めあて達成・実績・レア芋）がのこらないように（ver 2.7） */
     holdAchPop(); hideRarePop(); qDoneQ.length = 0; qHold = 0; qKey = ''; $('achPop').classList.remove('show');
-    awayPend = null; achQ.length = 0; feverLv = 0; upgOpen = false; for (const k in ST) ST[k].t = 0; recalc(); save(); renderDock(); renderAchBadge(); checkGoal(); $('menuModal').hidden = true; toast('さいしょからにしたよ');
+    awayPend = null; achQ.length = 0; feverLv = 0; upgOpen = false; for (const k in ST) ST[k].t = 0; recalc(); save(); renderDock(); renderAchBadge(); checkGoal(); $('menuModal').hidden = true; toast(t('toast.reset'));
   }
 });
 document.addEventListener('keydown', e => {
@@ -144,7 +160,7 @@ function startGame(){
   if (!titleOn) return;
   ensureAudio(); titleOn = false; $('title').hidden = true;
   pots = []; spawnT = .4;
-  if (awayPend) showAway(); else if (S.stats.play > 30) toast('おかえり！工場は今日も動いてるよ', 'new');
+  if (awayPend) showAway(); else if (S.stats.play > 30) toast(t('toast.welcome'), 'new');
   checkAch();
   SFX.sel(); cachePos();
 }
@@ -168,6 +184,7 @@ function frame(now){
 }
 function start(data){
   S = (data && data.S) ? merge(data.S) : (load() || DEF());
+  if (S.lang && !URL_LANG) setLang(pickLang(S.lang));
   recalc(); disp = S.coins;
   if (!(data && data.S)) awayPend = calcAway(S.lastSeen);
   resize(); inited = true; refreshImages(); renderAchBadge();

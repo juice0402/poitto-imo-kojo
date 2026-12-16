@@ -80,14 +80,14 @@ function tapAt(ax, ay){
     earn(v); S.stats.flicked++;
     const first = register(best.kind);
     flyOff(best, side); puff(best.x, best.y, '#ffffff', 6);
-    addText(best.x, best.y - best.h/2, (rushT > 0 ? 'ポイッ×2 +' : 'ポイッ +') + fmtR(v), rushT > 0 ? '#ffd0a0' : '#ffffff');
+    addText(best.x, best.y - best.h/2, t(rushT > 0 ? 'fx.flick2' : 'fx.flick', {n:fmtR(v)}), rushT > 0 ? '#ffd0a0' : '#ffffff');
     SFX.pop(); shake = Math.max(shake, .06);
     if (first) zukanNew(best.kind);
   } else if (k.cat === 'rare'){
     const v = Math.max(RARE_MIN[k.star], D.rate*F()*RARE_SEC[k.star])*D.rareMult; earn(v); S.stats.rares++;
     const kind = best.kind, first = register(kind);
     sparkBurst(best.x, best.y); SFX.get();
-    addText(best.x, best.y - best.h/2 - 2, '+' + fmt(v) + '円', '#ffe27a', true);
+    addText(best.x, best.y - best.h/2 - 2, '+' + money(v), '#ffe27a', true);
     flyTo(best, POS.zukan[0], POS.zukan[1], .6, () => {
       sparkBurst(POS.zukan[0], POS.zukan[1]); restart($('zukanBtn'), 'got');
       if (first) zukanNew(kind); showRarePop(kind, first);
@@ -95,7 +95,7 @@ function tapAt(ax, ay){
     if (k.star >= 4) startFever(k.star);
   } else {
     S.stats.misses++;
-    flyOff(best, side); addText(best.x, best.y - best.h/2, 'あっ、いい芋…', '#dfe7e1'); SFX.oops();
+    flyOff(best, side); addText(best.x, best.y - best.h/2, t('fx.miss'), '#dfe7e1'); SFX.oops();
   }
   checkGoal();
 }
@@ -106,17 +106,17 @@ function ship(p, demo){
     if (p.rush) return;   /* ラッシュのわる芋は、のがしてもクレームにならない */
     const pen = Math.max(2, Math.round(D.linePrice*3 + D.rate));
     S.coins = Math.max(0, S.coins - pen); S.stats.complaints++;
-    addText(x, y - 4, 'クレーム -' + fmt(pen), '#ff8a75');
+    addText(x, y - 4, t('fx.claim', {n:fmt(pen)}), '#ff8a75');
     SFX.bad(); shake = Math.max(shake, .25); flashBad = .6; lampT = .4; lampGood = false; restart($('wallet'), 'hurt');
   } else {
     const v = D.linePrice*F(); earn(v); S.stats.shipped++;
     if (coinsFly.length < 28) coinsFly.push({x0:x, y0:y + 4, t:0, d:.55 + Math.random()*.2, dir:Math.random() < .5 ? -1 : 1, ph:Math.random()*4});
     lampT = .2; lampGood = true; popProduct();
     if (k.cat === 'good'){ if (register(p.kind)) zukanNew(p.kind); }
-    else { toast(`${k.name}が出荷されちゃった…`); addText(x, y - 14, 'のがした…', '#dfe7e1'); }
+    else { toast(t('toast.rareLost', {k:k.name})); addText(x, y - 14, t('fx.lost'), '#dfe7e1'); }
   }
 }
-const FEV_NAME = ['フィーバー！', 'スーパーフィーバー！', '黄金フィーバー！', 'ダイヤモンドフィーバー！'];
+const FEV_NAME = [0, 1, 2, 3].map(i => () => t('fever.' + i));
 let feverLv = 0;
 function startFever(star){
   const lv = star >= 7 ? 3 : star === 6 ? 2 : star === 5 ? 1 : 0;
@@ -126,9 +126,9 @@ function startFever(star){
   S.stats.fevers++;
   if (lv === 1) S.stats.superFevers++; if (lv === 2) S.stats.goldFevers++; if (lv === 3) S.stats.diaFevers++;
   (lv ? SFX.superFever : SFX.fever)(); if (lv >= 2) SFX.get();
-  $('fever').hidden = false; $('feverName').textContent = FEV_NAME[feverLv]; $('feverM').textContent = feverM;
+  $('fever').hidden = false; $('feverName').textContent = FEV_NAME[feverLv](); $('feverM').textContent = feverM;
   /* 「40」と「秒間」が別の行に分かれないように、名前のあとで改行（ver 2.8） */
-  toast(`${FEV_NAME[feverLv]}\n${Math.ceil(feverT)}秒間、なにもかも${feverM}倍！`, 'gold');
+  toast(FEV_NAME[feverLv]() + '\n' + t('toast.fever', {s:Math.ceil(feverT), m:feverM}), 'gold');
   if (lv >= 2) restart($('flash'), 'go');
   BGM.fever(true);
 }
@@ -186,7 +186,7 @@ function fxTick(dt){
 }
 function econTick(dt){
   if (titleOn) return;
-  if (feverT > 0){ feverT -= dt; if (feverT <= 0){ feverT = 0; $('fever').hidden = true; toast('フィーバーおわり。おつかれさま！'); BGM.fever(false); } }
+  if (feverT > 0){ feverT -= dt; if (feverT <= 0){ feverT = 0; $('fever').hidden = true; toast(t('toast.feverEnd')); BGM.fever(false); } }
   const f = F(), inc = D.cps*f*dt; if (inc > 0) earn(inc);
   S.stats.play += dt;
   if (D.cps > 0 && !paused()){
@@ -194,7 +194,7 @@ function econTick(dt){
     while (streamT >= 1){ streamT -= 1; if (coinsFly.length < 30) coinsFly.push({x0:G.openX0 + Math.random()*G.openW, y0:G.gateY + 11, t:0, d:.7 + Math.random()*.3, dir:Math.random() < .5 ? -1 : 1, ph:Math.random()*4, quiet:true}); }
   }
   goalT += dt; if (goalT > .3){ goalT = 0; checkGoal(); }
-  achT += dt; if (achT > .5){ achT = 0; checkAch(); if (canPres() && !S.presNotified){ S.presNotified = true; toast('転生できるよ！ 工場 →「転生」へ', 'gold'); SFX.goal(); save(); } }
+  achT += dt; if (achT > .5){ achT = 0; checkAch(); if (canPres() && !S.presNotified){ S.presNotified = true; toast(t('toast.canPres'), 'gold'); SFX.goal(); save(); } }
   saveT += dt; if (saveT > 5){ saveT = 0; save(); gcScore(); }
 }
 
@@ -322,7 +322,7 @@ function drawOverlay(){
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   ctx.font = `16px ${FONT}`; ctx.fillStyle = '#3b2414';
-  ctx.fillText('出荷', Math.round(G.plateX*A), Math.round((G.gateY + G.plateY)*A));
+  ctx.fillText(t('belt.ship'), Math.round(G.plateX*A), Math.round((G.gateY + G.plateY)*A));
   if (!titleOn){
     const lab = [];
     for (const s0 of STN){ const n = S.bld[s0.b] || 0, ys = stYs(s0.b); if (!n || n <= ys.length) continue; const top = Math.min(...ys);
@@ -330,7 +330,7 @@ function drawOverlay(){
     for (const [x0, y, n] of lab){ const s = '×' + fmt(n), hw = (8 + 4*(s.length - 1))/A + 2, x = clamp(x0, hw, AW - hw); ctx.lineWidth = 4; ctx.strokeStyle = '#1a120c'; ctx.strokeText(s, Math.round(x*A), Math.round(y*A)); ctx.fillStyle = '#fff3d0'; ctx.fillText(s, Math.round(x*A), Math.round(y*A)); }
   }
   if (tutPot && tutPot.y > 0 && !titleOn){
-    const q = tutPot, s = q.tut === 'bad' ? 'タップでポイッ！' : 'キラキラはタップでゲット！', hw = s.length*8/A + 2;
+    const q = tutPot, s = q.tut === 'bad' ? t('tut.bad') : t('tut.rare'), hw = s.length*8/A + 2;
     const x = clamp(q.x, hw, AW - hw), y = q.y - q.h/2 - 22;
     ctx.font = `16px ${FONT}`; ctx.lineWidth = 5; ctx.strokeStyle = '#1a120c'; ctx.strokeText(s, Math.round(x*A), Math.round(y*A));
     ctx.fillStyle = q.tut === 'rare' ? '#ffe27a' : '#ffffff'; ctx.fillText(s, Math.round(x*A), Math.round(y*A));

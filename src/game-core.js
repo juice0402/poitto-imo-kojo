@@ -1,6 +1,6 @@
 /* ---------- 状態 ---------- */
 const DEF = () => ({coins:0, bld:Object.fromEntries(BLD.map(b => [b.id, 0])), upg:{}, found:{}, ach:{}, achNew:0, goal:0, buy:1, lastSeen:0,
-  perk:{}, seeds:0, seedsUsed:0, prestiges:0, kiseki:0, presNotified:false, revAsked:false, bgm:true, seasonOff:false,
+  perk:{}, seeds:0, seedsUsed:0, prestiges:0, kiseki:0, presNotified:false, revAsked:false, bgm:true, seasonOff:false, lang:null,
   stats:{shipped:0, flicked:0, auto:0, rares:0, complaints:0, misses:0, upgs:0, blds:0, fevers:0, superFevers:0, earned:0, earnedRun:0, play:0, away:0, awayEarned:0, goldFevers:0, diaFevers:0, rushes:0, rushHits:0, rushBest:0, visits:0}, sound:true, seenHelp:false, tut:0, znew:[], evSeen:{}});
 let S = DEF();
 function merge(o){
@@ -11,6 +11,7 @@ function merge(o){
   d.achNew = Math.max(0, o.achNew | 0); d.lastSeen = +o.lastSeen || 0;
   Object.assign(d.perk, o.perk || {}); d.seeds = Math.max(0, +o.seeds || 0); d.seedsUsed = Math.max(0, +o.seedsUsed || 0); d.prestiges = Math.max(0, o.prestiges | 0); d.kiseki = Math.max(0, o.kiseki | 0);
   d.presNotified = !!o.presNotified; d.revAsked = !!o.revAsked; d.bgm = o.bgm !== false; d.seasonOff = !!o.seasonOff;
+  d.lang = typeof o.lang === 'string' && I18N_TABLES[o.lang] ? o.lang : null;   /* ことば（ver 3.3・null＝自動） */
   for (const k in d.stats) d.stats[k] = (o.stats && +o.stats[k]) || 0;
   if (!o.stats || o.stats.earnedRun == null) d.stats.earnedRun = d.stats.earned;
   d.goal = o.goal | 0; d.buy = [1, 10, 100].includes(o.buy) ? o.buy : 1; d.sound = o.sound !== false; d.seenHelp = !!o.seenHelp;
@@ -69,14 +70,17 @@ function fmt(n){
   n = Math.floor(Math.max(0, n));
   if (n < 1e4) return NF.format(n);
   if (!isFinite(n)) return '∞';
-  /* 無量大数の上は「〇万無量大数」まで。1億無量大数（10^76）からは ×10^（企画メモのとおり・ver 2.7） */
+  /* 無量大数の上は「〇万無量大数」まで。1億無量大数（10^76）からは ×10^（企画メモのとおり・ver 2.7）。K・M… の言語も 10^76 から ×10^ */
   if (n >= 1e76) return n.toExponential(2).replace('e+', '×10^');
-  if (n >= 1e72) return fmt(n/1e68) + '無量大数';
-  for (const [v, u] of UNITS) if (n >= v){ const x = n/v; let s = x < 10 ? x.toFixed(2) : x < 100 ? x.toFixed(1) : NF.format(Math.floor(x)); if (s.includes('.')) s = s.replace(/0+$/, '').replace(/\.$/, ''); return s + u; }
+  if (n >= 1e72 && UNITS[0][0] === 1e68) return fmt(n/1e68) + UNITS[0][1];
+  /* 単位は言語ごと（ja・ko・zh は万・億…＝表の num.units、ほかは K・M・B・T・aa…＝ver 3.3）。小数点はその言語の字 */
+  for (const [v, u] of UNITS) if (n >= v){ const x = n/v; let s = x < 10 ? x.toFixed(2) : x < 100 ? x.toFixed(1) : NF.format(Math.floor(x)); if (s.includes('.') && x < 100) s = dec(s.replace(/0+$/, '').replace(/\.$/, '')); return s + u; }
   return String(n);
 }
-function fmtR(n){ if (n < 10){ const s = (Math.round(n*10)/10).toFixed(1); return s.endsWith('.0') ? s.slice(0, -2) : s; } return fmt(n); }
-function fmtTime(s){ s = Math.floor(s); const h = Math.floor(s/3600), m = Math.floor(s/60) % 60; return h ? `${h}時間${m}分` : `${m}分`; }
+function fmtR(n){ if (n < 10){ const s = (Math.round(n*10)/10).toFixed(1); return dec(s.endsWith('.0') ? s.slice(0, -2) : s); } return fmt(n); }
+/* お金（「〇円」のひな形は表の num.money） */
+const money = n => t('num.money', {n:fmt(n)});
+function fmtTime(s){ s = Math.floor(s); const h = Math.floor(s/3600), m = Math.floor(s/60) % 60; return h ? t('time.hm', {h, m}) : t('time.m', {m}); }
 
 /* ---------- 画面の大きさ ---------- */
 let DPR = 1, K = 3, A = 3, AW = 130, AH = 280, SAFE_B = 0, inited = false;
