@@ -86,6 +86,9 @@ const STATES = [
   ['pres', '', 'pres', ['#title', '#shopBtn', SF, '#presBox button']],
   ['notice', '', 'notice', ['#title']],
   ['away', '', 'away', ['#title']],
+  /* アプリのまね（Game Center にログインした形）：ランキングのボタン・実績の窓の「Game Center の実績」 */
+  ['achgc', '#shot=belt', null, [ACHB], { gc: true }],
+  ['gcbig', '', 'big2', ['#title'], { gc: true }],
 ];
 const ONLY = arg('states', '') ? arg('states', '').split(',') : null;
 if (process.argv.includes('--list')) { console.log(STATES.map(s => s[0]).join(' ')); process.exit(0); }
@@ -185,7 +188,7 @@ const HOOK = () => {
 
 const browser = await pw.chromium.launch();
 async function run(lang, [VW, VH], font, st) {
-  const [name, hash, saveK, clicks] = st;
+  const [name, hash, saveK, clicks, opt = {}] = st;
   const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1, locale: 'ja-JP', timezoneId: 'Asia/Tokyo' });
   const page = await ctx.newPage(), errs = [];
   page.on('pageerror', e => errs.push(String(e).slice(0, 200)));
@@ -196,6 +199,7 @@ async function run(lang, [VW, VH], font, st) {
   await page.clock.install({ time: new Date(T_START) });
   await page.addInitScript(() => { let s = 12345; Math.random = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; });
   await page.addInitScript(HOOK);
+  if (opt.gc) await page.addInitScript(() => { window.APP_GAMECENTER = true; for (const f of ['APP_RANKING', 'APP_ACHIEVEMENTS', 'APP_REVIEW', 'APP_SCORE', 'APP_ACHIEVE']) window[f] = () => {}; });
   if (saveK) {
     const sv = JSON.parse(JSON.stringify(SAVES[saveK])); if (sv.lastSeen === 'AWAY') sv.lastSeen = T_START - 2 * 3600e3;
     await page.addInitScript(v => { if (!sessionStorage.getItem('imoT')) { sessionStorage.setItem('imoT', '1'); localStorage.setItem('imo-v2', v); } }, JSON.stringify(sv));

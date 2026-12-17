@@ -66,7 +66,7 @@ function fitCoins(s){
 }
 function fitRate(r){
   const shape = r.replace(/\d/g, '0'); if (shape === rateShape) return; rateShape = shape;
-  rateEl.style.fontSize = ''; for (const fs of ['14px', '12px']){ if (hudFits()) break; rateEl.style.fontSize = fs; }
+  rateEl.style.fontSize = ''; for (const fs of LANG === 'ja' ? ['14px', '12px'] : ['14px', '12px', '11px', '10px']){ if (hudFits()) break; rateEl.style.fontSize = fs; }
 }
 window.addEventListener('resize', () => { coinShape = rateShape = ''; fitCoins(shownS); fitRate(shownR); });
 function hudTick(dt){

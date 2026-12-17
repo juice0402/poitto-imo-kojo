@@ -15,7 +15,7 @@ function renderZukan(){
       <span class="zimg">${(sc => f ? img('p:' + k + sc, () => ART.potatoPB(k), sc) : img('s:' + k + sc, () => ART.silPB(k), sc))(Math.max(...ART.size(k)) > 19 ? 3 : 4)}</span>
       <span class="zn fit">${f ? kk.name : t('ui.unknown')}</span><span class="zs">${kk.star ? '★'.repeat(kk.star) : ''}</span><span class="zc fit">${sub}</span></button>`;
   }).join('');
-  fitText($('zkGrid'));
+  fitText($('zkGrid')); if (openDr === 'zukan') fitHeads($('zukanDrawer'));
   if (S.znew.length){ S.znew = S.znew.filter(k => KINDS[k].cat !== zkTab); renderDock(); }
 }
 $('zkTabs').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; zkTab = b.dataset.c; SFX.sel(); renderZukan(); });
@@ -86,7 +86,7 @@ function fitDock(){
   for (const fs of [14, 12]) if (ls.some(l => l.scrollWidth > w - 12)) ls.forEach(l => { l.style.fontSize = fs + 'px'; });
 }
 window.addEventListener('resize', () => { fitDock(); if (openDr) fitHeads(DR[openDr][0]); document.querySelectorAll('.modal:not([hidden])').forEach(fitHeads); });
-if (document.fonts) document.fonts.ready.then(fitDock);
+if (document.fonts) document.fonts.ready.then(() => { fitDock(); if (openDr) fitHeads(DR[openDr][0]); document.querySelectorAll('.modal:not([hidden])').forEach(fitHeads); });
 function closeCard(){ $('cardModal').hidden = true; if (openDr === 'zukan') renderZukan(); }
 $('cardClose').addEventListener('click', closeCard);
 $('cardModal').addEventListener('click', e => { if (e.target.id === 'cardModal') closeCard(); });
