@@ -28,7 +28,26 @@ function fitText(root){ if (!root) return;
   alignRows(root);
   fits.forEach(e => { if (!e.clientWidth || e.scrollWidth <= e.clientWidth + 1) return; e.style.lineHeight = getComputedStyle(e).lineHeight; for (const fs of [14, 12]){ e.style.fontSize = fs + 'px'; if (e.scrollWidth <= e.clientWidth + 1) break; } });
   /* 説明（2行ぶんの高さ）：はみ出したら 14→12px */
-  root.querySelectorAll('.clamp2').forEach(e => { e.style.fontSize = ''; if (e.clientHeight && e.scrollHeight > e.clientHeight + 1) e.style.fontSize = '12px'; });
+  if (LANG === 'ja'){ root.querySelectorAll('.clamp2').forEach(e => { e.style.fontSize = ''; if (e.clientHeight && e.scrollHeight > e.clientHeight + 1) e.style.fontSize = '12px'; }); return; }
+  /* ほかの言葉（ver 3.4）：説明は行の数で切らず、そのリストでいちばん長いものの高さにそろえる（行ごとに高さがばらばらにならない） */
+  for (const sel of ['.clamp2', '.arow span.fit', '.zc']){
+    const es = [...root.querySelectorAll(sel)]; if (!es.length) continue;
+    es.forEach(e => { e.style.minHeight = ''; });
+    const h = Math.max(...es.map(e => e.offsetHeight)); es.forEach(e => { e.style.minHeight = h + 'px'; });
+  }
+}
+/* 1行に入るまで字をちぢめる（ver 3.4）。日本語はさわらない。sizes の順にためし、入ったらそこでやめる */
+function fitLine(e, sizes){
+  if (!e || LANG === 'ja') return; e.style.fontSize = '';
+  if (!e.clientWidth) return;
+  for (const fs of sizes){ if (e.scrollWidth <= e.clientWidth + 1) return; e.style.fontSize = fs + 'px'; }
+}
+/* 窓・引き出しの見出しと大きな数・ボタン・タブ・メニューの行（ver 3.4・#10 #12 #13） */
+function fitHeads(root){
+  if (!root || LANG === 'ja') return;
+  root.querySelectorAll('.mpanel h2, .dh h2').forEach(e => fitLine(e, [28, 24, 20, 16]));
+  root.querySelectorAll('.awayamt span, #cardName').forEach(e => fitLine(e, [28, 24, 20, 16]));
+  root.querySelectorAll('.tabs:not(#zkTabs) button, .mrow, .sec h3, .two button, button.big, .seg button').forEach(e => fitLine(e, [14, 12]));
 }
 const fitAll = () => ['bldList', 'perkList', 'upgDetail', 'zkGrid', 'achList'].forEach(id => fitText($(id)));
 window.addEventListener('resize', fitAll); if (document.fonts) document.fonts.ready.then(fitAll);
@@ -63,7 +82,8 @@ function hudTick(dt){
   if (questT > 0 && !paused()){ questT -= dt; if (questT <= 0) questHide(); }
   affT += dt; if (affT > .2){ affT = 0; updateAfford();
     if (!(S.tut & 4) && S.bld.part > 0){ S.tut |= 4; save(); }
-    const tip = !(S.tut & 4) && !paused() && S.coins >= BLD[0].cost;
+    /* 実績・レアの小窓が出ているあいだは、雇用の案内をよける（#8・ver 3.4） */
+    const tip = !(S.tut & 4) && !paused() && S.coins >= BLD[0].cost && !achPopT && !rpTimer;
     if ($('shopTip').hidden === tip) $('shopTip').hidden = !tip;
   }
 }
@@ -77,6 +97,8 @@ function setQuest(t, prog, rew, pct){
 /* 付箋：文字がはみ出すときは14px→12pxに（12pxは320pxの画面の長いめあてだけ）。しまっている時は、のびる部分（qbody）の幅だけ右へずらす */
 function fitQuest(){
   const t = $('qText'); t.style.fontSize = ''; for (const fs of ['14px', '12px']) if (t.scrollWidth > t.clientWidth + 1) t.style.fontSize = fs;
+  /* ほかの言葉（ver 3.4）：進み具合とごほうびの段も実測してちぢめる */
+  if (LANG !== 'ja'){ const q = $('qProg').parentElement; q.style.fontSize = ''; for (const fs of ['14px', '12px', '11px', '10px']) if (q.scrollWidth > q.clientWidth + 1) q.style.fontSize = fs; }
   const w = $('quest').offsetWidth; if (!w) return; const bw = w + 'px'; if (qNote.style.getPropertyValue('--bw') === bw && qNote.classList.contains('qready')) return;
   const shut = !qNote.classList.contains('open'); if (shut) qNote.style.transition = 'none';
   qNote.style.setProperty('--bw', bw); void qNote.offsetWidth;
@@ -110,7 +132,7 @@ function showAchPop(){
   /* めあての「達成！」・上のお知らせが出ているあいだは待って、1つずつ */
   if (achPopT || rpTimer || !achQ.length || !noticeOk() || qDoneQ.length || performance.now() < qHold) return;
   achCur = achQ.shift(); $('achPopName').textContent = achCur;
-  const el = $('achPop'); el.classList.add('show'); SFX.goal();
+  const el = $('achPop'); el.classList.add('show'); fitLine($('achPopName'), [14, 12]); SFX.goal();
   achPopT = setTimeout(() => { el.classList.remove('show'); achCur = null; setTimeout(() => { achPopT = 0; showAchPop(); }, 260); }, 3000);
 }
 /* レア芋の小窓。出ているあいだ、実績のお知らせは待つ（出ていたら引っこめて、あとでもう一度） */
@@ -200,12 +222,12 @@ function bldRow(b){
   const n = S.buy, cost = bldCost(b, n);
   return `<button type="button" class="brow pix fine" id="b-${b.id}" data-b="${b.id}">
     ${img('i:' + b.id, icoPB(b.id), A, 'bico')}
-    <span class="bmain"><span class="bname fit">${b.name}</span>${!S.bld[b.id] && b.tag ? `<em class="btag">${b.tag}</em>` : `<span class="bnum">${fmt(S.bld[b.id])}${b.unit}</span>`}</span>
-    <span class="bcost">${coinImg()}<span class="fit">${money(cost)}</span></span></button>`;
+    <span class="bmain"><span class="bname fit">${b.name}</span>${!S.bld[b.id] && b.tag ? `<em class="btag fit">${b.tag}</em>` : `<span class="bnum fit">${fmt(S.bld[b.id])}${b.unit}</span>`}</span>
+    <span class="bcost">${coinImg()}<span class="fit">${cmoney(cost)}</span></span></button>`;
 }
 function mysRow(b){
   return `<div class="brow pix fine mys" aria-disabled="true">${img('is:' + b.id, () => ART.iconSilPB(b.id), A, 'bico')}
-    <span class="bmain"><span class="bname fit">${t('ui.unknown')}</span></span><span class="bcost">${coinImg()}<span class="fit">${money(b.cost)}</span></span></div>`;
+    <span class="bmain"><span class="bname fit">${t('ui.unknown')}</span></span><span class="bcost">${coinImg()}<span class="fit">${cmoney(b.cost)}</span></span></div>`;
 }
 function renderUpgDetail(){
   const u = selUpg && UI[selUpg];
@@ -213,7 +235,7 @@ function renderUpgDetail(){
   upgDetail.hidden = false;
   upgDetail.innerHTML = `<span class="ud-ico">${img('i:' + u.icon, icoPB(u.icon), A)}</span>
     <span class="ud-main"><b class="fit">${u.name}</b><span class="clamp2">${u.desc}</span></span>
-    <button type="button" class="pix gold ud-buy" id="udBuy" data-u="${u.id}">${coinImg()}<span>${money(u.cost)}</span></button>`;
+    <button type="button" class="pix gold ud-buy" id="udBuy" data-u="${u.id}">${coinImg()}<span>${cmoney(u.cost)}</span></button>`;
   fitText(upgDetail);
 }
 function renderShop(){
@@ -300,6 +322,7 @@ function setShopTab(t){
   document.querySelectorAll('#shopTabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
   $('shopBody').hidden = t !== 'f'; $('seedBody').hidden = t !== 's';
   if (t === 's') renderSeed(); else renderShop();
+  if (openDr === 'shop') fitHeads($('shopDrawer'));
 }
 let perkOpen = false;
 function renderSeed(){
@@ -308,13 +331,13 @@ function renderSeed(){
     + `<div class="sline">${seedImg()}<span>${t('seed.name')}</span><b>${fmt(S.seeds)}</b><span>${t('seed.unit')}</span><em>${t('seed.mul', {x:fmtX(D.seedMul)})}</em></div>`;
   $('presBox').innerHTML = ok
     ? `<p>${t('seed.now')}</p><b>${t('seed.gain', {n:`<span id="presGainNow">${fmt(g)}</span>`})}</b><p class="pmul">${t('seed.mul', {x:fmtX(D.seedMul)})} → <em id="presPctNow">×${fmtX(seedMulOf(S.seeds + g))}</em></p><button type="button" class="pix gold big" id="presBtn">${t('ui.seed.pres')}</button><p class="pnote">${t('seed.note')}</p>`
-    : `<span class="qbar"><i id="presFill" style="width:${Math.min(100, S.stats.earnedRun/PRES_MIN*100)}%"></i></span><p id="presNum">${fmt(S.stats.earnedRun)} / ${money(PRES_MIN)}</p><p class="pnote">${t('seed.note')}</p>`;
+    : `<span class="qbar"><i id="presFill" style="width:${Math.min(100, S.stats.earnedRun/PRES_MIN*100)}%"></i></span><p id="presNum">${fmt(S.stats.earnedRun)} / ${cmoney(PRES_MIN)}</p><p class="pnote">${t('seed.note')}</p>`;
   $('perkCount').textContent = t('seed.av', {n:fmt(av)}); $('perkNote').hidden = !S.seeds;
   /* 種の改良は「いま買えるもの＋その次の2つ（最低3つ）」だけ見せる。持っているものは下にたたむ（ver 1.8） */
   const kc = kisekiCost();
   const pRow = pk => { const got = !!S.perk[pk.id];
     return `<button type="button" class="brow pix fine${got ? ' got' : av < pk.cost ? ' ng' : ''}" data-p="${pk.id}"${got ? ' aria-disabled="true"' : ''}>${img('i:' + pk.icon, icoPB(pk.icon), A, 'bico')}<span class="bmain"><span class="bname fit">${pk.name}</span><span class="binfo clamp2">${pk.desc}</span></span><span class="bcost">${got ? `<span>${t('ui.owned')}</span>` : `${seedImg()}<span class="fit">${fmt(pk.cost)}</span>`}</span></button>`; };
-  const kRow = () => `<button type="button" class="brow pix fine${av < kc ? ' ng' : ''}" data-k="1">${img('i:imo', icoPB('imo'), A, 'bico')}<span class="bmain"><span class="bname fit">${t('kiseki.name')}<em>Lv.${S.kiseki}</em></span><span class="binfo clamp2">${t('kiseki.desc')}</span></span><span class="bcost">${seedImg()}<span class="fit">${fmt(kc)}</span></span></button>`;
+  const kRow = () => `<button type="button" class="brow pix fine${av < kc ? ' ng' : ''}" data-k="1">${img('i:imo', icoPB('imo'), A, 'bico')}<span class="bmain"><span class="bname fit"><span class="kn fit">${t('kiseki.name')}</span><em>Lv.${S.kiseki}</em></span><span class="binfo clamp2">${t('kiseki.desc')}</span></span><span class="bcost">${seedImg()}<span class="fit">${fmt(kc)}</span></span></button>`;
   const todo = PERKS.filter(pk => !S.perk[pk.id]).map(pk => ({pk, cost:pk.cost})).concat([{k:1, cost:kc}]).sort((a, b) => a.cost - b.cost);
   const nOk = todo.filter(x => x.cost <= av).length, show = todo.slice(0, Math.max(3, nOk + 2));
   if (S.kiseki > 0 && !show.some(x => x.k)) show.push({k:1});
@@ -329,7 +352,7 @@ function seedTick(){
   const ok = canPres(), g = presGain(), sig = `${ok}|${seedsAv()}|${Object.keys(S.perk).length}|${S.seeds}|${S.kiseki}`;
   if (sig !== seedSig) return renderSeed();
   if (ok){ const a = $('presGainNow'), b = $('presPctNow'); if (a) a.textContent = fmt(g); if (b) b.textContent = '×' + fmtX(seedMulOf(S.seeds + g)); }
-  if (!ok){ const f = $('presFill'), n = $('presNum'); if (f) f.style.width = Math.min(100, S.stats.earnedRun/PRES_MIN*100) + '%'; if (n) n.textContent = `${fmt(S.stats.earnedRun)} / ${money(PRES_MIN)}`; }
+  if (!ok){ const f = $('presFill'), n = $('presNum'); if (f) f.style.width = Math.min(100, S.stats.earnedRun/PRES_MIN*100) + '%'; if (n) n.textContent = `${fmt(S.stats.earnedRun)} / ${cmoney(PRES_MIN)}`; }
 }
 function seedReady(){ return canPres() || seedsAv() >= kisekiCost() || PERKS.some(pk => !S.perk[pk.id] && seedsAv() >= pk.cost); }
 function buyKiseki(){

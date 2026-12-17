@@ -318,11 +318,33 @@ function drawScene(){
     lc.fillRect(0, 0, AW, 2); lc.fillRect(0, AH - 2, AW, 2); lc.fillRect(0, 0, 2, AH); lc.fillRect(AW - 2, 0, 2, AH);
   }
 }
+/* ベルトの上の字（ver 3.4）：はばを実測して、入らなければ字をちぢめ（12px まで）、それでも入らなければ空白で2行に。
+   まん中は画面の中に寄せる（ふちに2ドット）。lw＝ふちどりの太さ（0 はふちどりなし）・maxW＝看板などの中のはば・fixed＝寄せない（看板）。
+   日本語など入る字は、いままでと同じ大きさ・場所 */
+function olText(s, x, y, px, lw, col, maxW, fixed){
+  const W = cv.clientWidth || AW*A, m = 2*A, lim = Math.min(maxW || 1e9, W - 2*m);
+  let fs = px, lines = [s];
+  ctx.font = `${fs}px ${FONT}`; let w = ctx.measureText(s).width;
+  if (w > lim){
+    fs = Math.max(Math.min(12, px), Math.floor(px*lim/w)); ctx.font = `${fs}px ${FONT}`; w = ctx.measureText(s).width;
+    const sp = []; for (let i = s.indexOf(' '); i > 0; i = s.indexOf(' ', i + 1)) sp.push(i);
+    if (w > lim && sp.length){
+      const i = sp.reduce((a, b) => Math.abs(b - s.length/2) < Math.abs(a - s.length/2) ? b : a);
+      lines = [s.slice(0, i), s.slice(i + 1)]; ctx.font = `${px}px ${FONT}`;
+      const w2 = Math.max(...lines.map(l => ctx.measureText(l).width));
+      fs = Math.max(10, Math.min(px, Math.floor(px*lim/w2))); ctx.font = `${fs}px ${FONT}`; w = Math.max(...lines.map(l => ctx.measureText(l).width));
+    }
+    if (w > lim){ fs = Math.max(10, Math.floor(fs*lim/w)); ctx.font = `${fs}px ${FONT}`; w = Math.max(...lines.map(l => ctx.measureText(l).width)); }
+  }
+  const hw = w/2 + m;
+  if (!fixed) x = hw*2 > W ? W/2 : clamp(x, hw, W - hw);
+  ctx.lineWidth = lw; ctx.strokeStyle = '#1a120c'; ctx.fillStyle = col;
+  lines.forEach((l, i) => { const ly = Math.round(y + (i - (lines.length - 1)/2)*fs*1.15); if (lw) ctx.strokeText(l, Math.round(x), ly); ctx.fillText(l, Math.round(x), ly); });
+}
 function drawOverlay(){
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-  ctx.font = `16px ${FONT}`; ctx.fillStyle = '#3b2414';
-  ctx.fillText(t('belt.ship'), Math.round(G.plateX*A), Math.round((G.gateY + G.plateY)*A));
+  olText(t('belt.ship'), Math.round(G.plateX*A), Math.round((G.gateY + G.plateY)*A), 16, 0, '#3b2414', 28*A, true);
   if (!titleOn){
     const lab = [];
     for (const s0 of STN){ const n = S.bld[s0.b] || 0, ys = stYs(s0.b); if (!n || n <= ys.length) continue; const top = Math.min(...ys);
@@ -330,17 +352,13 @@ function drawOverlay(){
     for (const [x0, y, n] of lab){ const s = '×' + fmt(n), hw = (8 + 4*(s.length - 1))/A + 2, x = clamp(x0, hw, AW - hw); ctx.lineWidth = 4; ctx.strokeStyle = '#1a120c'; ctx.strokeText(s, Math.round(x*A), Math.round(y*A)); ctx.fillStyle = '#fff3d0'; ctx.fillText(s, Math.round(x*A), Math.round(y*A)); }
   }
   if (tutPot && tutPot.y > 0 && !titleOn){
-    const q = tutPot, s = q.tut === 'bad' ? t('tut.bad') : t('tut.rare'), hw = s.length*8/A + 2;
-    const x = clamp(q.x, hw, AW - hw), y = q.y - q.h/2 - 22;
-    ctx.font = `16px ${FONT}`; ctx.lineWidth = 5; ctx.strokeStyle = '#1a120c'; ctx.strokeText(s, Math.round(x*A), Math.round(y*A));
-    ctx.fillStyle = q.tut === 'rare' ? '#ffe27a' : '#ffffff'; ctx.fillText(s, Math.round(x*A), Math.round(y*A));
+    const q = tutPot, s = q.tut === 'bad' ? t('tut.bad') : t('tut.rare');
+    olText(s, Math.round(q.x*A), Math.round((q.y - q.h/2 - 22)*A), 16, 5, q.tut === 'rare' ? '#ffe27a' : '#ffffff');
   }
   for (const t of texts){
     const k = t.life/t.max, x = Math.round(t.x*A), y = Math.round((t.y - k*14)*A);
     ctx.globalAlpha = k < .7 ? 1 : 1 - (k - .7)/.3;
-    ctx.font = `${t.big ? 32 : 16}px ${FONT}`;
-    ctx.lineWidth = t.big ? 7 : 4; ctx.strokeStyle = '#1a120c'; ctx.strokeText(t.s, x, y);
-    ctx.fillStyle = t.col; ctx.fillText(t.s, x, y);
+    olText(t.s, x, y, t.big ? 32 : 16, t.big ? 7 : 4, t.col);
   }
   ctx.globalAlpha = 1;
 }

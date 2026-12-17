@@ -74,7 +74,7 @@
  "ui.menu.sea": "Adornos de temporada",
  "ui.off": "No",
  "ui.unknown": "???",
- "ui.rate": "+{n} monedas/s",
+ "ui.rate": "+{n}/s",
  "ui.count": "{n} uds.",
  "ui.times": "×{n}",
  "ui.shop.canBuy": "Fábrica (puedes comprar {n})",

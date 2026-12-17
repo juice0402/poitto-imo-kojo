@@ -74,7 +74,7 @@
  "ui.menu.sea": "Saison-Deko",
  "ui.off": "Aus",
  "ui.unknown": "???",
- "ui.rate": "+{n} Münzen/s",
+ "ui.rate": "+{n}/s",
  "ui.count": "{n} Stk.",
  "ui.times": "{n}×",
  "ui.shop.canBuy": "Fabrik ({n} kaufbar)",

@@ -74,7 +74,7 @@
  "ui.menu.sea": "계절 장식",
  "ui.off": "끄기",
  "ui.unknown": "？？？",
- "ui.rate": "초당 +{n}코인",
+ "ui.rate": "초당 +{n}",
  "ui.count": "{n}개",
  "ui.times": "{n}회",
  "ui.shop.canBuy": "공장({n}개 구매 가능)",

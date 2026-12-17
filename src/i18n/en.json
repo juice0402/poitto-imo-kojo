@@ -74,7 +74,7 @@
  "ui.menu.sea": "Seasonal Decor",
  "ui.off": "Off",
  "ui.unknown": "???",
- "ui.rate": "+{n} coins/sec",
+ "ui.rate": "+{n}/sec",
  "ui.count": "×{n}",
  "ui.times": "{n}×",
  "ui.shop.canBuy": "Factory ({n} affordable)",

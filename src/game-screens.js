@@ -31,6 +31,7 @@ function openDrawer(name){
   openDr = name;
   if (name === 'shop') setShopTab(shopTab); else { if (S.znew.length && !S.znew.some(k => KINDS[k].cat === zkTab)) zkTab = KINDS[S.znew[0]].cat; renderZukan(); }
   dr.inert = false; dr.setAttribute('aria-hidden', 'false'); dr.classList.add('open');
+  fitHeads(dr);
   $('scrim').classList.add('on'); btn.setAttribute('aria-expanded', 'true'); SFX.open();
   setTimeout(() => { dr.focus({preventScroll:true}); }, 60);
 }
@@ -72,6 +73,20 @@ function openCard(kind, isNew){
   $('cardClose').textContent = t(openDr ? 'ui.close' : 'ui.card.cont');
   $('cardModal').hidden = false; $('cardModal').querySelector('.mpanel').focus({preventScroll:true});
 }
+/* ほかの言葉（ver 3.4）：窓が開いたら、見出し・大きな数・ボタンの字をはばに合わせる。下のボタン（図鑑・工場）は2つを同じはばに */
+const headObs = new MutationObserver(ms => { for (const m of ms) if (!m.target.hidden) fitHeads(m.target); });
+document.querySelectorAll('.modal').forEach(e => headObs.observe(e, {attributes:true, attributeFilter:['hidden']}));
+function fitDock(){
+  const bs = [$('zukanBtn'), $('shopBtn')], ls = bs.map(b => b.querySelector('.dl'));
+  bs.forEach(b => { b.style.width = ''; }); ls.forEach(l => { l.style.fontSize = ''; });
+  if (LANG === 'ja') return;
+  const base = bs[0].offsetWidth, max = Math.floor(window.innerWidth/2) - 24;
+  const need = Math.max(...ls.map(l => l.scrollWidth)) + 16, w = Math.min(max, Math.max(base, need));
+  bs.forEach(b => { b.style.width = w + 'px'; });
+  for (const fs of [14, 12]) if (ls.some(l => l.scrollWidth > w - 12)) ls.forEach(l => { l.style.fontSize = fs + 'px'; });
+}
+window.addEventListener('resize', () => { fitDock(); if (openDr) fitHeads(DR[openDr][0]); document.querySelectorAll('.modal:not([hidden])').forEach(fitHeads); });
+if (document.fonts) document.fonts.ready.then(fitDock);
 function closeCard(){ $('cardModal').hidden = true; if (openDr === 'zukan') renderZukan(); }
 $('cardClose').addEventListener('click', closeCard);
 $('cardModal').addEventListener('click', e => { if (e.target.id === 'cardModal') closeCard(); });

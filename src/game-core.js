@@ -80,6 +80,8 @@ function fmt(n){
 function fmtR(n){ if (n < 10){ const s = (Math.round(n*10)/10).toFixed(1); return dec(s.endsWith('.0') ? s.slice(0, -2) : s); } return fmt(n); }
 /* お金（「〇円」のひな形は表の num.money） */
 const money = n => t('num.money', {n:fmt(n)});
+/* コインの絵のとなりのお金（施設・改良の値段・転生のバー）：日本語は「円」のまま、ほかの言葉は数字だけ（ver 3.4・しょーくん 12/17） */
+const cmoney = n => LANG === 'ja' ? money(n) : fmt(n);
 function fmtTime(s){ s = Math.floor(s); const h = Math.floor(s/3600), m = Math.floor(s/60) % 60; return h ? t('time.hm', {h, m}) : t('time.m', {m}); }
 
 /* ---------- 画面の大きさ ---------- */

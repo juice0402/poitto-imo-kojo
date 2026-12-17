@@ -74,7 +74,7 @@
  "ui.menu.sea": "季節裝飾",
  "ui.off": "關",
  "ui.unknown": "？？？",
- "ui.rate": "每秒 +{n}金幣",
+ "ui.rate": "每秒 +{n}",
  "ui.count": "{n}顆",
  "ui.times": "{n}次",
  "ui.shop.canBuy": "工廠（可買{n}項）",

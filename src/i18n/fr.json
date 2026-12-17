@@ -74,7 +74,7 @@
  "ui.menu.sea": "Déco de saison",
  "ui.off": "Non",
  "ui.unknown": "???",
- "ui.rate": "+{n} pièces/s",
+ "ui.rate": "+{n}/s",
  "ui.count": "×{n}",
  "ui.times": "{n} fois",
  "ui.shop.canBuy": "Usine ({n} achats possibles)",

@@ -74,7 +74,7 @@
  "ui.menu.sea": "Enfeites da estação",
  "ui.off": "Não",
  "ui.unknown": "???",
- "ui.rate": "+{n} moedas/s",
+ "ui.rate": "+{n}/s",
  "ui.count": "{n} un.",
  "ui.times": "{n}x",
  "ui.shop.canBuy": "Fábrica (dá pra comprar {n})",

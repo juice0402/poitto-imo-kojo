@@ -84,7 +84,7 @@ const ACH = [
   [[12],[16],[20],[24],[32],[40],[52],[64]]
     .forEach(([e]) => add('ru' + e, nm('ru' + e), () => TPL.rate(Math.pow(10, e)), () => Math.floor(D.rate), Math.pow(10, e)));
   for (const b of BLD) for (const n of [1, 50, 100, 150, 200, 300]){ if (b.id === 'part' && n === 50) continue;
-    add(`b_${b.id}_${n}`, () => n === 1 ? t('tpl.bldFirst', {b:b.name}) : t('tpl.bldN', {b:b.name, n, u:b.unit}), () => t('tpl.bldTo', {b:b.name, n, u:b.unit}), () => S.bld[b.id], n); }
+    add(`b_${b.id}_${n}`, () => n === 1 ? t('tpl.bldFirst', {b:b.name}) : t('tpl.bldN', {b:b.name, n, u:/^(ja|ko|zh)/.test(LANG) ? b.unit : ''}), () => t('tpl.bldTo', {b:b.name, n, u:b.unit}), () => S.bld[b.id], n); }
   FARMS.forEach((fm, f) => { const ks = ORDER.filter(k => KINDS[k].farm === f); if (ks.length) add('zf' + f, () => t('tpl.farmAll', {farm:FARMS[f]}), () => t('tpl.farmZk', {farm:FARMS[f]}), () => ks.filter(k => S.found[k] > 0).length, ks.length); });
   /* いも図鑑の神さまの id は zt115 のまま（芋がふえても id は変えない・ver 3.2）。うめる数は ぜんぶ */
   [[50],[75],[100],[115, ORDER.length]].forEach(([n, need = n]) => add('zt' + n, nm('zt' + n), () => t('tpl.zk', {n:need}), () => foundCount(), need));
