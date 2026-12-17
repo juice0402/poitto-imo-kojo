@@ -3669,7 +3669,7 @@ function fitText(root){ if (!root) return;
 function fitLine(e, sizes){
   if (!e || LANG === 'ja') return; e.style.fontSize = '';
   if (!e.clientWidth) return;
-  for (const fs of sizes){ if (e.scrollWidth <= e.clientWidth + 1) return; e.style.fontSize = fs + 'px'; }
+  for (const fs of sizes){ if (e.scrollWidth <= e.clientWidth) return; e.style.fontSize = fs + 'px'; }
 }
 /* 窓・引き出しの見出しと大きな数・ボタン・タブ・メニューの行（ver 3.4・#10 #12 #13） */
 function fitHeads(root){

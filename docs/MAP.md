@@ -45,7 +45,7 @@
 - お金の言葉：コインの絵のとなり（上のお金と毎秒・工場の上のお金・施設と改良の値段・転生のバー）は数字だけ（`cmoney`・`.yen`・`.yen2`）。文の中は num.money。日本語の「円」はそのまま
 - よこ画面（高さ520px まで）：芋のカードは絵と文を左右に分け、説明だけスクロール・ボタンはいつも見える。実績の窓は2列（見出しと数・下のボタン2つを横に）で一覧を高く
 - 用語の表：docs/i18n-glossary.md（訳を足す・直すときは表の言葉にそろえる）
-- 見た目の点検：`node tools/i18n_look.mjs`（8言語 × 5つの大きさ × 字2つ〔dot＝DotGothic16 を差しこむ・off＝外の字を止める〕× 場面31〔#shot= と、セーブの試験値：全施設100・全図鑑・9.999e67・1.23e100・種12345と奇跡Lv.12・お知らせのかさなり・留守・転生の確かめ〕）。はみ出し・「…」・行の数で切れる・1行のはずが2行・枠の外・となりとのかさなり・お知らせのかさなり・10px より小さい字・ベルトの上の字が画面の外・横画面で一覧が1件より低い・窓のボタンが画面の外 を数え、ja にもある形はのぞく。**0こ**のこと。`--langs de --sizes 360x640 --fonts off --states belt,shop --shots <フォルダ>` でしぼれる。DotGothic16 は `npm i @fontsource/dotgothic16`（どこかのフォルダで）して `IMO_FONTS=<そのフォルダ>/node_modules/@fontsource/dotgothic16`。Playwright は require('playwright') か /opt/npm-tools。全部で 2,790 回ひらくので、2コアでおよそ1時間
+- 見た目の点検：`node tools/i18n_look.mjs`（8言語 × 5つの大きさ × 字2つ〔dot＝DotGothic16 を差しこむ・off＝外の字を止める〕× 場面33〔#shot= と、アプリのまね（Game Center）と、セーブの試験値：全施設100・全図鑑・9.999e67・1.23e100・種12345と奇跡Lv.12・お知らせのかさなり・留守・転生の確かめ〕）。はみ出し・「…」・行の数で切れる・1行のはずが2行・枠の外・となりとのかさなり・お知らせのかさなり・10px より小さい字・ベルトの上の字が画面の外・横画面で一覧が1件より低い・窓のボタンが画面の外 を数え、ja にもある形はのぞく。**0こ**のこと。`--langs de --sizes 360x640 --fonts off --states belt,shop --shots <フォルダ>` でしぼれる。DotGothic16 は `npm i @fontsource/dotgothic16`（どこかのフォルダで）して `IMO_FONTS=<そのフォルダ>/node_modules/@fontsource/dotgothic16`。Playwright は require('playwright') か /opt/npm-tools。全部で 2,790 回ひらくので、2コアでおよそ1時間
 - 日本語が前と同じか：`git show main:index.html > /tmp/old.html` → `node tools/ja_same.mjs /tmp/old.html`（5つの大きさ × 16場面の字・場所・字の大きさ。数字は 0 に・しまった付箋は見ない）
 - 確かめ：`node tools/i18n_check.mjs`（npm test に入っている）。src/game-*.js と shell.html の文字列に日本語が残っていない・使うキーが ja.json にある・ほかの言語の表のキーと差しこみが ja と同じか（足りないキーは一覧を出すだけ・よけいなキーと差しこみのちがいは止める）
 
