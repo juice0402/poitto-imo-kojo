@@ -1,7 +1,7 @@
 {
  "lang.name": "Español",
- "title.name": "¡Fuera! Fábrica de papas",
- "title.l1": "¡Fuera!",
+ "title.name": "¡Hop! Fábrica de papas",
+ "title.l1": "¡Hop!",
  "title.l2": "Fábrica de papas",
  "title.tap": "Toca para empezar",
  "ui.belt.aria": "Cinta transportadora. Toca las papas malas y las raras",
@@ -111,7 +111,7 @@
  "time.h": "{h} h",
  "time.m": "{m} min",
  "time.hm": "{h} h {m} min",
- "fx.flick": "¡Fuera! +{n}",
+ "fx.flick": "¡Hop! +{n}",
  "fx.flick2": "¡Fuera! ×2 +{n}",
  "fx.miss": "Uy, era buena…",
  "fx.claim": "Queja -{n}",

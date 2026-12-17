@@ -1,7 +1,7 @@
 {
  "lang.name": "Português (Brasil)",
- "title.name": "Xô! Fábrica de Batatas",
- "title.l1": "Xô!",
+ "title.name": "Opa! Fábrica de Batatas",
+ "title.l1": "Opa!",
  "title.l2": "Fábrica de Batatas",
  "title.tap": "Toque pra começar",
  "ui.belt.aria": "Esteira. Toque nas batatas ruins e raras",
@@ -111,7 +111,7 @@
  "time.h": "{h}h",
  "time.m": "{m}min",
  "time.hm": "{h}h {m}min",
- "fx.flick": "Xô! +{n}",
+ "fx.flick": "Opa! +{n}",
  "fx.flick2": "Xô! ×2 +{n}",
  "fx.miss": "Opa, essa era boa…",
  "fx.claim": "Reclamação -{n}",

@@ -111,7 +111,7 @@
  "time.h": "{h} Std.",
  "time.m": "{m} Min.",
  "time.hm": "{h} Std. {m} Min.",
- "fx.flick": "Weg! +{n}",
+ "fx.flick": "Hopp! +{n}",
  "fx.flick2": "Weg! ×2 +{n}",
  "fx.miss": "Ups, die war gut …",
  "fx.claim": "Beschwerde -{n}",

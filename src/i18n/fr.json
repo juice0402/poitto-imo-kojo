@@ -111,7 +111,7 @@
  "time.h": "{h} h",
  "time.m": "{m} min",
  "time.hm": "{h} h {m} min",
- "fx.flick": "Zou ! +{n}",
+ "fx.flick": "Hop ! +{n}",
  "fx.flick2": "Zou ! ×2 +{n}",
  "fx.miss": "Oups, une bonne…",
  "fx.claim": "Plainte -{n}",
