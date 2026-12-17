@@ -1,5 +1,6 @@
 # ぽいっと！いも工場（記号 imo）
 
+- 作業の前に docs/WORK.md を読む・書く（GPT との共同の作業場・code-rules の I）
 - 直すのは src/。直したら `node tools/build.mjs`（index.html を作る）→ `npm test`（ずれの確かめ）。**index.html は手で直さない**
 - 直す前に docs/MAP.md（どのファイルに何があるか）→ 検索 → その範囲だけ読む
 - 企画メモ・決めたことは claude.ai のプロジェクト「ネット副業」の claude/imo-game-idea.md
