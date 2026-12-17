@@ -290,6 +290,13 @@ button.qnote.open:active:not([aria-disabled="true"]){transform:none}
 html:not([lang=ja]) .flow>div span{white-space:normal;overflow-wrap:anywhere}
 html:not([lang=ja]) .fever{white-space:normal;text-align:center;max-width:calc(100% - 24px)}
 html:not([lang=ja]) .zinfo>span:first-child{white-space:normal;flex:1 1 0;min-width:0}
+/* 訳の表が入ってからの直し（12/17）：題は1行（字は fitLogo でちぢめる）・メニューのオン/オフは折り返さない */
+html:not([lang=ja]) .logo span{white-space:nowrap}
+html:not([lang=ja]) .mrow b{white-space:nowrap;padding-left:8px}
+/* ラテン文字の言葉：図鑑のタブは3つとも「名前／数」の2行にそろえる・実績の説明は 14px の2行（行の高さはどれも同じ） */
+html:not([lang=ja]):not([lang=ko]):not([lang^=zh]) #zkTabs button span{display:block}
+html:not([lang=ja]):not([lang=ko]):not([lang^=zh]) .clamp2{font-size:12px!important;line-height:1.3;height:3.9em;-webkit-line-clamp:3}
+html:not([lang=ja]):not([lang=ko]):not([lang^=zh]) .arow span.fit{white-space:normal;text-wrap:pretty;font-size:14px!important;line-height:1.3!important;height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .sline{display:flex;align-items:baseline;gap:6px;padding-top:10px;box-shadow:inset 0 var(--ux) 0 0 #bfe0a4;flex-wrap:wrap}
 .sline b{font-size:32px}
 .sline em{margin-left:auto;font-size:16px;white-space:nowrap}

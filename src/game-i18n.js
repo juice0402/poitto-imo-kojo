@@ -80,7 +80,17 @@ function applyStatic(){
   for (const [tx, k] of ST_NODES) tx.data = t(k);
   for (const e of document.querySelectorAll('[data-ta]')) e.setAttribute('aria-label', t(e.dataset.ta));
   document.title = t('title.name');
+  fitLogo();
 }
+/* 題のロゴ：日本語より長い題は1行のまま、はばに入るまで字を小さくする（日本語はさわらない） */
+function fitLogo(){
+  const lg = document.querySelector('.logo'); if (!lg) return;
+  lg.style.fontSize = ''; if (LANG === 'ja' || !lg.parentElement.clientWidth) return;
+  const max = lg.parentElement.clientWidth - 48; let w = 0;
+  for (const e of lg.children) w = Math.max(w, e.getBoundingClientRect().width);
+  if (w > max) lg.style.fontSize = Math.floor(parseFloat(getComputedStyle(lg).fontSize)*max/w) + 'px';
+}
+window.addEventListener('resize', fitLogo); if (document.fonts) document.fonts.ready.then(fitLogo);
 
 function setLang(code){
   if (code === 'xx'){ if (!I18N_TABLES.xx) I18N_TABLES.xx = pseudoTable(); }

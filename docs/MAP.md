@@ -29,7 +29,7 @@
 
 ## ことば（i18n・ver 3.3）
 - 画面に出る字は **ことばの表 src/i18n/<言語>.json** から `t('節.名前', {n:…})` で引く。コードに字を直書きしない（コメントは日本語でよい）。新しい文を足したら ja.json にも足す
-- 表は1つの JSON（キーは「節.名前」）。いまは ja.json だけ。言語は ja＋en・de・fr・es・pt-BR・ko・zh-Hans・zh-Hant（LANG_ORDER。足すときは表を置くだけ・LOCALE と mapLang も見る）
+- 表は1つの JSON（キーは「節.名前」）。12/17 から9つ（ja と、codex-irai の【翻訳】で作って点検した8言語）。言語は ja＋en・de・fr・es・pt-BR・ko・zh-Hans・zh-Hant（LANG_ORDER。足すときは表を置くだけ・LOCALE と mapLang も見る）
 - おもな節：`title.*`（ゲームの名前）・`ui.*`（shell.html と画面の部品）・`num.*`（`num.units` 万〜無量大数・`num.money` "{n}円"・`num.yen` 上の「円」）・`time.*`・`toast.*`・`fx.*`（ベルトの上の字）・`kind.<id>.name/desc`・`farm.<番号>`・`bld.<id>.name/unit/tag/desc`・`upg.<id>.name/desc`（1〜4段目は `upg.<施設><段>.name`、5段目から `upg.tier.<段>`）・`perk.<id>.*`・`stn.<施設>.speak`・`goal.<番号>`・`ach.<id>.name/desc`・`tpl.*`（数字の入る文のひな形）
 - データの id はそのままキー（id は変えない）。数字の入る文は差しこみ（`{n}`・`{m}`＝money で作ったお金）。複数形のしくみはない
 - 表にない言葉は en → ja の順でさがす
@@ -39,6 +39,8 @@
 - 大きい数：ja・ko・zh は4けたごと（単位は表の num.units）、en・de・fr・es・pt-BR と xx は K・M・B・T → aa・ab…（1e15＝aa）。どれも 1e76 から ×10^。3けたの区切りと小数点は Intl.NumberFormat（de・fr・es・pt-BR は 1,5M）
 - 字：ko・zh-Hans・zh-Hant は system-ui をいちばん前に（キャンバスの FONT と CSS の --f）。ほかは DotGothic16 のまま
 - 長い言葉：今の fitText（16→14→12px）・clamp2 をそのまま使う。日本語でははみ出さない所で折り返したいときは `html:not([lang=ja])` の CSS で（日本語の見た目を変えない）
+- 言語ごとの見た目の決まり（style.css の `html:not([lang=ja])…`・日本語の見た目は変えない）：題のロゴは1行（game-i18n.js の fitLogo がはばに合わせて字をちぢめる）・メニューのオン/オフは折り返さない・ラテン文字の言葉（ja・ko・zh のほか）は 図鑑のタブを「名前／数」の2行に・実績の説明を 14px の2行に・説明（.clamp2）を 12px の3行に。フランス語の ! ? : の前は切れない空白（U+00A0）。施設の数え方（bld.*.unit）はラテン文字では頭に空白
+- 訳を足す・直すとき：長さのめやす＝施設の名前 16字・図鑑ボーナスの見出しは数字とあわせて1行・実績の名前（tpl.bldFirst など）は短く
 - 確かめ：`node tools/i18n_check.mjs`（npm test に入っている）。src/game-*.js と shell.html の文字列に日本語が残っていない・使うキーが ja.json にある・ほかの言語の表のキーと差しこみが ja と同じか（足りないキーは一覧を出すだけ・よけいなキーと差しこみのちがいは止める）
 
 ## ビルドと確かめ
