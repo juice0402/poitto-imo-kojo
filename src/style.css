@@ -368,7 +368,7 @@ html:not([lang=ja]) .mpanel h2,html:not([lang=ja]) .mpanel .awayamt span{max-wid
 html:not([lang=ja]) .mpanel .awayamt{max-width:100%}
 html:not([lang=ja]) #presModal .awayamt{flex-direction:column;gap:2px}
 html[lang=ko] .logo,html[lang^=zh] .logo{line-height:1.35}
-html:not([lang=ja]) .hrow b,html:not([lang=ja]) .hrow span,html:not([lang=ja]) .keep span,html:not([lang=ja]) #perkList .bname{text-wrap:balance}
+html:not([lang=ja]) .hrow div,html:not([lang=ja]) .hrow b,html:not([lang=ja]) .keep span,html:not([lang=ja]) #perkList .bname{text-wrap:balance}
 html:not([lang=ja]) .mpanel .awayamt span{min-width:0}
 html:not([lang=ja]) .card{max-width:100%}
 html:not([lang=ja]) .tabs:not(#zkTabs) button{flex:1 1 auto;white-space:nowrap;overflow-x:clip;padding:4px 6px}
@@ -380,6 +380,7 @@ html:not([lang=ja]) .sec h3::after{min-width:24px}
 html:not([lang=ja]) #perkList .bname{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 html:not([lang=ja]) .morebtn{white-space:nowrap;overflow-x:clip;max-width:100%}
 html:not([lang=ja]) .stats span,html:not([lang=ja]) .mstats span{min-width:0;text-wrap:balance}
+html:not([lang=ja]) .stats,html:not([lang=ja]) .mstats{grid-template-columns:minmax(min-content,1fr) auto}
 html:not([lang=ja]) .sechead{min-width:0}
 html:not([lang=ja]) .dbtn .dl{white-space:nowrap}
 html:not([lang=ja]) .achpop{width:max-content}

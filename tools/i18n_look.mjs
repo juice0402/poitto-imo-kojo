@@ -141,7 +141,7 @@ const SCAN = async () => {
         const ss = getComputedStyle(sib); if (ss.display === 'none' || ss.visibility === 'hidden' || ss.position === 'absolute' || s.position === 'absolute') continue;
         const so = [...sib.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()); if (!so.length) continue;
         const r2 = document.createRange(); r2.selectNodeContents(so[0]); const q = r2.getBoundingClientRect(); if (!q.width) continue;
-        if (Math.min(tr.r, q.right) - Math.max(tr.l, q.left) > 2 && Math.min(tr.b, q.bottom) - Math.max(tr.t, q.top) > 3) why.push('となりの字にかさなる(' + nm(sib) + ')');
+        if (Math.min(tr.r, q.right) - Math.max(tr.l, q.left) > 2 && Math.min(tr.b, q.bottom) - Math.max(tr.t, q.top) > Math.max(3, Math.min(tr.b - tr.t, q.height) * .4)) why.push('となりの字にかさなる(' + nm(sib) + ')'); /* 行の間がせまい字の上下のすきま（字の箱）は数えない */
       }
       if (why.length) add(e, txt, why);
     }
