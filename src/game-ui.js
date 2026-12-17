@@ -47,7 +47,7 @@ function fitHeads(root){
   if (!root || LANG === 'ja') return;
   root.querySelectorAll('.mpanel h2, .dh h2').forEach(e => fitLine(e, [28, 24, 20, 16]));
   root.querySelectorAll('.awayamt span, #cardName, .pres b').forEach(e => fitLine(e, [28, 24, 20, 16]));
-  root.querySelectorAll('.tabs:not(#zkTabs) button, .mrow, .sec h3, .two button, button.big, .seg button, .morebtn, .stats span, .mstats span').forEach(e => fitLine(e, [14, 12]));
+  root.querySelectorAll('.tabs:not(#zkTabs) button, .mrow, .sec h3, .two button, button.big, .seg button, .morebtn').forEach(e => fitLine(e, [14, 12]));
 }
 const fitAll = () => ['bldList', 'perkList', 'upgDetail', 'zkGrid', 'achList'].forEach(id => fitText($(id)));
 window.addEventListener('resize', fitAll); if (document.fonts) document.fonts.ready.then(fitAll);

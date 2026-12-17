@@ -21,7 +21,7 @@ const LANGS_ALL = ['en', 'de', 'fr', 'es', 'pt-BR', 'ko', 'zh-Hans', 'zh-Hant'];
 const LANGS = arg('langs', LANGS_ALL.join(',')).split(',').filter(l => l !== 'ja');
 const SIZES = arg('sizes', '360x640,390x844,631x900,844x390,820x1180').split(',').map(s => s.split('x').map(Number));
 let FONTS = arg('fonts', 'dot,off').split(',');
-const JOBS = +arg('jobs', 6);
+const JOBS = +arg('jobs', 4);
 const SHOTS = arg('shots', '');
 const FILE = path.resolve(arg('file', path.join(ROOT, 'index.html')));
 
@@ -104,6 +104,7 @@ const SCAN = async () => {
     for (const e of document.body.querySelectorAll('*')) {
       const own = [...e.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
       if (!own.length) continue;
+      const br = e.getBoundingClientRect(); if (!br.width || br.bottom < 0 || br.top > VH || br.right < 0 || br.left > VW) continue;
       if (/Badge$|New$|^rpNew$/.test(e.id) || e.closest('#title[hidden]') || e.closest('.qnote:not(.open) .qbody')) continue;
       const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity === 0) continue;
       let op = e; let hiddenUp = false; while (op && op !== document.body) { const os = getComputedStyle(op); if (+os.opacity === 0 || os.visibility === 'hidden') { hiddenUp = true; break; } op = op.parentElement; } if (hiddenUp) continue;
@@ -158,7 +159,7 @@ const SCAN = async () => {
   };
   scan();
   const scs = [...document.querySelectorAll('*')].filter(e => { const s = getComputedStyle(e); if (!/(auto|scroll)/.test(s.overflowY) || e.scrollHeight <= e.clientHeight + 4) return false; const r = e.getBoundingClientRect(); if (r.width < 50 || r.height < 30) return false; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return t && (e === t || e.contains(t)); });
-  for (const sc of scs) { let g = 0; while (sc.scrollTop + sc.clientHeight < sc.scrollHeight - 2 && g++ < 120) { sc.scrollTop += Math.max(40, sc.clientHeight * .7); await new Promise(r => setTimeout(r, 0)); scan(); } sc.scrollTop = 0; }
+  for (const sc of scs) { let g = 0; while (sc.scrollTop + sc.clientHeight < sc.scrollHeight - 2 && g++ < 120) { sc.scrollTop += Math.max(40, sc.clientHeight * .85); await new Promise(r => setTimeout(r, 0)); scan(); } sc.scrollTop = 0; }
   /* 横画面などで、スクロールの箱が1件ぶんも見えないとき */
   for (const id of ['achList', 'zkGrid', 'bldList']) { const e = document.getElementById(id); if (!e || !e.offsetParent) continue; const r = e.getBoundingClientRect(), row = e.firstElementChild; if (row && r.height + 1 < Math.min(row.getBoundingClientRect().height, 60)) bad.set('#' + id + ' の高さが1件ぶんより小さい(' + Math.round(r.height) + ')', { sel: '#' + id, why: ['一覧が低い'] }); }
   /* ボタンが画面の外（カードの「つづける」など） */

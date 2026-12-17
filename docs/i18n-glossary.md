@@ -21,7 +21,7 @@
 | 図鑑 | Collection | Sammlung | Collection | Colección | Coleção | 도감 | 图鉴 | 圖鑑 |
 | 実績 | Achievements | Erfolge | Succès | Logros | Conquistas | 업적 | 成就 | 成就 |
 | めあて | Goal | Ziel | Objectif | Meta | Metas | 목표 | 目标 | 目標 |
-| フィーバー | Fever | Knollenfieber | Folie patate | Fiebre de papas | Febre | 피버 | 狂欢时间 | 狂熱時間 |
+| フィーバー | Fever | Knollenfieber（Fieber） | Fièvre patate（fièvre） | Fiebre de papas | Febre | 피버 | 狂欢时间 | 狂熱時間 |
 | わる芋ラッシュ | Bad Potato Rush | Miesknollen-Flut | Ruée de vilaines patates | Avalancha de papas malas | Onda de batatas ruins | 불량 감자 러시 | 坏土豆来袭 | 壞薯大軍 |
 | おきゃくさん | visitor | Besuch | visiteur | visita | visitante | 손님 | 访客 | 訪客 |
 | お金（文の中） | coins | Münzen | pièces | monedas | moedas | 코인 | 金币 | 金幣 |

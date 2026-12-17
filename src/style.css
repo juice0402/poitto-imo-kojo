@@ -378,7 +378,8 @@ html:not([lang=ja]) .pres b{white-space:nowrap;overflow-x:clip;max-width:100%}
 html:not([lang=ja]) .sec h3{white-space:nowrap;flex-wrap:wrap;row-gap:2px;min-width:0}
 html:not([lang=ja]) .sec h3::after{min-width:24px}
 html:not([lang=ja]) #perkList .bname{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
-html:not([lang=ja]) .morebtn,html:not([lang=ja]) .stats span,html:not([lang=ja]) .mstats span{white-space:nowrap;overflow-x:clip;max-width:100%}
+html:not([lang=ja]) .morebtn{white-space:nowrap;overflow-x:clip;max-width:100%}
+html:not([lang=ja]) .stats span,html:not([lang=ja]) .mstats span{min-width:0;text-wrap:balance}
 html:not([lang=ja]) .sechead{min-width:0}
 html:not([lang=ja]) .dbtn .dl{white-space:nowrap}
 html:not([lang=ja]) .achpop{width:max-content}

@@ -8,6 +8,7 @@ App Store の審査で、ほかのゲームが「チュートリアルで連打�
     画面 ：ipad（たて 631×908＝アプリの iPad Air 11 の拡大のあと）・ipadl（よこ 1180×820）・phone（390×844）・all（3つとも）
     データ：new（データなし＝チュートリアルから）・mid（工場がそだったデータ・留守の窓・とちゅうで ラッシュと おきゃくさん を起こす）
             late（転生できるデータ）・both（new と mid）・all（3つとも）
+    言葉 ：ja・en・de・ko… を入れると ?lang= をつけて動かす（ver 3.4・なければ端末の言語＝ここでは ja）
 
   アプリのまね（ver 3.1）：Game Center にログインした形（APP_GAMECENTER と APP_RANKING などを空の関数で用意）で動かすので、
   ランキング・Game Center の実績のボタンも連打する（アプリでは Apple の画面が開くが、ここでは何も開かない）
@@ -22,6 +23,7 @@ SEC = float(sys.argv[1]) if len(sys.argv) > 1 else 40
 RUNS = int(sys.argv[2]) if len(sys.argv) > 2 else 4
 DEV = sys.argv[3] if len(sys.argv) > 3 else 'all'
 DATA = sys.argv[4] if len(sys.argv) > 4 else 'both'
+LANG = sys.argv[5] if len(sys.argv) > 5 else ''
 OUT = '/tmp/imo_mash'; os.makedirs(OUT, exist_ok=True)
 SIZES = {'ipad': (631, 908), 'ipadl': (1180, 820), 'phone': (390, 844)}
 
@@ -124,7 +126,7 @@ with sync_playwright() as p:
                 sv = dict(SAVES[data], lastSeen=0) if data in SAVES else None
                 init = ("try{localStorage.setItem('imo-v2', JSON.stringify(Object.assign(%s, {lastSeen:%s})))}catch(e){}" % (json.dumps(sv), 'Date.now() - 3600e3' if data == 'mid' else '0')) if sv else ''
                 pg.add_init_script(APP + init)
-                pg.goto('file://' + page_file); pg.wait_for_timeout(700)
+                pg.goto('file://' + page_file + ('?lang=' + LANG if LANG else '')); pg.wait_for_timeout(700)
                 taps = mash(pg, rnd, SEC, w, h, data)
                 why = unstick(pg)
                 st = pg.evaluate(STATE)

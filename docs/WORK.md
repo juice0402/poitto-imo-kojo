@@ -6,10 +6,9 @@
 ## 持ち場（さわっている所）
 | だれ | 何 | さわるファイル | 枝・PR | いつから |
 |---|---|---|---|---|
-| Claude | 多言語：8言語の表と見た目の直し | src/i18n/*.json・src/style.css・src/game-i18n.js | claude/i18n-langs・PR（マージ待ち） | 12/17 |
 
 ## 受けわたし（次の人へ）
-- 
+- 12/17 夜 issue #16：8言語の見た目の直し（codex-irai #26 の18こ）と訳の見直しは PR（claude/night-16）。点検は `node tools/i18n_look.mjs`（0こ）・日本語は `node tools/ja_same.mjs`・用語は docs/i18n-glossary.md
 
 ## しょーくんに聞くこと
 - 
