@@ -362,16 +362,23 @@ html:not([lang=ja]) .clamp2{height:auto;display:block;-webkit-line-clamp:none;ov
 html:not([lang=ja]) .arow span.fit{white-space:normal;text-wrap:pretty;overflow:visible;overflow-wrap:anywhere}
 html:not([lang=ja]) .zc.fit{white-space:normal;overflow:visible;text-wrap:balance;overflow-wrap:anywhere;line-height:1.25;font-size:12px}
 html:not([lang=ja]) .binfo{overflow-wrap:anywhere}
-html:not([lang=ja]) .dh h2{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden}
+html:not([lang=ja]) .dh h2{flex:1 1 auto;min-width:0;white-space:nowrap;overflow-x:clip}
 html:not([lang=ja]) .dh h2 b{flex:none}
-html:not([lang=ja]) .mpanel h2,html:not([lang=ja]) .mpanel .awayamt span{max-width:100%;white-space:nowrap;overflow:hidden}
+html:not([lang=ja]) .mpanel h2,html:not([lang=ja]) .mpanel .awayamt span{max-width:100%;white-space:nowrap;overflow-x:clip}
 html:not([lang=ja]) .mpanel .awayamt{max-width:100%}
+html:not([lang=ja]) #presModal .awayamt{flex-direction:column;gap:2px}
+html[lang=ko] .logo,html[lang^=zh] .logo{line-height:1.35}
+html:not([lang=ja]) .hrow b,html:not([lang=ja]) .hrow span,html:not([lang=ja]) .keep span,html:not([lang=ja]) #perkList .bname{text-wrap:balance}
 html:not([lang=ja]) .mpanel .awayamt span{min-width:0}
 html:not([lang=ja]) .card{max-width:100%}
-html:not([lang=ja]) .tabs:not(#zkTabs) button{flex:1 1 auto;white-space:nowrap;overflow:hidden;padding:4px 6px}
-html:not([lang=ja]) .mrow,html:not([lang=ja]) .two button,html:not([lang=ja]) button.big{white-space:nowrap;overflow:hidden}
+html:not([lang=ja]) .tabs:not(#zkTabs) button{flex:1 1 auto;white-space:nowrap;overflow-x:clip;padding:4px 6px}
+html:not([lang=ja]) .mrow,html:not([lang=ja]) .two button,html:not([lang=ja]) button.big{white-space:nowrap;overflow-x:clip}
 html:not([lang=ja]) .mrow{min-width:0}
-html:not([lang=ja]) .sec h3{white-space:nowrap;overflow:hidden;min-width:0}
+html:not([lang=ja]) .pres b{white-space:nowrap;overflow-x:clip;max-width:100%}
+html:not([lang=ja]) .sec h3{white-space:nowrap;flex-wrap:wrap;row-gap:2px;min-width:0}
+html:not([lang=ja]) .sec h3::after{min-width:24px}
+html:not([lang=ja]) #perkList .bname{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+html:not([lang=ja]) .morebtn,html:not([lang=ja]) .stats span,html:not([lang=ja]) .mstats span{white-space:nowrap;overflow-x:clip;max-width:100%}
 html:not([lang=ja]) .sechead{min-width:0}
 html:not([lang=ja]) .dbtn .dl{white-space:nowrap}
 html:not([lang=ja]) .achpop{width:max-content}
@@ -389,8 +396,17 @@ html:not([lang=ja]) #qProg,html:not([lang=ja]) #qRew{flex:none}
 html:not([lang=ja]) .qbody .q2{justify-content:space-between}
 /* よこ画面（高さがひくい）：芋のカードは下のボタンがいつも見える（カードの中がスクロール）・実績の窓は2列にして一覧を高く */
 @media (max-height:520px){
-  html:not([lang=ja]) .card{overflow-y:auto;overscroll-behavior:contain}
-  html:not([lang=ja]) #cardClose{position:sticky;bottom:0;z-index:1;flex:none}
+  html:not([lang=ja]) .card{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;column-gap:16px;row-gap:4px;width:min(620px,100%);overflow:hidden;justify-items:center}
+  html:not([lang=ja]) .card .band{grid-column:1/-1;grid-row:1;height:calc(var(--px)*6)}
+  html:not([lang=ja]) .card .newb{grid-column:1;grid-row:2;margin-top:0}
+  html:not([lang=ja]) .card .cimg,html:not([lang=ja]) .card .cimg.solo{grid-column:1;grid-row:3/7;margin-top:0;align-self:center}
+  html:not([lang=ja]) .card .newb[hidden] + .cimg{grid-row:2/7}
+  html:not([lang=ja]) #cardName{grid-column:2;grid-row:2}
+  html:not([lang=ja]) #cardStars{grid-column:2;grid-row:3}
+  html:not([lang=ja]) #cardCat{grid-column:2;grid-row:4}
+  html:not([lang=ja]) #cardDesc{grid-column:2;grid-row:5;align-self:stretch;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0}
+  html:not([lang=ja]) #cardMeta{grid-column:2;grid-row:6}
+  html:not([lang=ja]) #cardClose{grid-column:1/-1;grid-row:7;margin-top:4px}
   html:not([lang=ja]) #achModal .mpanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 14px}
   html:not([lang=ja]) #achModal h2{grid-column:1;font-size:24px}
   html:not([lang=ja]) #achModal .meta{grid-column:2}

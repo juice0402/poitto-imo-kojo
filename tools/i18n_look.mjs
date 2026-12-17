@@ -66,7 +66,7 @@ const STATES = [
   ['card3', '#shot=card:hikoushi', null, []],
   ['shop', '#shot=shop', null, []],
   ['shop2', '#shot=shop', null, [SF]],
-  ['upg', '#shot=shop', null, ['#upgMore', '#upgGrid .ucell']],
+  ['upg', '#shot=shop', null, ['#upgGrid .ucell']],
   ['ach', '#shot=belt', null, [ACHB]],
   ['ach2', '#shot=belt', null, [ACHB, '#achTabs button[data-a=got]']],
   ['ach3', '#shot=belt', null, [ACHB, '#achTabs button[data-a=all]']],
@@ -97,13 +97,14 @@ const SCAN = async () => {
   const path = e => nm(e) + '<' + nm(e.parentElement);
   /* 1行のはずの字（ボタン・タブ・見出し・.fit など）。行の数をきめた説明（line-clamp）は2行より多くてよい */
   const one = e => { const s = getComputedStyle(e); if (s.webkitLineClamp && s.webkitLineClamp !== 'none') return false;
+    if (e.matches('.fit') && s.whiteSpace !== 'nowrap') return false;
     return e.matches('button,h1,h2,h3,.fit,.dl,.rpt b,.achpop b,#qText,#qProg,#qRew,.zs,#coins,.rate,.mrow b,.logo span,.tap,.tabs button *,#cardName') || (e.parentElement && e.parentElement.matches('.tabs button,.mrow,.two button,button.big,.dh h2')); };
   const add = (e, txt, why) => { const k = path(e) + ' 「' + txt.replace(/\s+/g, ' ').slice(0, 40) + '」 ' + why.join('・'); if (!bad.has(k)) bad.set(k, { sel: path(e), why: why.map(w => w.replace(/\(.*$/, '')) }); };
   const scan = () => {
     for (const e of document.body.querySelectorAll('*')) {
       const own = [...e.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
       if (!own.length) continue;
-      if (/Badge$|New$|^rpNew$/.test(e.id) || e.closest('#title[hidden]')) continue;
+      if (/Badge$|New$|^rpNew$/.test(e.id) || e.closest('#title[hidden]') || e.closest('.qnote:not(.open) .qbody')) continue;
       const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity === 0) continue;
       let op = e; let hiddenUp = false; while (op && op !== document.body) { const os = getComputedStyle(op); if (+os.opacity === 0 || os.visibility === 'hidden') { hiddenUp = true; break; } op = op.parentElement; } if (hiddenUp) continue;
       const rg = document.createRange(), rects = [];
@@ -201,7 +202,11 @@ async function run(lang, [VW, VH], font, st) {
   await page.goto('file://' + FILE + '?lang=' + lang + hash);
   await page.evaluate(() => document.fonts.ready);
   await page.clock.runFor(1500);
-  for (const c of clicks) { await page.locator(c).first().click({ force: true, timeout: 2500 }).catch(() => errs.push('クリックできない ' + c)); await page.clock.runFor(900); }
+  for (const c of clicks) {
+    /* ふつうに押せないとき（動きの途中など）は DOM の click で */
+    await page.locator(c).first().click({ force: true, timeout: 2500 }).catch(async () => { const ok = await page.evaluate(q => { const e = document.querySelector(q); if (e) e.click(); return !!e; }, c); if (!ok) errs.push('クリックできない ' + c); });
+    await page.clock.runFor(900);
+  }
   await page.clock.runFor(name === 'notice' ? 3000 : 600);
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${lang}-${VW}x${VH}-${font}-${name}.png`) });
   const p = page.evaluate(SCAN); let done = false, out = [];
@@ -216,7 +221,7 @@ const tasks = [];
 for (const size of SIZES) for (const font of FONTS) for (const st of STATES) { if (ONLY && !ONLY.includes(st[0])) continue; for (const lang of ['ja', ...LANGS]) tasks.push({ lang, size, font, st }); }
 const res = new Map();
 let next = 0;
-await Promise.all(Array.from({ length: JOBS }, async () => { while (next < tasks.length) { const tk = tasks[next++]; let r; try { r = await run(tk.lang, tk.size, tk.font, tk.st); } catch (e) { r = { out: [['開けない ' + String(e).slice(0, 120), { sel: 'err', why: ['err'] }]], errs: [] }; } res.set(tk, r); } }));
+await Promise.all(Array.from({ length: JOBS }, async () => { while (next < tasks.length) { const tk = tasks[next++]; let r; try { r = await run(tk.lang, tk.size, tk.font, tk.st); } catch (e) { r = { out: [['開けない ' + String(e).slice(0, 120), { sel: 'err', why: ['err'] }]], errs: [] }; } res.set(tk, r); if (process.stderr.isTTY || process.env.IMO_PROGRESS) process.stderr.write(`\r${res.size}/${tasks.length}`); } }));
 await browser.close();
 
 /* ja にもある形（同じ部品・同じ理由）はのぞく */

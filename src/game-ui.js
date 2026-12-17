@@ -30,7 +30,7 @@ function fitText(root){ if (!root) return;
   /* 説明（2行ぶんの高さ）：はみ出したら 14→12px */
   if (LANG === 'ja'){ root.querySelectorAll('.clamp2').forEach(e => { e.style.fontSize = ''; if (e.clientHeight && e.scrollHeight > e.clientHeight + 1) e.style.fontSize = '12px'; }); return; }
   /* ほかの言葉（ver 3.4）：説明は行の数で切らず、そのリストでいちばん長いものの高さにそろえる（行ごとに高さがばらばらにならない） */
-  for (const sel of ['.clamp2', '.arow span.fit', '.zc']){
+  for (const sel of ['.clamp2', '.arow span.fit', '.zc', '#perkList .bname']){
     const es = [...root.querySelectorAll(sel)]; if (!es.length) continue;
     es.forEach(e => { e.style.minHeight = ''; });
     const h = Math.max(...es.map(e => e.offsetHeight)); es.forEach(e => { e.style.minHeight = h + 'px'; });
@@ -46,8 +46,8 @@ function fitLine(e, sizes){
 function fitHeads(root){
   if (!root || LANG === 'ja') return;
   root.querySelectorAll('.mpanel h2, .dh h2').forEach(e => fitLine(e, [28, 24, 20, 16]));
-  root.querySelectorAll('.awayamt span, #cardName').forEach(e => fitLine(e, [28, 24, 20, 16]));
-  root.querySelectorAll('.tabs:not(#zkTabs) button, .mrow, .sec h3, .two button, button.big, .seg button').forEach(e => fitLine(e, [14, 12]));
+  root.querySelectorAll('.awayamt span, #cardName, .pres b').forEach(e => fitLine(e, [28, 24, 20, 16]));
+  root.querySelectorAll('.tabs:not(#zkTabs) button, .mrow, .sec h3, .two button, button.big, .seg button, .morebtn, .stats span, .mstats span').forEach(e => fitLine(e, [14, 12]));
 }
 const fitAll = () => ['bldList', 'perkList', 'upgDetail', 'zkGrid', 'achList'].forEach(id => fitText($(id)));
 window.addEventListener('resize', fitAll); if (document.fonts) document.fonts.ready.then(fitAll);
@@ -98,6 +98,7 @@ function setQuest(t, prog, rew, pct){
 function fitQuest(){
   const t = $('qText'); t.style.fontSize = ''; for (const fs of ['14px', '12px']) if (t.scrollWidth > t.clientWidth + 1) t.style.fontSize = fs;
   /* ほかの言葉（ver 3.4）：進み具合とごほうびの段も実測してちぢめる */
+  if (LANG !== 'ja') for (const fs of ['12px']) if (t.scrollHeight > t.clientHeight + 1) t.style.fontSize = fs;
   if (LANG !== 'ja'){ const q = $('qProg').parentElement; q.style.fontSize = ''; for (const fs of ['14px', '12px', '11px', '10px']) if (q.scrollWidth > q.clientWidth + 1) q.style.fontSize = fs; }
   const w = $('quest').offsetWidth; if (!w) return; const bw = w + 'px'; if (qNote.style.getPropertyValue('--bw') === bw && qNote.classList.contains('qready')) return;
   const shut = !qNote.classList.contains('open'); if (shut) qNote.style.transition = 'none';
@@ -345,7 +346,7 @@ function renderSeed(){
   $('perkList').innerHTML = show.map(x => x.k ? kRow() : pRow(x.pk)).join('')
     + (got.length ? `<button type="button" class="pix fine flat morebtn" id="perkMore" aria-expanded="${perkOpen}">${t('seed.owned', {n:got.length})} ${perkOpen ? '▲' : '▼'}</button>` + (perkOpen ? got.map(pRow).join('') : '') : '');
   seedSig = `${ok}|${av}|${Object.keys(S.perk).length}|${S.seeds}|${S.kiseki}`;
-  fitText($('perkList'));
+  fitText($('perkList')); if (openDr === 'shop') fitHeads($('seedBody'));
 }
 function seedTick(){
   if (openDr !== 'shop' || shopTab !== 's') return;
