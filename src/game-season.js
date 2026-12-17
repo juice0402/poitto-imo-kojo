@@ -268,7 +268,7 @@ function seaPanel(id, x, y){ if (SEA.snow && seaOn() && !SEA_NOCAP.includes(id))
 /* ---------- メニュー ---------- */
 function seaMenu(){
   const on = !S.seasonOff;
-  $('seaToggle').setAttribute('aria-pressed', String(on)); $('seaState').textContent = on ? 'オン' : 'オフ';
+  $('seaToggle').setAttribute('aria-pressed', String(on)); $('seaState').textContent = t(on ? 'ui.on' : 'ui.off');
   setImg($('seaIco'), 'i:sea' + (on ? 'On' : 'Off'), () => seaIcon(on), A);
 }
 $('seaToggle').addEventListener('click', () => { S.seasonOff = !S.seasonOff; ensureAudio(); seaReset(); seaMenu(); save(); SFX.sel(); });

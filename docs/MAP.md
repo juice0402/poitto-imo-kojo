@@ -13,24 +13,40 @@
   - art-imo-plus.js：ver 3.2 で足した53しゅるいの絵（PAL・POT・XA・XB に Object.assign で足す。face:'none' の芋は XB で顔を描く・fpos で顔の位置）
   - art-scene.js：施設の景色の絵（ver 3.0）。item（出荷口から出る品物・施設ごと）・scn（おきゃくさんの絵・2コマ）
   - art-icons.js：アイコン IC（rank はランキングの表彰台・ver 3.1）・パートさんなど worker/airBox/roboBase（人数の段 lv で見た目が変わる・ver 3.0）・書き出し（ART の中身の一覧）
-- ゲーム本体（2つ目の script。`(() => {` は game-data.js の1行目、`})();` は game-screens.js の最後）
-  - game-data.js：いも KINDS（168。ver 3.2 で足した53しゅるいは最後・RARE_ADD でレアの重さの合計を変えない）・FARMS・GOOD_W/RARE_W/BAD_W・BAD_BASE/BAD_K（わる芋の出やすさ）・RARE_SEC／施設 BLD（20）・TIERS・UPG・FARM_DEALS・CATS・GOALS（めあて）／スタッフ STN・stLv（10・25・50・100 の段）／転生 PRES_MIN・PERKS・applyPerk／実績 ACH
-  - game-core.js：状態 DEF・merge（古いセーブの補い）・load・save（セーブ名 imo-v2）／計算 recalc（D.cps・D.interval・D.lineRate）・earn／数字 fmt・fmtR・fmtTime／画面の大きさ resize・layout・buildStatic／pix・img（ドット絵を部品に）／音 SFX・BGM
+- ゲーム本体（2つ目の script。`(() => {` は game-i18n.js の1行目、`})();` は game-screens.js の最後）
+  - game-i18n.js：ことば（ver 3.3・下の「ことば（i18n）」）。t・tv・tProps・setLang・pickLang・applyStatic・pseudo（?lang=xx）・数字の入れもの NF・DEC・UNITS・FONT
+  - game-data.js：（名前・説明は表から引く。tProps で getter）いも KINDS（168。ver 3.2 で足した53しゅるいは最後・RARE_ADD でレアの重さの合計を変えない）・FARMS・GOOD_W/RARE_W/BAD_W・BAD_BASE/BAD_K（わる芋の出やすさ）・RARE_SEC／施設 BLD（20）・TIERS・UPG・FARM_DEALS・CATS・GOALS（めあて）／スタッフ STN・stLv（10・25・50・100 の段）／転生 PRES_MIN・PERKS・applyPerk
+  - game-ach.js：実績 ACH（ver 3.3 で game-data.js から分けた）・fmtH・数字の入る文のひな形 TPL（実績とめあて）
+  - game-core.js：状態 DEF・merge（古いセーブの補い）・load・save（セーブ名 imo-v2）／計算 recalc（D.cps・D.interval・D.lineRate）・earn／数字 fmt・fmtR・money・fmtTime（言語ごと）／画面の大きさ resize・layout・buildStatic／pix・img（ドット絵を部品に）／音 SFX・BGM
   - game-belt.js：ベルトの上 warm（はじめのゆっくり）・spawn・tapAt・ship・startFever・beltTick・fxTick・econTick／スタッフ stZone・stYs（持ち場は G.zoneY から下・ぎっしり）／描く drawBelt・drawPot・drawStations・draw
   - game-scene.js：施設の景色とラッシュ（ver 3.0）。drawZone（持ち場のしるし）・drawPanels（通路の設備）・popProduct（出荷の品物）・EVS/evTick/evTap（おきゃくさん・タップでおまけ）・rushTick（わる芋ラッシュ）
   - game-season.js：季節のかざり（ver 3.2・見た目だけ・芋のうしろ）。seaOf（日づけ→季節・南半球は天気の季節を6か月ずらす）・seaPick（#season=xmas などでえらべる。#shot= は #season がなければ なし）・seaBack（drawScene から。通路のかざりは G.zoneY−9・つぶは30こまで）・seaWorker（サンタぼうし）・seaPanel（設備の上の雪）・seaMenu（メニューの「季節のかざり」・S.seasonOff）
   - game-ui.js：toast・alignRows・fitText・hudTick（お知らせの順番・calmT）・fitCoins/fitRate（上のお金・毎秒をボタンにかからない大きさに）・setQuest・checkGoal・holdAchPop／実績 checkAch・renderAch／留守 calcAway・showAway／工場 renderShop・bldRow・buyBld・buyUpg／転生 renderSeed・doPrestige
   - game-gc.js：Game Center（ver 2.9）。アプリが APP_SCORE・APP_ACHIEVE を用意したときだけ送る。GC_ACH（実績15こ・ID は 'imo_' + ACH の id）・gcAch（checkAch から）・gcScore（出荷数・5秒ごとの save と画面を閉じたとき・60秒に1回まで）・gcSync（開いたときと app-gamecenter）。ver 3.1：gcBtns（アプリで Game Center にログインしたときだけ、上のランキングのボタン #rankBtn と 実績の窓の「Game Center の実績」#gcAchBtn を出す）・gcOpen（APP_RANKING・APP_ACHIEVEMENTS）・gcReview（はじめて工場をたたんだあとに1回だけ APP_REVIEW・S.revAsked）
   - game-shot.js：スクショの場面（App Store 用・ver 2.8）。URL の #shot=belt・fever・zukan・card:<芋>・shop・icon・badge:<実績の id> で、きまった場面を出す（セーブしない）。shotState（見本の工場）・shotBelt（ベルトを動かしたあとの形）・shotIcon（アイコン 1024）
-  - game-screens.js：図鑑 renderZukan／引き出し openDrawer・closeDrawers／カード・メニュー openCard・openMenu／タイトル startGame／はじまり frame（1コマでエラーが出ても次のコマは動かす）・start
+  - game-screens.js：図鑑 renderZukan／引き出し openDrawer・closeDrawers／カード・メニュー openCard・openMenu（ことばの行 renderLangRow・ことばを変えたあと relang）／タイトル startGame／はじまり frame（1コマでエラーが出ても次のコマは動かす）・start
 - 1つの .js は500行くらいまで。大きくなったら、節（`/* ---------- 〇〇 ---------- */`）の切れ目で分けて、shell.html に「@@include」を足す
+
+## ことば（i18n・ver 3.3）
+- 画面に出る字は **ことばの表 src/i18n/<言語>.json** から `t('節.名前', {n:…})` で引く。コードに字を直書きしない（コメントは日本語でよい）。新しい文を足したら ja.json にも足す
+- 表は1つの JSON（キーは「節.名前」）。いまは ja.json だけ。言語は ja＋en・de・fr・es・pt-BR・ko・zh-Hans・zh-Hant（LANG_ORDER。足すときは表を置くだけ・LOCALE と mapLang も見る）
+- おもな節：`title.*`（ゲームの名前）・`ui.*`（shell.html と画面の部品）・`num.*`（`num.units` 万〜無量大数・`num.money` "{n}円"・`num.yen` 上の「円」）・`time.*`・`toast.*`・`fx.*`（ベルトの上の字）・`kind.<id>.name/desc`・`farm.<番号>`・`bld.<id>.name/unit/tag/desc`・`upg.<id>.name/desc`（1〜4段目は `upg.<施設><段>.name`、5段目から `upg.tier.<段>`）・`perk.<id>.*`・`stn.<施設>.speak`・`goal.<番号>`・`ach.<id>.name/desc`・`tpl.*`（数字の入る文のひな形）
+- データの id はそのままキー（id は変えない）。数字の入る文は差しこみ（`{n}`・`{m}`＝money で作ったお金）。複数形のしくみはない
+- 表にない言葉は en → ja の順でさがす
+- えらび方：URL の `?lang=<言語>`（セーブしない）→ セーブの `S.lang`（メニューの「ことば」・null＝自動。表が2つ以上あるときだけメニューに出る）→ 端末の言語（navigator.languages。pt-*→pt-BR、zh-Hant・TW・HK・MO→zh-Hant、ほかの zh→zh-Hans、表がなければ en、en もなければ ja）。`<html lang>` もえらんだ言語に
+- `?lang=xx`：確かめ用（メニューに出さない）。ja の文をアクセントつきのラテン文字にした表を開いたときに作る（日本語の1字→3字で、見た目の幅が約1.5倍・{n} とタグは残す）。`#shot=` といっしょに使える（`?lang=xx#shot=shop`）
+- shell.html の字：`<!--t:キー-->`（そこに文字が入る）・`data-ta="キー"`（aria-label）。`<title>` は title.name
+- 大きい数：ja・ko・zh は4けたごと（単位は表の num.units）、en・de・fr・es・pt-BR と xx は K・M・B・T → aa・ab…（1e15＝aa）。どれも 1e76 から ×10^。3けたの区切りと小数点は Intl.NumberFormat（de・fr・es・pt-BR は 1,5M）
+- 字：ko・zh-Hans・zh-Hant は system-ui をいちばん前に（キャンバスの FONT と CSS の --f）。ほかは DotGothic16 のまま
+- 長い言葉：今の fitText（16→14→12px）・clamp2 をそのまま使う。日本語でははみ出さない所で折り返したいときは `html:not([lang=ja])` の CSS で（日本語の見た目を変えない）
+- 確かめ：`node tools/i18n_check.mjs`（npm test に入っている）。src/game-*.js と shell.html の文字列に日本語が残っていない・使うキーが ja.json にある・ほかの言語の表のキーと差しこみが ja と同じか（足りないキーは一覧を出すだけ・よけいなキーと差しこみのちがいは止める）
 
 ## ビルドと確かめ
 - docs/kobo/gamecenter.json：Game Center のランキング（imo_best＝出荷数）と実績15こ（ja・en-US・点・隠すか）。ios-kobo がビルドのときに読む。ID は一度出したら変えない
 - docs/kobo/achievements/<id>.png：実績のバッジ（1024・RGB）。python3 tools/badges.py で #shot=badge を撮って作る（--sheet <ファイル> で並べた見本）
 - store/app-icon.png：アプリのアイコン（1024・#shot=icon を 1024×1024 の画面で撮ったもの。にこにこいもを変えたら撮りなおす）
-- `node tools/build.mjs`：index.html を作る（Node の標準だけ）
-- `node tools/build.mjs --check`（＝ `npm test`）：index.html が src と同じか
+- `node tools/build.mjs`：index.html を作る（Node の標準だけ。ことばの表 src/i18n/*.json は game-i18n.js の `/*@@i18n*/{}` に埋めこむ）
+- `npm test`：`node tools/build.mjs --check`（index.html が src と同じか）＋ `node tools/i18n_check.mjs`（ことば）
 - `tools/release/tag_releases.py`：RELEASES.md の版でタグのないものにタグと Releases（main へのマージで .github/workflows/release.yml が動かす）
 - `python3 tools/loadtest.py`：負荷テスト（Playwright。転生をくり返し・施設を大量にして、1コマの時間とエラーを見る。早送りのロボットで1回目の転生の時間も）
 - 季節のかざりの確かめ：URL に #season=xmas・newyear・winter・spring・summer・halloween・autumn・none（&south で南半球のクリスマス）。スクショの場面は #shot=belt&season=xmas のように

@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>ぽいっと！いも工場</title>
+<title></title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -293,6 +293,10 @@ button.qnote.open:active:not([aria-disabled="true"]){transform:none}
 .flow>div span{white-space:nowrap}
 /* せまい画面（320pxくらい）：3コマの「生産アップ」が「生産アッ／プ」と切れないように、字を少し小さく。「データを消して、さいしょから」も1行に（ver 2.7） */
 @media (max-width:350px){.flow>div{font-size:12px}#resetRow .mrow{font-size:14px}}
+/* ことば（ver 3.3）：日本語より長い言葉は折り返す（日本語の見た目は変えない） */
+html:not([lang=ja]) .flow>div span{white-space:normal;overflow-wrap:anywhere}
+html:not([lang=ja]) .fever{white-space:normal;text-align:center;max-width:calc(100% - 24px)}
+html:not([lang=ja]) .zinfo>span:first-child{white-space:normal;flex:1 1 0;min-width:0}
 .sline{display:flex;align-items:baseline;gap:6px;padding-top:10px;box-shadow:inset 0 var(--ux) 0 0 #bfe0a4;flex-wrap:wrap}
 .sline b{font-size:32px}
 .sline em{margin-left:auto;font-size:16px;white-space:nowrap}
@@ -358,143 +362,144 @@ button.qnote.open:active:not([aria-disabled="true"]){transform:none}
 }
 </style>
 
-<canvas id="cv" aria-label="ベルトコンベアー。わる芋とレア芋をタップ"></canvas>
+<canvas id="cv" data-ta="ui.belt.aria"></canvas>
 <div class="probe" id="probeB"></div>
 
 <header class="hud">
   <div class="hud-row">
     <div class="wallet" id="wallet">
       <img class="pi" id="walletCoin" data-icon="coin" alt="">
-      <div class="wnum"><div class="amt"><b id="coins">0</b><span class="yen">円</span></div><span class="rate" id="rate">毎秒 +0円</span></div>
+      <div class="wnum"><div class="amt"><b id="coins">0</b><span class="yen"><!--t:num.yen--></span></div><span class="rate" id="rate"></span></div>
     </div>
     <div class="hbtns">
-      <button class="sq pix" id="rankBtn" type="button" aria-label="ランキング" hidden><img class="pi" data-icon="rank" alt=""></button>
-      <button class="sq pix" id="achBtn" type="button" aria-label="実績"><span class="badge pix fine flat" id="achBadge" hidden>0</span><img class="pi" data-icon="trophy" alt=""></button>
-      <button class="sq pix" id="menuBtn" type="button" aria-label="メニュー"><img class="pi" data-icon="gear" alt=""></button>
+      <button class="sq pix" id="rankBtn" type="button" data-ta="ui.hud.rank" hidden><img class="pi" data-icon="rank" alt=""></button>
+      <button class="sq pix" id="achBtn" type="button" data-ta="ui.hud.ach"><span class="badge pix fine flat" id="achBadge" hidden>0</span><img class="pi" data-icon="trophy" alt=""></button>
+      <button class="sq pix" id="menuBtn" type="button" data-ta="ui.hud.menu"><img class="pi" data-icon="gear" alt=""></button>
     </div>
   </div>
-  <button class="qnote pix" id="questTab" type="button" aria-expanded="false"><span class="qhead"><span class="qtl"><i class="chev"></i>めあて</span><span class="q2"><span class="qtbar"><i id="qTabFill"></i></span></span></span><span class="qbody" id="quest"><span id="qText">芋を10こ出荷する</span><span class="q2"><span class="qbar"><i id="qFill"></i></span><span id="qProg">0/10</span><span id="qRew"></span></span></span><span class="qsp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
-  <div class="fever pix gold" id="fever" hidden><span id="feverName">フィーバー！</span> <b id="feverM">5</b>倍 あと <b id="feverT">20</b>秒</div>
+  <button class="qnote pix" id="questTab" type="button" aria-expanded="false"><span class="qhead"><span class="qtl"><i class="chev"></i><!--t:ui.quest.title--></span><span class="q2"><span class="qtbar"><i id="qTabFill"></i></span></span></span><span class="qbody" id="quest"><span id="qText"></span><span class="q2"><span class="qbar"><i id="qFill"></i></span><span id="qProg">0/10</span><span id="qRew"></span></span></span><span class="qsp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+  <div class="fever pix gold" id="fever" hidden><span id="feverName"></span> <b id="feverM">5</b><!--t:ui.fever.mid--><b id="feverT">20</b><!--t:ui.fever.sec--></div>
 </header>
 <div class="toast pix" id="toast" role="status" aria-live="polite"></div>
-<div class="achpop pix gold" id="achPop" role="status" aria-live="polite"><img class="pi" data-icon="trophy" alt=""><div><small>実績かいじょ！</small><b id="achPopName"></b></div></div>
+<div class="achpop pix gold" id="achPop" role="status" aria-live="polite"><img class="pi" data-icon="trophy" alt=""><div><small><!--t:ui.achpop--></small><b id="achPopName"></b></div></div>
 <button class="rpop pix" id="rarePop" type="button" aria-live="polite"><img class="pi" id="rpImg" alt=""><span class="rpt"><small id="rpStar"></small><b id="rpName"></b></span><span class="rpnew pix fine flat" id="rpNew">NEW</span><span class="rpn" id="rpN"></span></button>
 
-<nav class="dock" aria-label="工場と図鑑">
-  <button class="dbtn pix" id="zukanBtn" type="button" aria-expanded="false" aria-controls="zukanDrawer"><img class="pi" data-icon="book" alt=""><span class="dl">図鑑</span><span class="znew pix fine flat" id="zukanNew" hidden>NEW</span></button>
-  <button class="dbtn pix" id="shopBtn" type="button" aria-expanded="false" aria-controls="shopDrawer"><span class="badge pix fine flat" id="shopBadge" hidden>0</span><img class="pi" data-icon="factory" alt=""><span class="dl">工場</span></button>
+<nav class="dock" data-ta="ui.dock.aria">
+  <button class="dbtn pix" id="zukanBtn" type="button" aria-expanded="false" aria-controls="zukanDrawer"><img class="pi" data-icon="book" alt=""><span class="dl"><!--t:ui.zukan--></span><span class="znew pix fine flat" id="zukanNew" hidden>NEW</span></button>
+  <button class="dbtn pix" id="shopBtn" type="button" aria-expanded="false" aria-controls="shopDrawer"><span class="badge pix fine flat" id="shopBadge" hidden>0</span><img class="pi" data-icon="factory" alt=""><span class="dl"><!--t:ui.shop--></span></button>
 </nav>
 
-<div class="tip pix gold" id="shopTip" hidden>工場でパートさんをやとおう</div>
+<div class="tip pix gold" id="shopTip" hidden><!--t:ui.shopTip--></div>
 
 <div class="scrim" id="scrim"></div>
 
-<aside class="drawer right pix" tabindex="-1" id="shopDrawer" aria-label="工場" aria-hidden="true" inert>
-  <div class="dh"><img class="pi" data-icon="factory" alt=""><h2>工場</h2><button class="x pix fine" id="shopClose" type="button" aria-label="とじる"><img class="pi" data-icon="close" alt=""></button></div>
-  <div class="dwallet pix fine flat"><img class="pi" data-icon="coin" alt=""><b id="shopCoins">0</b><span>円</span><span id="shopRate">毎秒 +0円</span></div>
-  <div class="tabs" id="shopTabs" role="group" aria-label="工場のページ"><button type="button" class="pix fine flat" data-t="f">施設と改良</button><button type="button" class="pix fine flat" data-t="s">転生<span class="tdot" id="seedDot" hidden></span></button></div>
+<aside class="drawer right pix" tabindex="-1" id="shopDrawer" data-ta="ui.shop" aria-hidden="true" inert>
+  <div class="dh"><img class="pi" data-icon="factory" alt=""><h2><!--t:ui.shop--></h2><button class="x pix fine" id="shopClose" type="button" data-ta="ui.close"><img class="pi" data-icon="close" alt=""></button></div>
+  <div class="dwallet pix fine flat"><img class="pi" data-icon="coin" alt=""><b id="shopCoins">0</b><span><!--t:num.yen--></span><span id="shopRate"></span></div>
+  <div class="tabs" id="shopTabs" role="group" data-ta="ui.shop.tabs"><button type="button" class="pix fine flat" data-t="f"><!--t:ui.shop.tabF--></button><button type="button" class="pix fine flat" data-t="s"><!--t:ui.shop.tabS--><span class="tdot" id="seedDot" hidden></span></button></div>
   <div class="dbody" id="shopBody">
-    <section class="sec"><div class="sechead"><h3>施設</h3><div class="seg" id="buySeg" role="group" aria-label="まとめ買い"><button type="button" class="pix fine flat" data-n="1">×1</button><button type="button" class="pix fine flat" data-n="10">×10</button><button type="button" class="pix fine flat" data-n="100">×100</button></div></div><div class="blist" id="bldList"></div></section>
-    <section class="sec"><div class="sechead"><h3>改良 <small id="upgCount"></small></h3></div><div class="ugrid" id="upgGrid"></div><button type="button" class="pix fine flat morebtn" id="upgMore" hidden></button><div class="udetail pix fine flat" id="upgDetail" hidden></div></section>
-    <section class="sec"><h3>きろく</h3><div class="stats" id="stats"></div></section>
+    <section class="sec"><div class="sechead"><h3><!--t:ui.shop.bld--></h3><div class="seg" id="buySeg" role="group" data-ta="ui.shop.buyN"><button type="button" class="pix fine flat" data-n="1">×1</button><button type="button" class="pix fine flat" data-n="10">×10</button><button type="button" class="pix fine flat" data-n="100">×100</button></div></div><div class="blist" id="bldList"></div></section>
+    <section class="sec"><div class="sechead"><h3><!--t:ui.shop.upg--><small id="upgCount"></small></h3></div><div class="ugrid" id="upgGrid"></div><button type="button" class="pix fine flat morebtn" id="upgMore" hidden></button><div class="udetail pix fine flat" id="upgDetail" hidden></div></section>
+    <section class="sec"><h3><!--t:ui.shop.stats--></h3><div class="stats" id="stats"></div></section>
   </div>
   <div class="dbody" id="seedBody" hidden>
     <div class="seedcard v2 pix fine flat" id="seedCard"></div>
-    <section class="sec"><h3>工場をたたむ</h3><div class="pres pix fine flat" id="presBox"></div></section>
-    <section class="sec"><h3>種の改良 <small id="perkCount"></small></h3><p class="perknote" id="perkNote" hidden>種は使っても、生産アップはへらないよ</p><div class="blist" id="perkList"></div></section>
+    <section class="sec"><h3><!--t:ui.seed.pres--></h3><div class="pres pix fine flat" id="presBox"></div></section>
+    <section class="sec"><h3><!--t:ui.seed.perks--><small id="perkCount"></small></h3><p class="perknote" id="perkNote" hidden><!--t:ui.seed.note--></p><div class="blist" id="perkList"></div></section>
   </div>
 </aside>
 
-<aside class="drawer left pix" tabindex="-1" id="zukanDrawer" aria-label="いも図鑑" aria-hidden="true" inert>
-  <div class="dh"><img class="pi" data-icon="book" alt=""><h2>図鑑<b id="zkCount">0/19</b></h2><button class="x pix fine" id="zukanClose" type="button" aria-label="とじる"><img class="pi" data-icon="close" alt=""></button></div>
-  <div class="zinfo"><span>図鑑ボーナス 生産 <b>+<span id="zkBonus">0</span>%</b></span><span class="zbar"><i id="zkFill"></i></span></div>
-  <div class="tabs" id="zkTabs" role="group" aria-label="しゅるい"><button type="button" class="pix fine flat" data-c="rare">レア</button><button type="button" class="pix fine flat" data-c="good">ふつう</button><button type="button" class="pix fine flat" data-c="bad">わる</button></div>
+<aside class="drawer left pix" tabindex="-1" id="zukanDrawer" data-ta="ui.zukan.aria" aria-hidden="true" inert>
+  <div class="dh"><img class="pi" data-icon="book" alt=""><h2><!--t:ui.zukan--><b id="zkCount">0/19</b></h2><button class="x pix fine" id="zukanClose" type="button" data-ta="ui.close"><img class="pi" data-icon="close" alt=""></button></div>
+  <div class="zinfo"><span><!--t:ui.zukan.bonus--><b>+<span id="zkBonus">0</span>%</b></span><span class="zbar"><i id="zkFill"></i></span></div>
+  <div class="tabs" id="zkTabs" role="group" data-ta="ui.zukan.tabs"><button type="button" class="pix fine flat" data-c="rare"><!--t:cat.rare--></button><button type="button" class="pix fine flat" data-c="good"><!--t:cat.good--></button><button type="button" class="pix fine flat" data-c="bad"><!--t:cat.bad--></button></div>
   <div class="dbody"><div class="zgrid" id="zkGrid"></div></div>
 </aside>
 
 <div class="modal" id="cardModal" hidden>
   <div class="mpanel card pix" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="cardName">
     <div class="band" id="cardBand"></div>
-    <span class="newb pix gold fine flat" id="cardBadge">はじめて見つけた！</span>
+    <span class="newb pix gold fine flat" id="cardBadge"><!--t:ui.card.new--></span>
     <span class="cimg pix fine flat"><img class="pi" id="cardImg" alt=""></span>
-    <h2 id="cardName">ハートいも</h2>
+    <h2 id="cardName"></h2>
     <div class="stars" id="cardStars"></div>
     <span class="chip pix fine flat" id="cardCat"></span>
     <p id="cardDesc"></p>
     <div class="meta" id="cardMeta"></div>
-    <button class="pix gold big" id="cardClose" type="button">つづける</button>
+    <button class="pix gold big" id="cardClose" type="button"><!--t:ui.card.cont--></button>
   </div>
 </div>
 
 <div class="modal" id="helpModal" hidden>
   <div class="mpanel pix tall" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <h2 id="helpTitle">あそびかた</h2>
+    <h2 id="helpTitle"><!--t:ui.help.title--></h2>
     <div class="hrows">
-      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-pot="futsu" alt=""></span><div><b>ふつうの芋</b><span>そのまま流すと出荷されて、お金になる</span></div></div>
-      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-pot="me" alt=""></span><div><b>わる芋（芽・くさり・石など）</b><span>タップでポイッ。出荷するとクレームでお金がへる</span></div></div>
-      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-pot="heart" alt=""></span><div><b>キラキラはレア芋</b><span>タップでゲット。金と虹の芋はフィーバー！</span></div></div>
-      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-icon="factory" alt=""></span><div><b>工場をそだてる</b><span>施設を建てると、自動で選別してくれて、毎秒お金が入る</span></div></div>
-      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-pot="kusari" alt=""></span><div><b>わる芋ラッシュ</b><span>ときどき わる芋がどっと来る。手でポイッすると2倍</span></div></div>
-      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-icon="truck" alt=""></span><div><b>おきゃくさん</b><span>施設を建てると、ときどき何かがやって来る。タップでおまけ</span></div></div>
-      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-icon="trophy" alt=""></span><div><b>実績をあつめる</b><span>1つにつき生産 +1%。留守のあいだも少しかせぐよ</span></div></div>
-      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-icon="seed" alt=""></span><div><b>転生する</b><span>たくさんかせいだら工場をたたんで「いもの種」に。ずっと生産アップ</span></div></div>
+      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-pot="futsu" alt=""></span><div><b><!--t:ui.help.good--></b><span><!--t:ui.help.goodD--></span></div></div>
+      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-pot="me" alt=""></span><div><b><!--t:ui.help.bad--></b><span><!--t:ui.help.badD--></span></div></div>
+      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-pot="heart" alt=""></span><div><b><!--t:ui.help.rare--></b><span><!--t:ui.help.rareD--></span></div></div>
+      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-icon="factory" alt=""></span><div><b><!--t:ui.help.shop--></b><span><!--t:ui.help.shopD--></span></div></div>
+      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-pot="kusari" alt=""></span><div><b><!--t:ui.help.rush--></b><span><!--t:ui.help.rushD--></span></div></div>
+      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-icon="truck" alt=""></span><div><b><!--t:ui.help.visit--></b><span><!--t:ui.help.visitD--></span></div></div>
+      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-icon="trophy" alt=""></span><div><b><!--t:ui.help.ach--></b><span><!--t:ui.help.achD--></span></div></div>
+      <div class="hrow pix fine flat"><span class="hi"><img class="pi" data-icon="seed" alt=""></span><div><b><!--t:ui.help.pres--></b><span><!--t:ui.help.presD--></span></div></div>
     </div>
-    <button class="pix gold big" id="helpClose" type="button">はじめる</button>
+    <button class="pix gold big" id="helpClose" type="button"><!--t:ui.help.start--></button>
   </div>
 </div>
 
 <div class="modal" id="achModal" hidden>
   <div class="mpanel pix tall" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="achTitle">
-    <h2 id="achTitle">実績</h2>
+    <h2 id="achTitle"><!--t:ui.ach.title--></h2>
     <div class="meta"><span id="achCount">0</span></div>
-    <div class="meta">実績ボーナス 生産 <b class="asum">+<span id="achBonus">0</span>%</b><span id="achCat"></span></div>
-    <div class="tabs" id="achTabs" role="group" aria-label="実績のしぼりこみ"><button type="button" class="pix fine flat" data-a="todo">まだ</button><button type="button" class="pix fine flat" data-a="got">とった</button><button type="button" class="pix fine flat" data-a="all">すべて</button></div>
+    <div class="meta"><!--t:ui.ach.bonus--><b class="asum">+<span id="achBonus">0</span>%</b><span id="achCat"></span></div>
+    <div class="tabs" id="achTabs" role="group" data-ta="ui.ach.tabs"><button type="button" class="pix fine flat" data-a="todo"><!--t:ui.ach.todo--></button><button type="button" class="pix fine flat" data-a="got"><!--t:ui.ach.got--></button><button type="button" class="pix fine flat" data-a="all"><!--t:ui.ach.all--></button></div>
     <div class="alist" id="achList"></div>
-    <button class="mrow pix fine" id="gcAchBtn" type="button" hidden><img class="pi" data-icon="trophy" alt="">Game Center の実績</button>
-    <button class="pix gold big" id="achClose" type="button">とじる</button>
+    <button class="mrow pix fine" id="gcAchBtn" type="button" hidden><img class="pi" data-icon="trophy" alt=""><!--t:ui.ach.gc--></button>
+    <button class="pix gold big" id="achClose" type="button"><!--t:ui.close--></button>
   </div>
 </div>
 
 <div class="modal" id="presModal" hidden>
   <div class="mpanel pix" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="presTitle">
-    <h2 id="presTitle">工場をたたむ？</h2>
-    <p>新しい土地で、いも工場をはじめからつくりなおすよ。</p>
+    <h2 id="presTitle"><!--t:ui.pres.title--></h2>
+    <p><!--t:ui.pres.lead--></p>
     <div class="awayamt"><img class="pi" data-icon="seed" data-s="2" alt=""><span id="presAmt">+0</span></div>
-    <div class="meta" id="presMeta">種ボーナスは ずっと続くよ</div>
-    <div class="keep"><b>のこる</b><span>図鑑・実績・いもの種・種の改良・めあて・きろく</span><b class="lose">なくなる</b><span>お金・施設・改良</span></div>
-    <div class="two"><button class="pix danger" id="presYes" type="button">たたむ</button><button class="pix fine" id="presNo" type="button">やめる</button></div>
+    <div class="meta" id="presMeta"><!--t:ui.pres.meta--></div>
+    <div class="keep"><b><!--t:ui.pres.keep--></b><span><!--t:ui.pres.keepD--></span><b class="lose"><!--t:ui.pres.lose--></b><span><!--t:ui.pres.loseD--></span></div>
+    <div class="two"><button class="pix danger" id="presYes" type="button"><!--t:ui.pres.yes--></button><button class="pix fine" id="presNo" type="button"><!--t:ui.no--></button></div>
   </div>
 </div>
 <div class="flash" id="flash"></div>
 
 <div class="modal" id="awayModal" hidden>
   <div class="mpanel pix" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="awayTitle">
-    <h2 id="awayTitle">留守のあいだに</h2>
-    <div class="awayamt"><img class="pi" data-icon="coin" data-s="2" alt=""><span id="awayAmt">+0円</span></div>
-    <button class="pix gold big" id="awayOk" type="button">うけとる</button>
+    <h2 id="awayTitle"><!--t:ui.away.title--></h2>
+    <div class="awayamt"><img class="pi" data-icon="coin" data-s="2" alt=""><span id="awayAmt"></span></div>
+    <button class="pix gold big" id="awayOk" type="button"><!--t:ui.away.ok--></button>
   </div>
 </div>
 
 <div class="modal" id="menuModal" hidden>
   <div class="mpanel pix tall" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
-    <h2 id="menuTitle">メニュー</h2>
+    <h2 id="menuTitle"><!--t:ui.menu.title--></h2>
     <div class="mscroll">
-    <button class="mrow pix fine" id="bgmToggle" type="button" aria-pressed="true"><img class="pi" id="bgmIco" alt="">BGM<b id="bgmState">オン</b></button>
-    <button class="mrow pix fine" id="sndToggle" type="button" aria-pressed="true"><img class="pi" id="sndIco" alt="">効果音<b id="sndState">オン</b></button>
-    <button class="mrow pix fine" id="seaToggle" type="button" aria-pressed="true"><img class="pi" id="seaIco" alt="">季節のかざり<b id="seaState">オン</b></button>
-    <button class="mrow pix fine" id="helpOpen" type="button"><img class="pi" data-icon="book" alt="">あそびかた</button>
+    <button class="mrow pix fine" id="bgmToggle" type="button" aria-pressed="true"><img class="pi" id="bgmIco" alt="">BGM<b id="bgmState"><!--t:ui.on--></b></button>
+    <button class="mrow pix fine" id="sndToggle" type="button" aria-pressed="true"><img class="pi" id="sndIco" alt=""><!--t:ui.menu.snd--><b id="sndState"><!--t:ui.on--></b></button>
+    <button class="mrow pix fine" id="seaToggle" type="button" aria-pressed="true"><img class="pi" id="seaIco" alt=""><!--t:ui.menu.sea--><b id="seaState"><!--t:ui.on--></b></button>
+    <button class="mrow pix fine" id="langToggle" type="button" hidden><img class="pi" data-icon="book" alt=""><!--t:ui.lang--><b id="langState"></b></button>
+    <button class="mrow pix fine" id="helpOpen" type="button"><img class="pi" data-icon="book" alt=""><!--t:ui.help.title--></button>
     <div class="mstats" id="mStats"></div>
     <div id="resetRow"></div>
     </div>
-    <button class="pix gold big" id="menuClose" type="button">とじる</button>
+    <button class="pix gold big" id="menuClose" type="button"><!--t:ui.close--></button>
   </div>
 </div>
 
-<div class="title" id="title" tabindex="0" role="button" aria-label="タップしてはじめる">
-  <div class="logo"><span class="l1">ぽいっと！</span><span class="l2">いも工場</span></div>
+<div class="title" id="title" tabindex="0" role="button" data-ta="title.tap">
+  <div class="logo"><span class="l1"><!--t:title.l1--></span><span class="l2"><!--t:title.l2--></span></div>
   <div class="tpots" id="tpots"></div>
-  <p class="tap">タップしてはじめる</p>
-  <p class="tver">ver 3.2</p>
+  <p class="tap"><!--t:title.tap--></p>
+  <p class="tver">ver 3.3</p>
 </div>
 
 <script>
@@ -1760,191 +1765,288 @@ return {
 <script>
 (() => {
 'use strict';
+/* ---------- ことば（i18n・ver 3.3） ----------
+   画面に出る字は src/i18n/<言語>.json の「ことばの表」から t('節.名前', {n:…}) で引く（コードに字を直書きしない）
+   ・表は build.mjs が I18N_TABLES に埋めこむ（ja はかならずある）。表にない言葉は en → ja の順でさがす
+   ・えらび方：URL の ?lang=<言語>（セーブしない）→ セーブの S.lang（メニューの「ことば」・null＝自動）→ 端末の言語（navigator.languages）
+   ・?lang=xx は確かめ用（メニューに出さない）。ja の文をアクセントつきのラテン文字にして、見た目の幅を約1.5倍にした表を、その場で作る
+   ・shell.html の字は <!--t:キー--> （その場所に文字を入れる）と data-ta="キー"（aria-label）
+   ・大きい数：ja・ko・zh は4けたごとの単位（num.units）、ほかは K・M・B・T → aa・ab…（1e15 = aa）。1e76 から ×10^ */
+const I18N_TABLES = {"ja":{"lang.name":"日本語","title.name":"ぽいっと！いも工場","title.l1":"ぽいっと！","title.l2":"いも工場","title.tap":"タップしてはじめる","ui.belt.aria":"ベルトコンベアー。わる芋とレア芋をタップ","ui.hud.rank":"ランキング","ui.hud.ach":"実績","ui.hud.menu":"メニュー","ui.quest.title":"めあて","ui.fever.mid":"倍 あと ","ui.fever.sec":"秒","ui.achpop":"実績かいじょ！","ui.dock.aria":"工場と図鑑","ui.zukan":"図鑑","ui.shop":"工場","ui.shopTip":"工場でパートさんをやとおう","ui.close":"とじる","ui.shop.tabs":"工場のページ","ui.shop.tabF":"施設と改良","ui.shop.tabS":"転生","ui.shop.bld":"施設","ui.shop.buyN":"まとめ買い","ui.shop.upg":"改良 ","ui.shop.stats":"きろく","ui.seed.pres":"工場をたたむ","ui.seed.perks":"種の改良 ","ui.seed.note":"種は使っても、生産アップはへらないよ","ui.zukan.aria":"いも図鑑","ui.zukan.bonus":"図鑑ボーナス 生産 ","ui.zukan.tabs":"しゅるい","ui.card.new":"はじめて見つけた！","ui.card.cont":"つづける","ui.help.title":"あそびかた","ui.help.good":"ふつうの芋","ui.help.goodD":"そのまま流すと出荷されて、お金になる","ui.help.bad":"わる芋（芽・くさり・石など）","ui.help.badD":"タップでポイッ。出荷するとクレームでお金がへる","ui.help.rare":"キラキラはレア芋","ui.help.rareD":"タップでゲット。金と虹の芋はフィーバー！","ui.help.shop":"工場をそだてる","ui.help.shopD":"施設を建てると、自動で選別してくれて、毎秒お金が入る","ui.help.rush":"わる芋ラッシュ","ui.help.rushD":"ときどき わる芋がどっと来る。手でポイッすると2倍","ui.help.visit":"おきゃくさん","ui.help.visitD":"施設を建てると、ときどき何かがやって来る。タップでおまけ","ui.help.ach":"実績をあつめる","ui.help.achD":"1つにつき生産 +1%。留守のあいだも少しかせぐよ","ui.help.pres":"転生する","ui.help.presD":"たくさんかせいだら工場をたたんで「いもの種」に。ずっと生産アップ","ui.help.start":"はじめる","ui.ach.title":"実績","ui.ach.bonus":"実績ボーナス 生産 ","ui.ach.tabs":"実績のしぼりこみ","ui.ach.todo":"まだ","ui.ach.got":"とった","ui.ach.all":"すべて","ui.ach.gc":"Game Center の実績","ui.pres.title":"工場をたたむ？","ui.pres.lead":"新しい土地で、いも工場をはじめからつくりなおすよ。","ui.pres.meta":"種ボーナスは ずっと続くよ","ui.pres.keep":"のこる","ui.pres.keepD":"図鑑・実績・いもの種・種の改良・めあて・きろく","ui.pres.lose":"なくなる","ui.pres.loseD":"お金・施設・改良","ui.pres.yes":"たたむ","ui.no":"やめる","ui.away.title":"留守のあいだに","ui.away.ok":"うけとる","ui.menu.title":"メニュー","ui.on":"オン","ui.menu.snd":"効果音","ui.menu.sea":"季節のかざり","ui.off":"オフ","ui.unknown":"？？？","ui.rate":"毎秒 +{n}円","ui.count":"{n}こ","ui.times":"{n}回","ui.shop.canBuy":"工場（{n}つ買える）","ui.owned":"済","ui.lang":"ことば","ui.lang.auto":"自動","cat.rare":"レア","cat.good":"ふつう","cat.bad":"わる","cat.good.label":"ふつう芋・そのまま出荷","cat.bad.label":"わる芋・タップでポイッ","cat.rare.label":"レア芋・タップでゲット","num.yen":"円","num.money":"{n}円","num.units":["万","億","兆","京","垓","秭","穣","溝","澗","正","載","極","恒河沙","阿僧祇","那由他","不可思議","無量大数"],"time.h":"{h}時間","time.m":"{m}分","time.hm":"{h}時間{m}分","fx.flick":"ポイッ +{n}","fx.flick2":"ポイッ×2 +{n}","fx.miss":"あっ、いい芋…","fx.claim":"クレーム -{n}","fx.lost":"のがした…","fx.bonus":"おまけ +{m}","belt.ship":"出荷","tut.bad":"タップでポイッ！","tut.rare":"キラキラはタップでゲット！","fever.0":"フィーバー！","fever.1":"スーパーフィーバー！","fever.2":"黄金フィーバー！","fever.3":"ダイヤモンドフィーバー！","toast.rareLost":"{k}が出荷されちゃった…","toast.fever":"{s}秒間、なにもかも{m}倍！","toast.feverEnd":"フィーバーおわり。おつかれさま！","toast.canPres":"転生できるよ！ 工場 →「転生」へ","toast.rush":"わる芋ラッシュ！\n上のほうで どんどんポイッ！","toast.rushEnd":"ラッシュおわり！ 手で {n}こ ポイッ","toast.rushBonus":"がんばったボーナス +{m}","toast.reset":"さいしょからにしたよ","toast.welcome":"おかえり！工場は今日も動いてるよ","toast.short":"あと {m} たりない","toast.first.part":"パートさんが来てくれた！\n点線から下のわる芋をポイッとしてくれるよ","toast.first.air":"エアはじき機を置いた！\nシュッとはじくよ","toast.first.hatake":"いも畑ができた！\n芋がたくさん流れてくる","toast.first.robo":"選別ロボが動きだした！","toast.first":"{b}ができた！\nなにか来るかも…？","toast.farm":"{u}！ {farm}の芋が流れてくるよ","toast.upg":"{u}！ {d}","toast.seedShort":"いもの種が あと {n}こ たりない","toast.kiseki":"いもの奇跡 Lv.{n}！ 生産がさらに10倍","toast.pres":"新しい土地で、いも工場をはじめよう！ いもの種 +{n}","quest.done":"達成！","quest.all":"ぜんぶ達成！のんびり工場をそだてよう","zk.found":"みつけた {n}","zk.farm":"{farm}で","zk.notyet":"みつけてない","card.meta":"{farm}・みつけた数 {n}","menu.reset":"データを消して、さいしょから","menu.resetWarn":"お金・施設・改良・図鑑が、ぜんぶ消えるよ","menu.resetYes":"消す","st.ship":"出荷","st.flick":"ポイッ","st.auto":"自動ではじいた","st.rare":"レア芋","st.claim":"クレーム","st.earned":"かせいだ合計","st.play":"遊んだ時間","st.flickHand":"ポイッ（手）","st.fever":"フィーバー","st.bld":"施設","st.upg":"改良","st.ach":"実績","st.away":"留守ボーナス","st.pres":"転生","upg.more":"もっと見る（あと{n}こ）","upg.none":"いま買える改良はないよ。施設をふやしたり、芋をさばいたりすると出てくる","seed.flow1":"{m}<br>かせぐ","seed.flow2":"工場を<br>たたむ","seed.flow3":"種で<br>生産アップ","seed.name":"いもの種","seed.unit":"こ","seed.mul":"生産 ×{x}","seed.now":"いま たたむと","seed.gain":"いもの種 +{n}","seed.note":"のこる：図鑑・実績・いもの種・種の改良・めあて<br>なくなる：お金・施設・改良","seed.av":"使える {n}こ","seed.owned":"持っている改良 {n}こ","kiseki.name":"いもの奇跡","kiseki.desc":"生産がさらに10倍。何回でも買える","pres.meta":"種ボーナスが ×{a} → ×{b}（ずっと）","ach.many":"{n}こ まとめて！","ach.cat":"・ねこ ×{x}","ach.none":"まだ実績はないよ","ach.allGot":"ぜんぶとった！すごい！","ach.bonus1":"生産 +{p}%","tpl.earned":"かせいだ合計 {m}","tpl.rate":"毎秒 {m} をこえる","tpl.ship":"芋を{n}こ出荷する","tpl.flick":"わる芋を{n}こポイッする","tpl.auto":"施設がわる芋を{n}こはじく","tpl.rare":"レア芋を{n}こつかまえる","tpl.seed":"いもの種を{n}こ集める","tpl.play":"{t}あそぶ","tpl.bldFirst":"はじめての{b}","tpl.bldN":"{b} {n}{u}","tpl.bldTo":"{b}を{n}{u}にする","tpl.farmAll":"{farm}コンプリート","tpl.farmZk":"{farm}の図鑑をうめる","tpl.zk":"図鑑を{n}しゅるいうめる","tpl.kiseki":"いもの奇跡を Lv.{n} にする","kind.futsu.name":"ふつういも","kind.futsu.desc":"いたってふつうのじゃがいも。ふつうでいることに、ひそかに誇りをもっている。","kind.maru.name":"まるいも","kind.maru.desc":"ほぼ球。ベルトの上でも、ちょっとだけころがろうとする。","kind.noppo.name":"のっぽいも","kind.noppo.desc":"背がたかい。本人はとくに気にしていない。まわりはちょっと気にしている。","kind.aka.name":"あかいも","kind.aka.desc":"皮が赤い。てれているわけではない、と本人は言いはっている。","kind.chibi.name":"ちびいも","kind.chibi.desc":"小さい。そのぶん味がぎゅっとこい、と信じている。","kind.me.name":"めがでたいも","kind.me.desc":"芽が出てしまった。やる気はあるのに、出荷はできない。","kind.kusari.name":"くさりかけいも","kind.kusari.desc":"においが少しあやしい。本人もうすうす気づいている。","kind.ishi.name":"いしころ","kind.ishi.desc":"じゃがいものふりをしている石。わりと上手。","kind.tsuchi.name":"つちだんご","kind.tsuchi.desc":"土のかたまり。わってみたけど、いもは入っていなかった。","kind.mushi.name":"むしくいいも","kind.mushi.desc":"だれかが先に食べていた。穴の中から、小さな声がする。","kind.kabi.name":"カビいも","kind.kabi.desc":"ふわふわの何かが生えてきた。本人はちょっと気に入っている。","kind.shiwa.name":"しわしわいも","kind.shiwa.desc":"日なたで寝すぎて、からからに。お水をあげても、もうおそい。","kind.moekasu.name":"もえかすいし","kind.moekasu.desc":"流れ星の燃えかす。ねがいごとは、もう売り切れ。","kind.koge.name":"こげいも","kind.koge.desc":"オーブンに入れたまま、わすれられていた。中はほくほく、外はまっくろ。","kind.garakuta.name":"がらくた","kind.garakuta.desc":"いものふりをしている部品。ときどきカチカチ鳴る。","kind.heart.name":"ハートいも","kind.heart.desc":"ハートの形。だれかに渡したかったらしいが、相手はおしえてくれない。","kind.futago.name":"ふたごいも","kind.futago.desc":"くっついて育った。どっちが兄かで、ときどきもめる。","kind.niko.name":"にこにこいも","kind.niko.desc":"なぜかずっとにこにこしている。理由はきかないであげてほしい。","kind.kin.name":"きんいも","kind.kin.desc":"金色にかがやく。食べるか売るかで、工場のみんなが3日もめた。","kind.nemuri.name":"ねむりいも","kind.nemuri.desc":"ずっと寝ている。ベルトのゆれがちょうどいいらしい。","kind.shikaku.name":"しかくいも","kind.shikaku.desc":"箱につめやすいように、自分で四角くなった。努力家。","kind.deka.name":"でかいも","kind.deka.desc":"大きすぎて、ベルトが少しきしむ。持ちあげるときは2人で。","kind.hoshi.name":"ほしいも","kind.hoshi.desc":"星の形。干しいもとまちがえられると、すこしすねる。","kind.donut.name":"あなあきいも","kind.donut.desc":"まん中に穴があいている。のぞくと、工場の天井が見える。","kind.niji.name":"にじいも","kind.niji.desc":"皮が7色。どの畑から来たのか、だれも知らない。","kind.yaki.name":"やきいも","kind.yaki.desc":"はじめから焼けている。だれが焼いたのかは、工場のなぞのひとつ。","kind.mitsugo.name":"みつごいも","kind.mitsugo.desc":"いつも3人いっしょ。写真をとるときは、まん中のとりあい。","kind.hige.name":"ひげいも","kind.hige.desc":"根っこがひげみたいにのびた。本人はダンディのつもり。","kind.murasaki.name":"むらさきいも","kind.murasaki.desc":"中までむらさき。ちょっとだけ大人っぽいと思っている。","kind.yuki.name":"ゆきいも","kind.yuki.desc":"雪の中で育った。さわるとひんやりして、すこし気持ちいい。","kind.kinoko.name":"きのこいも","kind.kinoko.desc":"きのこのかさをかぶっている。本人は帽子だと言いはっている。","kind.onigiri.name":"おにぎりいも","kind.onigiri.desc":"三角にととのえた。のりを巻いたら、よけいにおにぎりっぽくなった。","kind.tsuki.name":"みかづきいも","kind.tsuki.desc":"夜になると少しだけ光る。昼はずっとねむそう。","kind.obake.name":"おばけいも","kind.obake.desc":"ふわっと浮いて見える。こわがらせたいのに、かわいいと言われる。","kind.kagami.name":"かがみいも","kind.kagami.desc":"ピカピカでよく映る。のぞくと、自分の顔もちょっといもっぽい。","kind.ouji.name":"おうじいも","kind.ouji.desc":"王冠をかぶっている。どこの国の王子だったかは、本人もわすれた。","kind.umi.name":"うみいも","kind.umi.desc":"海の色をしている。耳をあてると、なみの音がする気がする。","kind.kai.name":"かいいも","kind.kai.desc":"貝がらの形。開けてみても、なにも入っていない。ちょっと残念。","kind.shizuku.name":"しずくいも","kind.shizuku.desc":"朝つゆがあつまってできた、と言われている。ぷるぷるしている。","kind.tako.name":"たこいも","kind.tako.desc":"下に根っこが8本。数えると、なぜかいつも7本。","kind.shinju.name":"しんじゅいも","kind.shinju.desc":"まんまるで、虹色につやつや。貝の中で育ったらしい。","kind.hoshizora.name":"ほしぞらいも","kind.hoshizora.desc":"皮の中に夜空がある。ときどき流れ星がとおる。","kind.sakura.name":"さくらいも","kind.sakura.desc":"春のにおいがする。近くにいると、工場が少し明るくなる。","kind.tenshi.name":"てんしいも","kind.tenshi.desc":"頭の上に輪っか。いいことをすると、ちょっと光る。","kind.maboroshi.name":"まぼろしいも","kind.maboroshi.desc":"見た人は、工場に3人しかいない。4人目になれるかも。","kind.mugi.name":"むぎいも","kind.mugi.desc":"頭に麦の穂をのせている。黄金の畑では、これがいちばんのおしゃれ。","kind.kinpaku.name":"きんぱくいも","kind.kinpaku.desc":"金ぱくを少しだけはってみた。はがれるたびに、だれかがそっと拾っている。","kind.koban.name":"こばんいも","kind.koban.desc":"むかしのお金みたいな形。お店で出してみたけど、おつりはもらえなかった。","kind.kinkai.name":"きんかいいも","kind.kinkai.desc":"土の中から、ごろっと出てきた金のかたまり。本人がいちばんおどろいている。","kind.nobebou.name":"のべぼういも","kind.nobebou.desc":"金の延べ棒の形。重そうに見えて、持つとふつうの芋の重さ。","kind.medal.name":"メダルいも","kind.medal.desc":"首からさげるリボンつき。なんの大会で1位だったのかは、ないしょ。","kind.takara.name":"たからばこいも","kind.takara.desc":"ふたを開けると、中にもう1個いもが入っている。その中にも、たぶん。","kind.kinran.name":"きんのたまごいも","kind.kinran.desc":"金のたまごの形。あたためてみたけど、なにも生まれなかった。","kind.kozuchi.name":"うちでのこづちいも","kind.kozuchi.desc":"ふると、なにかが出てくるらしい。出てきたのは、小さないもだった。","kind.ougon.name":"黄金いも","kind.ougon.desc":"頭のてっぺんから根っこまで、ぜんぶ金。まぶしすぎて、だれも目を合わせられない。","kind.kohaku.name":"こはくいも","kind.kohaku.desc":"中に、大むかしの小さな芽がとじこめられている。本人は、なにも覚えていない。","kind.turquoise.name":"ターコイズいも","kind.turquoise.desc":"空と海のあいだの色。もようが地図みたいで、ときどき道をきかれる。","kind.ruby.name":"ルビーいも","kind.ruby.desc":"まっ赤にかがやく。てれているわけではない、とあかいもと口をそろえる。","kind.sapphire.name":"サファイアいも","kind.sapphire.desc":"深い青。じっと見ていると、なぜか夜ふかししたくなる。","kind.emerald.name":"エメラルドいも","kind.emerald.desc":"森の色をしている。カットがきれいすぎて、鏡の前からはなれない。","kind.amethyst.name":"アメジストいも","kind.amethyst.desc":"頭からむらさきの結晶が生えてきた。むらさきいもとは、遠い親戚らしい。","kind.opal.name":"オパールいも","kind.opal.desc":"見る角度で、色がくるくる変わる。どの色の自分がすきか、まだ決められない。","kind.yubiwa.name":"ゆびわいも","kind.yubiwa.desc":"指輪の上にのっている。サイズが合う指は、まだ見つかっていない。","kind.prism.name":"プリズムいも","kind.prism.desc":"光を通すと、にじが出る。工場の壁には、いつも小さなにじがかかっている。","kind.diamond.name":"ダイヤモンドいも","kind.diamond.desc":"世界でいちばんかたい芋。100年ゆでても、まだかたい。","kind.dango.name":"だんごいも","kind.dango.desc":"3つならんで、くしにささっている。いちばん下の子だけ、なぜかいつも緑。","kind.ame.name":"あめいも","kind.ame.desc":"キャンディみたいに包まれている。なめても、あまくはない。","kind.purin.name":"プリンいも","kind.purin.desc":"お皿の上で、ぷるぷるふるえている。こわいのではなく、そういう性格。","kind.macaron.name":"マカロンいも","kind.macaron.desc":"2まいのあいだに、クリームをはさんでいる。かじられる夢を、ときどき見る。","kind.aisu.name":"アイスいも","kind.aisu.desc":"コーンの上にのっている。とけないように、いつも少しだけ急いでいる。","kind.chocogake.name":"チョコがけいも","kind.chocogake.desc":"頭からチョコをかぶった。カラフルなつぶつぶは、自分でつけた。","kind.hotcake.name":"ホットケーキいも","kind.hotcake.desc":"3まい重ねて、バターをのせた。いちばん下の1まいが、いちばんがんばっている。","kind.wataame.name":"わたあめいも","kind.wataame.desc":"ふわふわの雲みたい。風がふくと、ちょっとだけ小さくなる。","kind.parfait.name":"パフェいも","kind.parfait.desc":"グラスのいちばん上が、自分の席。スプーンが近づくと、すこし身がまえる。","kind.oiwai.name":"おいわいケーキいも","kind.oiwai.desc":"ろうそくが3本。だれのおいわいかは知らないけど、とにかくめでたい。","kind.neko.name":"ねこいも","kind.neko.desc":"ねこ耳がはえた。ベルトの上でまるくなると、ほぼふつうのいも。","kind.inu.name":"いぬいも","kind.inu.desc":"たれ耳。名前をよぶと、ベルトの上でしっぽをふる。しっぽはない。","kind.hiyoko.name":"ひよこいも","kind.hiyoko.desc":"ぴよぴよ鳴く。いつかニワトリになれると信じている。","kind.usagi.name":"うさぎいも","kind.usagi.desc":"長い耳で、遠くの芋の声まで聞こえる。だいたいは寝言。","kind.kuma.name":"くまいも","kind.kuma.desc":"冬になると、箱の中で冬眠しようとする。出荷の日だけは起きてほしい。","kind.kaeru.name":"かえるいも","kind.kaeru.desc":"雨の日だけ、ちょっと元気。ベルトの上で、たまにジャンプする。","kind.panda.name":"パンダいも","kind.panda.desc":"白と黒のいも。目のまわりのもようは生まれつきで、寝不足ではない。","kind.penguin.name":"ペンギンいも","kind.penguin.desc":"ベルトの上を、よちよち歩く。歩かなくても運ばれることは、まだ知らない。","kind.kitsune.name":"きつねいも","kind.kitsune.desc":"ふさふさのしっぽ。そばに青い火がうかんでいるが、ぜんぜん熱くない。","kind.lion.name":"ライオンいも","kind.lion.desc":"どうぶつの畑の王さま。たてがみの手入れに、毎朝1時間かかる。","kind.kasei.name":"かせいいも","kind.kasei.desc":"赤い星からやってきた。地球の土は、ちょっとやわらかいらしい。","kind.inseki.name":"いんせきいも","kind.inseki.desc":"空から落ちてきた。まだ少しあたたかい。","kind.dosei.name":"どせいいも","kind.dosei.desc":"わっかがじまん。ベルトのはしっこに、ときどき引っかかる。","kind.suisei.name":"すいせいいも","kind.suisei.desc":"長いしっぽをひいて飛んできた。つぎに来るのは、だいたい76年後。","kind.uchujin.name":"うちゅうじんいも","kind.uchujin.desc":"アンテナで、ふるさとの星と話している。話の中身は、ほぼ晩ごはんのこと。","kind.ufo.name":"ユーフォーいも","kind.ufo.desc":"円ばんにのってやってきた。芋をさらいに来たのに、自分が芋だった。","kind.eisei.name":"えいせいいも","kind.eisei.desc":"宇宙から地球を見守っている。いちばんよく見ているのは、いも畑。","kind.taiyou.name":"たいよういも","kind.taiyou.desc":"まぶしすぎて、自分でサングラスをかけた。近くにいると、ぽかぽかする。","kind.ginga.name":"ぎんがいも","kind.ginga.desc":"おなかの中で、星がうずをまいている。数えようとした人は、みんな寝てしまった。","kind.blackhole.name":"ブラックホールいも","kind.blackhole.desc":"なんでも吸いこむ。さっき工場のおやつが1つ消えたのも、たぶんこの芋。","kind.zenmai.name":"ぜんまいいも","kind.zenmai.desc":"背中のねじを巻くと、ちょっとだけ歩く。巻きすぎると、走る。","kind.denchi.name":"でんちいも","kind.denchi.desc":"いつでも充電まんたん。なにを動かせばいいのかは、だれも知らない。","kind.haguruma.name":"はぐるまいも","kind.haguruma.desc":"ギザギザの歯で、となりの芋とかみ合いたい。まだ相手が見つからない。","kind.jishaku.name":"じしゃくいも","kind.jishaku.desc":"なんでもくっつけてしまう。今日もクリップを3こ、どこかでつけてきた。","kind.denkyu.name":"でんきゅういも","kind.denkyu.desc":"いいことを思いつくと、ぱっと光る。思いついた中身は、すぐわすれる。","kind.robot.name":"ロボいも","kind.robot.desc":"中に芋が入っている……のではなく、ぜんぶ芋でできている。ネジまで芋。","kind.kikansha.name":"きかんしゃいも","kind.kikansha.desc":"シュッシュッと言いながら進む。ベルトが動いているので、本当は進まなくてもいい。","kind.rocket.name":"ロケットいも","kind.rocket.desc":"いつか月まで行くつもり。いまはベルトの上で、エンジンをあたためている。","kind.orgel.name":"オルゴールいも","kind.orgel.desc":"ねじを巻くと、くるくる回って音楽が流れる。曲名は「いものうた」。","kind.tokitome.name":"ときとめいも","kind.tokitome.desc":"この芋を見ているあいだ、時間がほんの少しだけ止まる。らしい。","kind.yousei.name":"ようせいいも","kind.yousei.desc":"羽がはえた小さな芋。ベルトの上に、ときどき花びらを落としていく。","kind.oni.name":"おにいも","kind.oni.desc":"つのが2本。こわい顔の練習をしているけど、まだ一度も成功していない。","kind.seirei.name":"せいれいいも","kind.seirei.desc":"ふわふわ光る、たましいの芋。さわろうとすると、指のあいだからすりぬける。","kind.unicorn.name":"ユニコーンいも","kind.unicorn.desc":"金のつのと、にじ色のたてがみ。めったに人前に出てこない、はずだった。","kind.seiken.name":"せいけんいも","kind.seiken.desc":"頭に伝説の剣がささっている。ぬける人は、まだあらわれない。","kind.mahou.name":"まほうつかいいも","kind.mahou.desc":"呪文をとなえると、芋が1こふえる。たまに2こへる。","kind.dragon.name":"ドラゴンいも","kind.dragon.desc":"小さいけれど、ほんもののドラゴン。くしゃみをすると、近くの芋がちょっと焼ける。","kind.fushichou.name":"ふしちょういも","kind.fushichou.desc":"炎の中から何度でもよみがえる。焼きいもになっても、すぐもとにもどる。","kind.imoou.name":"いものおうさま","kind.imoou.desc":"すべてのいもの頂点。王かんが重くて、ちょっと首がこっている。","kind.densetsu.name":"でんせつのいも","kind.densetsu.desc":"金とダイヤでできた、伝説の芋。見た人はまだいない。いま見ているあなたをのぞけば。","kind.kaigi.name":"かいぎちゅういも","kind.kaigi.desc":"ネクタイをしめて、ずっと会議をしている。まだ何も決まっていない。","kind.getsuyou.name":"げつよういも","kind.getsuyou.desc":"月曜の朝の顔をしている。金曜日に会っても、同じ顔。","kind.satori.name":"さとりいも","kind.satori.desc":"すべてをさとった顔。選別されることも、とっくに受け入れている。","kind.gunte.name":"かたっぽのぐんて","kind.gunte.desc":"だれかの軍手の片方。いもにまぎれて、ずっと相方をさがしている。","kind.yamabiko.name":"やまびこいも","kind.yamabiko.desc":"「やっほー」と言うと、少しおくれて同じことを言う。たまに言いまちがえる。","kind.tozan.name":"とざんいも","kind.tozan.desc":"小さなリュックをせおっている。ベルトの上を、のぼり坂だと思っている。","kind.onsen.name":"おんせんいも","kind.onsen.desc":"頭に手ぬぐいをのせて、ほかほか。出荷される気は、あまりない。","kind.matsubokkuri.name":"まつぼっくり","kind.matsubokkuri.desc":"いもの列に、しれっとならんでいた。いつからいたのかは、だれも知らない。","kind.sakasa.name":"さかさいも","kind.sakasa.desc":"上下さかさまに育った。本人は、まわりがさかさまだと思っている。","kind.dejavu.name":"デジャヴいも","kind.dejavu.desc":"前にも見た気がする。図鑑をたしかめたら、やっぱりはじめてだった。","kind.toumei.name":"とうめいいも","kind.toumei.desc":"すきとおって、ほとんど見えない。図鑑にのせるのに3日かかった。","kind.kage.name":"いものかげ","kind.kage.desc":"いもだと思ったら、かげだけだった。本体はどこかで、のんびりしている。","kind.umore.name":"うもれいも","kind.umore.desc":"砂にうまって、顔だけ出している。ひなたぼっこが、なによりの楽しみ。","kind.ukiwa.name":"うきわいも","kind.ukiwa.desc":"うきわをつけている。およげないのに、海がだいすき。","kind.fune.name":"ふねいも","kind.fune.desc":"小さな帆をはって、ベルトの上を航海中。行き先は、出荷口。","kind.wakame.name":"わかめのかたまり","kind.wakame.desc":"いもにからまって流れてきた。はなれる気は、なさそう。","kind.negai.name":"ねがいごといも","kind.negai.desc":"流れ星に「いもになりたい」とねがったら、いもになった。前はなんだったかは、ないしょ。","kind.seiza.name":"せいざいも","kind.seiza.desc":"皮のもようをつなぐと、星座になる。何座なのかは、まだ発表されていない。","kind.uranai.name":"ほしうらないいも","kind.uranai.desc":"毎朝、今日の運勢をうらなう。毎日「出荷されるでしょう」と出る。","kind.hoshikuzu.name":"ほしくず","kind.hoshikuzu.desc":"星のかけら。いもにしては軽すぎて、ベルトの上でふわふわしている。","kind.chokin.name":"ちょきんばこいも","kind.chokin.desc":"背中にお金の入り口がある。入れたお金は、二度と出てこない。","kind.okanemochi.name":"おかねもちいも","kind.okanemochi.desc":"毎日ちがう金のくつをはいている。くつ下は、いつも同じ。","kind.kinzou.name":"きんぞういも","kind.kinzou.desc":"自分の金の像をたてた。本人より、像のほうが少し大きい。","kind.nisekin.name":"にせきんいも","kind.nisekin.desc":"自分で金色にぬった。手が、まだちょっと黄色い。","kind.tsutsumi.name":"きんいろのつつみがみ","kind.tsutsumi.desc":"中身はもう、だれかが食べた。つつみ紙だけが、まだかがやいている。","kind.biidama.name":"ビーだまいも","kind.biidama.desc":"中に小さなうずまき。のぞくと、なぜか夏休みを思い出す。","kind.kantei.name":"かんていしいも","kind.kantei.desc":"ルーペで、まわりの芋を鑑定している。自分の値段は、はかったことがない。","kind.mirrorball.name":"ミラーボールいも","kind.mirrorball.desc":"くるくる回って、工場をおどり場にしてしまう。","kind.karabako.name":"からっぽのはこ","kind.karabako.desc":"指輪のはこ。わくわくして開けたら、からっぽだった。","kind.kumori.name":"くもりいし","kind.kumori.desc":"みがいても、ちっとも光らない。本人は、内面がかがやいていると言う。","kind.senbei.name":"せんべいいも","kind.senbei.desc":"うすくのびた。かじると、パリッといい音がする。","kind.ajimi.name":"あじみいも","kind.ajimi.desc":"味見をしすぎて、自分が何味なのかわからなくなった。","kind.okashinoie.name":"おかしのいえいも","kind.okashinoie.desc":"屋根はクッキー、まどはあめ。中に住んでいるのは、もちろん芋。","kind.tokeaisu.name":"とけたアイス","kind.tokeaisu.desc":"とけて、ぼうだけになった。ぼうは、まだがんばっている。","kind.hoobukuro.name":"ほおぶくろいも","kind.hoobukuro.desc":"ほっぺに何かつめこんでいる。中身は、たぶん小さないも。","kind.namakemono.name":"なまけものいも","kind.namakemono.desc":"ほとんど動かない。ベルトの上がいちばん楽だと、気づいてしまった。","kind.kujaku.name":"くじゃくいも","kind.kujaku.desc":"羽を広げると、とてもりっぱ。広げるのに、毎回10分かかる。","kind.kedama.name":"けだま","kind.kedama.desc":"だれかのぬけ毛のかたまり。いもより、ちょっとあたたかい。","kind.hone.name":"ほね","kind.hone.desc":"犬がうめたほね。いもといっしょにほり出されて、ちょっと気まずい。","kind.mujuryoku.name":"むじゅうりょくいも","kind.mujuryoku.desc":"少しうかんでいる。ベルトにのせるのに、ひもでしばった。","kind.hikoushi.name":"うちゅうひこうしいも","kind.hikoushi.desc":"ヘルメットの中が、いつもくもっている。ため息のせいらしい。","kind.tenmon.name":"てんもんだいいも","kind.tenmon.desc":"頭のドームが開いて、望遠鏡が出てくる。見ているのは、となりの工場。","kind.karabukuro.name":"からのうちゅうしょく","kind.karabukuro.desc":"ふくろだけが流れてきた。中身は、もう宇宙に行った。","kind.crater.name":"クレーターいし","kind.crater.desc":"でこぼこが多すぎて、いもとまちがえられた。本人は、月の出身だと言いはる。","kind.bikkuri.name":"びっくりばこいも","kind.bikkuri.desc":"箱を開けると、バネで飛び出す。毎回、自分がいちばんおどろいている。","kind.tokei.name":"とけいいも","kind.tokei.desc":"毎時ちょうどに「いも」と鳴く。目ざましにすると、工場のみんながおこる。","kind.gattai.name":"がったいいも","kind.gattai.desc":"5この芋が合体した。決めポーズを考えるのに、1週間かかった。","kind.remocon.name":"こわれたリモコン","kind.remocon.desc":"何を動かすリモコンなのか、もうだれにもわからない。","kind.yuusha.name":"ゆうしゃいも","kind.yuusha.desc":"木の剣と、手づくりの盾。冒険に出る日を、ベルトの上でまっている。","kind.kataribe.name":"かたりべいも","kind.kataribe.desc":"伝説の芋たちの話をしてくれる。半分くらいは、作り話。","kind.sennin.name":"せんにんいも","kind.sennin.desc":"山で1000年修行した。いまは、かすみと日の光だけで育つ。","kind.nisedensetsu.name":"にせでんせつのいも","kind.nisedensetsu.desc":"「でんせつ」と自分で書いたシールをはっている。","kind.sabiken.name":"さびたけん","kind.sabiken.desc":"伝説の剣……ではなかった。すぐぬけたけど、だれもよろこばなかった。","farm.0":"はじまりの畑","farm.1":"やまの畑","farm.2":"ふしぎな畑","farm.3":"うみべの畑","farm.4":"星ふる畑","farm.5":"黄金の畑","farm.6":"宝石の畑","farm.7":"おかしの畑","farm.8":"どうぶつの畑","farm.9":"宇宙の畑","farm.10":"からくりの畑","farm.11":"伝説の畑","bld.part.name":"パートさん","bld.part.unit":"人","bld.part.desc":"ベルトの横で、わる芋をポイッとしてくれる。おやつはじゃがバター。","bld.part.tag":"自動ではじく","bld.air.name":"エアはじき機","bld.air.unit":"台","bld.air.desc":"わる芋に、シュッと風を当ててはじく。ときどき帽子もとばす。","bld.air.tag":"自動ではじく","bld.hatake.name":"いも畑","bld.hatake.unit":"面","bld.hatake.desc":"芋がたくさんとれる。ベルトに流れてくる芋もふえる。","bld.hatake.tag":"芋がふえる","bld.robo.name":"選別ロボ","bld.robo.unit":"台","bld.robo.desc":"芋を見分けるロボット。たまに芋に話しかけている。","bld.robo.tag":"自動ではじく","bld.line2.name":"2号ライン","bld.line2.unit":"本","bld.line2.desc":"となりにもう1本ベルトを引いた。見えないけど、ちゃんと動いてる。","bld.chips.name":"ポテチ工場","bld.chips.unit":"棟","bld.chips.desc":"はじいた芋も、うすく切って揚げればおいしい。","bld.truck.name":"いもトラック便","bld.truck.unit":"台","bld.truck.desc":"全国へ芋をとどける。荷台は芋でぎゅうぎゅう。","bld.lab.name":"いも研究所","bld.lab.unit":"棟","bld.lab.desc":"芋の声を聞く研究をしている。レア芋が少し出やすくなる。","bld.lab.tag":"レアが出やすい","bld.sky.name":"天空いも農園","bld.sky.unit":"面","bld.sky.desc":"雲の上の畑。ちょうどいいお天気が、ずっとつづく。","bld.space.name":"宇宙いもステーション","bld.space.unit":"基","bld.space.desc":"無重力で育てると、芋がまんまるになるらしい。","bld.shrine.name":"いもの神社","bld.shrine.unit":"社","bld.shrine.desc":"芋の神さまをまつった。おさいせんは、だいたい芋。","bld.time.name":"タイムマシン農場","bld.time.unit":"台","bld.time.desc":"あしたの芋を、きょう収穫する。たまにきのうの芋もまざる。","bld.planet.name":"いもの惑星","bld.planet.unit":"個","bld.planet.desc":"まるごと芋でできた星。住んでいるのも、だいたい芋。","bld.gate.name":"いも次元ゲート","bld.gate.unit":"門","bld.gate.desc":"となりの宇宙の芋畑につながっている。むこうの芋もこっちを見ている。","bld.bang.name":"いもビッグバン","bld.bang.unit":"回","bld.bang.desc":"宇宙のはじまりにも、芋があった。たぶん。","bld.fractal.name":"いもフラクタル","bld.fractal.unit":"個","bld.fractal.desc":"芋の中に芋があって、その中にもまた芋がある。どこまでも芋。","bld.formula.name":"いもの方程式","bld.formula.unit":"本","bld.formula.desc":"解くと芋が出てくる。答えは、いつも芋。","bld.multi.name":"いも多元宇宙","bld.multi.unit":"個","bld.multi.desc":"ちがう宇宙の工場とつながった。どの宇宙でも、みんな芋を選んでいる。","bld.dream.name":"いもの夢","bld.dream.unit":"夜","bld.dream.desc":"芋が見ている夢の中で、芋を育てる。起こさないように、そっと。","bld.imo.name":"いもそのもの","bld.imo.unit":"個","bld.imo.desc":"工場が芋なのか、芋が工場なのか。もう、だれにもわからない。","stn.part.speak":"ポイッ","stn.air.speak":"シュッ","stn.robo.speak":"ガシッ","upg.part1.name":"おそろいのエプロン","upg.part2.name":"まかないカレー","upg.part3.name":"ベテランの勘","upg.part4.name":"パートリーダー","upg.air1.name":"強力コンプレッサー","upg.air2.name":"ノズル二連","upg.air3.name":"芋センサー","upg.air4.name":"台風モード","upg.hatake1.name":"ふかふかの土","upg.hatake2.name":"品種かいりょう","upg.hatake3.name":"畑の神さまのおまもり","upg.hatake4.name":"ミミズ大使","upg.robo1.name":"ピカピカ点検","upg.robo2.name":"芋見分けAI","upg.robo3.name":"ロボ用ネクタイ","upg.robo4.name":"ロボの見る夢","upg.line21.name":"ベルトの油さし","upg.line22.name":"3交代シフト","upg.line23.name":"夜のライトアップ","upg.line24.name":"ベルト100メートル","upg.chips1.name":"うす切りスライサー","upg.chips2.name":"のり塩フレーバー","upg.chips3.name":"新商品会議","upg.chips4.name":"ポテチの日","upg.truck1.name":"カーナビ","upg.truck2.name":"冷蔵トラック","upg.truck3.name":"夜行便","upg.truck4.name":"空飛ぶトラック","upg.lab1.name":"芋の声マイク","upg.lab2.name":"すごい顕微鏡","upg.lab3.name":"いも学会","upg.lab4.name":"ノーベルいも賞","upg.sky1.name":"雲の水やり","upg.sky2.name":"天空ジョウロ","upg.sky3.name":"虹のビニールハウス","upg.sky4.name":"お天気スイッチ","upg.space1.name":"宇宙エレベーター","upg.space2.name":"月面倉庫","upg.space3.name":"銀河いも便","upg.space4.name":"ワープ畑","upg.shrine1.name":"おさいせん箱","upg.shrine2.name":"ご神木","upg.shrine3.name":"いも祭りの太鼓","upg.shrine4.name":"八百万のいも","upg.time1.name":"未来のカレンダー","upg.time2.name":"タイムパラドックス保険","upg.time3.name":"きのうの芋","upg.time4.name":"あしたの芋","upg.planet1.name":"芋の衛星","upg.planet2.name":"空気をつくる","upg.planet3.name":"いも惑星の自転","upg.planet4.name":"いも星系","upg.gate1.name":"ゲートの鍵","upg.gate2.name":"となりの宇宙","upg.gate3.name":"次元の芋畑","upg.gate4.name":"無限ゲート","upg.bang1.name":"はじまりの芋","upg.bang2.name":"宇宙の芋の種","upg.bang3.name":"ふくらむ宇宙","upg.bang4.name":"いもでできた宇宙","upg.fractal1.name":"芋の中の芋","upg.fractal2.name":"どこまでも芋","upg.fractal3.name":"無限ズーム","upg.fractal4.name":"芋のもよう","upg.formula1.name":"芋の定理","upg.formula2.name":"芋の証明","upg.formula3.name":"芋の公式","upg.formula4.name":"いちばん美しい芋の式","upg.multi1.name":"となりの工場","upg.multi2.name":"100の宇宙","upg.multi3.name":"宇宙のあいさつ","upg.multi4.name":"多元いも会議","upg.dream1.name":"いい夢まくら","upg.dream2.name":"夢日記","upg.dream3.name":"夢のつづき","upg.dream4.name":"正夢","upg.imo1.name":"芋のこころ","upg.imo2.name":"芋のことば","upg.imo3.name":"芋のたましい","upg.imo4.name":"芋のすべて","upg.tier.5":"金の{b}","upg.tier.6":"ダイヤの{b}","upg.tier.7":"銀河の{b}","upg.tier.8":"伝説の{b}","upg.tier.9":"神話の{b}","upg.tier.10":"夢の{b}","upg.tier.11":"無限の{b}","upg.tier.12":"究極の{b}","upg.box1.name":"ていねい箱づめ","upg.box1.desc":"出荷でもらえるお金が2倍","upg.tap1.name":"軍手","upg.tap1.desc":"ポイッでもらえるお金が2倍","upg.rare1.name":"虫めがね","upg.rare1.desc":"レア芋が1.5倍出やすい","upg.farm1.name":"やまの畑と契約","upg.tap2.name":"すべり止め軍手","upg.tap2.desc":"ポイッでもらえるお金がさらに2倍","upg.box2.name":"化粧箱","upg.box2.desc":"出荷でもらえるお金がさらに2倍","upg.rare2.name":"ルーペ","upg.rare2.desc":"レア芋がさらに1.5倍出やすい","upg.tap3.name":"ポイッの極意","upg.tap3.desc":"ポイッするたび、毎秒の1%分ももらえる","upg.box3.name":"ブランド箱","upg.box3.desc":"出荷でもらえるお金が3倍","upg.farm2.name":"ふしぎな畑と契約","upg.farm2.desc":"ふしぎな畑の芋が流れてくる（7しゅるい）","upg.rare3.name":"レア芋の鑑定書","upg.rare3.desc":"レア芋のボーナスが2倍","upg.tap4.name":"達人の手首","upg.tap4.desc":"ポイッで、毎秒の2%分もさらにもらえる","upg.fever1.name":"お祭りはっぴ","upg.fever1.desc":"フィーバーが10秒のびる","upg.tap5.name":"神の手","upg.tap5.desc":"ポイッで、毎秒の4%分もさらにもらえる","upg.zk1.name":"いも図鑑・上巻","upg.zk1.desc":"図鑑ボーナスが1しゅるい +3% になる","upg.rare4.name":"四つ葉のクローバー","upg.rare4.desc":"レア芋がさらに1.5倍出やすい","upg.farm3.name":"うみべの畑と契約","upg.farm3.desc":"うみべの畑の芋が流れてくる（5しゅるい）","upg.box4.name":"いも専用コンテナ","upg.box4.desc":"出荷でもらえるお金がさらに3倍","upg.fever2.name":"お祭り太鼓","upg.fever2.desc":"フィーバーが7倍になる","upg.rare5.name":"レア芋の写真集","upg.rare5.desc":"レア芋のボーナスがさらに2倍","upg.farm4.name":"星ふる畑と契約","upg.farm4.desc":"星ふる畑の芋が流れてくる（4しゅるい）","upg.tap6.name":"ポイッの伝説","upg.tap6.desc":"ポイッで、毎秒の8%分もさらにもらえる","upg.boss.name":"工場長の帽子","upg.boss.desc":"実績ボーナスが1つ +2% になる","upg.zk2.name":"いも図鑑・下巻","upg.zk2.desc":"図鑑ボーナスが1しゅるい +4% になる","upg.bldx2":"{b}の生産が2倍","upg.bldx2st":"{b}の生産が2倍。はじくのも速くなる","upg.farmDesc":"{farm}の芋が流れてくる（{n}しゅるい）","upg.farmName":"{farm}と契約","upg.neko1.name":"みならいねこ","upg.neko2.name":"しごとねこ","upg.neko3.name":"ベテランねこ","upg.neko4.name":"ねこ係長","upg.neko5.name":"ねこ部長","upg.neko6.name":"ねこ社長","upg.neko7.name":"ねこ会長","upg.cat.desc":"ねこが工場を手伝う。実績1つにつき 生産 +{p}%（かけ算）","perk.tanemaki.name":"はじめの手みやげ","perk.tanemaki.desc":"転生のあと、パートさんが10人いる","perk.shikin.name":"開業資金","perk.shikin.desc":"転生のあと、1万円から始まる","perk.gunte.name":"ポイッの記憶","perk.gunte.desc":"軍手2つと箱づめ2つを持って始まる","perk.kioku1.name":"契約の記憶","perk.kioku1.desc":"やま・ふしぎな畑の契約を持って始まる","perk.jouro.name":"金のじょうろ","perk.jouro.desc":"レア芋が1.25倍出やすい","perk.rusuban.name":"留守番ロボ","perk.rusuban.desc":"留守ボーナスが毎秒の2.5割・最大12時間に","perk.matsuri.name":"長いお祭り","perk.matsuri.desc":"フィーバーが10秒のびる","perk.jidou.name":"自動選別AI","perk.jidou.desc":"自動ではじく施設が1.5倍速くなる","perk.kago1.name":"いもの加護","perk.kago1.desc":"生産が1.25倍","perk.hoshi.name":"星のたね","perk.hoshi.desc":"星ふる畑と契約できるようになる","perk.hatsuga.name":"種の発芽","perk.hatsuga.desc":"転生でもらえる種が1.2倍","perk.kioku2.name":"改良の記憶","perk.kioku2.desc":"施設の1段目の改良を持って始まる","perk.kago2.name":"いもの大加護","perk.kago2.desc":"生産が1.5倍","perk.kago3.name":"いもの神加護","perk.kago3.desc":"生産が2倍","perk.manako.name":"黄金のまなざし","perk.manako.desc":"レア芋がさらに1.5倍出やすい","perk.ougon.name":"黄金の地図","perk.ougon.desc":"黄金の畑と契約できるようになる","perk.kioku3.name":"契約の記憶・上","perk.kioku3.desc":"うみべ・星ふる畑の契約も持って始まる","perk.houseki.name":"宝石の地図","perk.houseki.desc":"宝石の畑と契約できるようになる","perk.toki.name":"時のたね","perk.toki.desc":"留守ボーナスが毎秒の5割・最大24時間に","perk.okashi.name":"おかしの地図","perk.okashi.desc":"おかしの畑と契約できるようになる","perk.nekote.name":"ねこの手","perk.nekote.desc":"ねこのボーナスが1.5倍","perk.matsuri2.name":"永遠のお祭り","perk.matsuri2.desc":"フィーバーがさらに20秒のびる","perk.doubutsu.name":"どうぶつの地図","perk.doubutsu.desc":"どうぶつの畑と契約できるようになる","perk.kago4.name":"いもの宇宙加護","perk.kago4.desc":"生産が3倍","perk.uchu.name":"宇宙の地図","perk.uchu.desc":"宇宙の畑と契約できるようになる","perk.hatsuga2.name":"種の大発芽","perk.hatsuga2.desc":"転生でもらえる種がさらに1.5倍","perk.karakuri.name":"からくりの地図","perk.karakuri.desc":"からくりの畑と契約できるようになる","perk.kago5.name":"無限のいも","perk.kago5.desc":"生産が5倍","perk.densetsu.name":"伝説の地図","perk.densetsu.desc":"伝説の畑と契約できるようになる","perk.kago6.name":"いもの神話","perk.kago6.desc":"生産が10倍","perk.kago7.name":"いもの真理","perk.kago7.desc":"生産が20倍","goal.0":"芋を10こ出荷する","goal.1":"わる芋を5こポイッする","goal.2":"パートさんを1人やとう","goal.3":"レア芋を1つ見つける","goal.4":"改良を1つ買う","goal.5":"エアはじき機を置く","goal.6":"パートさんを5人にする","goal.8":"図鑑を8しゅるいうめる","goal.9":"いも畑を1つ作る","goal.10":"やまの畑と契約する","goal.11":"選別ロボを置く","goal.13":"図鑑を14しゅるいうめる","goal.14":"2号ラインを引く","goal.15":"ふしぎな畑と契約する","goal.16":"ポテチ工場を建てる","goal.17":"図鑑を19しゅるいうめる","goal.19":"いもトラック便を走らせる","goal.20":"いも研究所を建てる","goal.21":"うみべの畑と契約する","goal.22":"天空いも農園をひらく","goal.23":"宇宙いもステーションを打ち上げる","goal.24":"工場をたたんで、転生する","goal.25":"種の改良を1つ買う","goal.26":"星ふる畑と契約する","goal.27":"いもの神社を建てる","goal.28":"タイムマシン農場を動かす","goal.29":"いもの惑星をつくる","goal.30":"いも次元ゲートをひらく","goal.31":"いもビッグバンをおこす","goal.32":"黄金の畑と契約する","goal.33":"いもフラクタルを組み立てる","goal.34":"宝石の畑と契約する","goal.35":"いもの方程式を解く","goal.36":"おかしの畑と契約する","goal.37":"いも多元宇宙につなぐ","goal.38":"いもの夢を見る","goal.39":"どうぶつの畑と契約する","goal.40":"いもそのものになる","goal.41":"宇宙の畑と契約する","goal.42":"からくりの畑と契約する","goal.43":"伝説の畑と契約する","goal.44":"図鑑をぜんぶうめる","ach.ship1.name":"ベルトになれた","ach.ship2.name":"出荷のプロ","ach.ship3.name":"いも街道","ach.ship4.name":"全国にとどけ","ach.flick1.name":"ポイッの見習い","ach.flick2.name":"ポイッの達人","ach.flick3.name":"ポイッの神さま","ach.auto1.name":"たよれる仲間","ach.auto2.name":"自動化の夜明け","ach.auto3.name":"完全自動工場","ach.rare1.name":"キラキラ好き","ach.rare2.name":"レア芋ハンター","ach.rare3.name":"芋の目きき","ach.kin.name":"きんきらきん","ach.kin.desc":"きんいもを3回つかまえる","ach.niji.name":"にじの向こう","ach.niji.desc":"にじいもを3回つかまえる","ach.nemuri.name":"おやすみ係","ach.nemuri.desc":"ねむりいもを10回つかまえる","ach.fev1.name":"はじめてのお祭り","ach.fev1.desc":"フィーバーを1回","ach.fev2.name":"お祭りさわぎ","ach.fev2.desc":"フィーバーを10回","ach.fev3.name":"まいにちお祭り","ach.fev3.desc":"フィーバーを50回","ach.zkg.name":"ふつうがいちばん","ach.zkg.desc":"ふつう芋をぜんぶ図鑑に","ach.zkb.name":"わるもの名鑑","ach.zkb.desc":"わる芋をぜんぶ図鑑に","ach.zkr.name":"キラキラ大集合","ach.zkr.desc":"レア芋をぜんぶ図鑑に","ach.earn1.name":"はじめての1万円","ach.earn2.name":"いも長者","ach.earn3.name":"いも財閥","ach.earn4.name":"いも帝国","ach.earn5.name":"銀河いもバンク","ach.rate1.name":"チャリンチャリン","ach.rate2.name":"お金の川","ach.rate3.name":"お金の滝","ach.bld1.name":"小さな工場","ach.bld1.desc":"施設を合計10こ建てる","ach.bld2.name":"大きな工場","ach.bld2.desc":"施設を合計100こ建てる","ach.bld3.name":"いもの都","ach.bld3.desc":"施設を合計300こ建てる","ach.part50.name":"にぎやかな休けい室","ach.part50.desc":"パートさんを50人にする","ach.all10.name":"工場そろいぶみ","ach.all10.desc":"施設を10しゅるい建てる","ach.all15.name":"いも宇宙そろいぶみ","ach.all15.desc":"施設を15しゅるい建てる","ach.all20.name":"すべてがそろった","ach.all20.desc":"施設を20しゅるいぜんぶ建てる","ach.upg1.name":"カイゼン","ach.upg1.desc":"改良を10こ買う","ach.upg2.name":"カイゼンのカイゼン","ach.upg2.desc":"改良を30こ買う","ach.upg3.name":"改良コンプリート","ach.upg3.desc":"改良をぜんぶ買う","ach.play1.name":"シフトに入った","ach.play2.name":"ベテラン","ach.play3.name":"工場長","ach.rate4.name":"お金の宇宙","ach.earn6.name":"京のいも","ach.mabo.name":"まぼろしを見た","ach.mabo.desc":"まぼろしいもをつかまえる","ach.sfev.name":"スーパーお祭り","ach.sfev.desc":"スーパーフィーバーを1回","ach.pres1.name":"あたらしい土地","ach.pres1.desc":"転生を1回","ach.pres2.name":"旅するいも工場","ach.pres2.desc":"転生を5回","ach.pres3.name":"いもはめぐる","ach.pres3.desc":"転生を20回","ach.seed1.name":"種もち","ach.seed2.name":"いもの種バンク","ach.perkAll.name":"種の改良コンプリート","ach.perkAll.desc":"種の改良をぜんぶ買う","ach.away.name":"おかえりなさい","ach.away.desc":"留守ボーナスを受けとる","ach.goals.name":"めあてコンプリート","ach.goals.desc":"めあてをぜんぶ達成する","ach.cmp.name":"おわびの菓子折り","ach.cmp.desc":"クレームを10回もらう","ach.miss.name":"うっかりさん","ach.miss.desc":"いい芋を10回はじいちゃう","ach.rush1.name":"ラッシュをのりきった","ach.rush1.desc":"わる芋ラッシュを1回のりきる","ach.rush2.name":"ラッシュなれっこ","ach.rush2.desc":"わる芋ラッシュを10回のりきる","ach.rush3.name":"ラッシュのぬし","ach.rush3.desc":"わる芋ラッシュを50回のりきる","ach.rushb1.name":"ポイポイの嵐","ach.rushb1.desc":"1回のラッシュで、手で15こポイッ","ach.rushb2.name":"ポイッの竜巻","ach.rushb2.desc":"1回のラッシュで、手で30こポイッ","ach.visit1.name":"いらっしゃい","ach.visit1.desc":"おきゃくさんを1回タップする","ach.visit2.name":"顔なじみ","ach.visit2.desc":"おきゃくさんを30回タップする","ach.visit3.name":"みんなのいも工場","ach.visit3.desc":"おきゃくさんを200回タップする","ach.evall.name":"ぜんぶ見た","ach.evall.desc":"おきゃくさんを ぜんぶのしゅるい見る","ach.eu20.name":"垓の工場","ach.eu24.name":"秭の工場","ach.eu28.name":"穣の工場","ach.eu32.name":"溝の工場","ach.eu36.name":"澗の工場","ach.eu40.name":"正の工場","ach.eu44.name":"載の工場","ach.eu48.name":"極の工場","ach.eu52.name":"恒河沙のいも","ach.eu56.name":"阿僧祇のいも","ach.eu60.name":"那由他のいも","ach.eu64.name":"不可思議のいも","ach.eu68.name":"無量大数のいも","ach.ru12.name":"お金の嵐","ach.ru16.name":"お金の海","ach.ru20.name":"お金の星","ach.ru24.name":"お金の銀河","ach.ru32.name":"お金の宇宙のはて","ach.ru40.name":"お金の神話","ach.ru52.name":"お金の伝説","ach.ru64.name":"お金のまぼろし","ach.zt50.name":"いも博士","ach.zt75.name":"いも大博士","ach.zt100.name":"いも名誉博士","ach.zt115.name":"いも図鑑の神さま","ach.rc1000.name":"レア芋コレクター","ach.rc5000.name":"レア芋マスター","ach.rc20000.name":"レア芋の神さま","ach.sd4.name":"種の山","ach.sd6.name":"種の森","ach.sd9.name":"種の大陸","ach.sd12.name":"種の星","ach.ks1.name":"はじめての奇跡","ach.ks10.name":"奇跡の工場","ach.ks20.name":"奇跡がふつう","ach.gfev.name":"黄金の時間","ach.gfev.desc":"黄金フィーバーを1回","ach.dfev.name":"ダイヤモンドの時間","ach.dfev.desc":"ダイヤモンドフィーバーを1回","ach.fev100.name":"お祭りの国","ach.fev100.desc":"フィーバーを100回","ach.pres50.name":"いも工場の大旅行","ach.pres50.desc":"転生を50回","ach.pres100.name":"いも工場のたましい","ach.pres100.desc":"転生を100回","ach.flick4.name":"ポイッの大名人","ach.flick5.name":"ポイッの宇宙一","ach.ship5.name":"出荷の星","ach.play4.name":"いも工場がわが家","ach.play5.name":"いも工場が人生"}};
+const JA = I18N_TABLES.ja;
+const LANG_ORDER = ['ja', 'en', 'de', 'fr', 'es', 'pt-BR', 'ko', 'zh-Hans', 'zh-Hant'];
+const LOCALE = {ja:'ja-JP', en:'en-US', de:'de-DE', fr:'fr-FR', es:'es-ES', 'pt-BR':'pt-BR', ko:'ko-KR', 'zh-Hans':'zh-CN', 'zh-Hant':'zh-TW', xx:'en-US'};
+const EAST = {ja:1, ko:1, 'zh-Hans':1, 'zh-Hant':1};
+const FONT_JA = '"DotGothic16","Hiragino Kaku Gothic ProN","Yu Gothic",monospace';
+let LANG = 'ja', TB = JA, FONT = FONT_JA;
+/* 数字のための入れもの（setLang で言語ごとに作りなおす）。NF：3けたごとの区切り・DEC：小数点の字・UNITS：大きい数の単位（大きい順） */
+let NF = new Intl.NumberFormat('ja-JP'), DEC = '.', UNITS = [];
+const WEST_UNITS = (() => { const u = [[1e3, 'K'], [1e6, 'M'], [1e9, 'B'], [1e12, 'T']];
+  for (let e = 15, i = 0; e <= 75; e += 3, i++) u.push([Number('1e' + e), 'a' + String.fromCharCode(97 + i)]);
+  return u.reverse(); })();
+
+/* 表を引く。p の {名前} をさしこむ */
+function tv(key){ let v = TB[key]; if (v == null && I18N_TABLES.en) v = I18N_TABLES.en[key]; if (v == null) v = JA[key]; return v; }
+function t(key, p){
+  let s = tv(key); if (s == null) return key;
+  if (p) s = s.replace(/\{(\w+)\}/g, (m, k) => p[k] != null ? p[k] : m);
+  return s;
+}
+/* データの名前・説明を表から引く形にする（id はそのまま・ことばを変えるとすぐ変わる） */
+function tProps(o, fields){ for (const [f, get] of Object.entries(fields)) Object.defineProperty(o, f, {get, enumerable:true, configurable:true}); return o; }
+/* 小数点を、その言語の字に */
+const dec = s => DEC === '.' ? s : s.replace('.', DEC);
+
+/* ためしの言語 xx */
+const PS_CH = 'ŝĥöpàéîüçñøåëïôûŵŷźđ';
+function pseudo(s){
+  if (typeof s !== 'string') return s;
+  let c = 0;
+  const out = s.split(/(\{\w+\}|<[^>]+>|&[a-z]+;|\n)/).map((seg, j) => j % 2 ? seg : seg.replace(/[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]/g, () => {
+    /* 日本語の字は横に2つぶん。ラテン文字3つ（ときどき空白）で、見た目の幅が約1.5倍になる */
+    const r = PS_CH[c % PS_CH.length] + PS_CH[(c*7 + 3) % PS_CH.length] + (c % 2 ? ' ' : PS_CH[(c*5 + 1) % PS_CH.length]); c++;
+    return r;
+  })).join('');
+  return '[' + out + ']';
+}
+const pseudoTable = () => Object.fromEntries(Object.entries(JA).filter(([k]) => !k.startsWith('lang.') && k !== 'num.units').map(([k, v]) => [k, pseudo(v)]));
+
+/* 端末の言語 → 表のある言語 */
+function mapLang(l){
+  l = String(l || '').toLowerCase();
+  if (l === 'ja' || l.startsWith('ja-')) return 'ja';
+  if (/^zh-(hant|tw|hk|mo)/.test(l)) return 'zh-Hant';
+  if (l === 'zh' || l.startsWith('zh-')) return 'zh-Hans';
+  if (l.startsWith('pt')) return 'pt-BR';
+  for (const c of ['en', 'de', 'fr', 'es', 'ko']) if (l === c || l.startsWith(c + '-')) return c;
+  return null;
+}
+function autoLang(){
+  for (const l of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language])){
+    const m = mapLang(l); if (m && I18N_TABLES[m]) return m;
+  }
+  return I18N_TABLES.en ? 'en' : 'ja';
+}
+/* URL の ?lang=（大文字・小文字はどちらでも） */
+const URL_LANG = (() => { try{ const q = new URLSearchParams(location.search).get('lang'); if (!q) return null;
+  if (q.toLowerCase() === 'xx') return 'xx';
+  return LANG_ORDER.find(c => c.toLowerCase() === q.toLowerCase() && I18N_TABLES[c]) || null; }catch(e){ return null; } })();
+/* メニューでえらべる言語（表があるものだけ・ja だけのうちは出さない） */
+const langChoices = () => LANG_ORDER.filter(c => I18N_TABLES[c]);
+
+/* shell.html の字を入れる（<!--t:キー--> を文字にかえる・aria-label は data-ta） */
+const ST_NODES = [];
+function applyStatic(){
+  if (!ST_NODES.length){
+    const w = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_COMMENT), cs = [];
+    let n; while ((n = w.nextNode())) if (n.data.startsWith('t:')) cs.push(n);
+    for (const c of cs){ const tx = document.createTextNode(''); c.parentNode.replaceChild(tx, c); ST_NODES.push([tx, c.data.slice(2)]); }
+  }
+  for (const [tx, k] of ST_NODES) tx.data = t(k);
+  for (const e of document.querySelectorAll('[data-ta]')) e.setAttribute('aria-label', t(e.dataset.ta));
+  document.title = t('title.name');
+}
+
+function setLang(code){
+  if (code === 'xx'){ if (!I18N_TABLES.xx) I18N_TABLES.xx = pseudoTable(); }
+  else if (!I18N_TABLES[code]) code = 'ja';
+  LANG = code; TB = I18N_TABLES[code];
+  const loc = LOCALE[code] || 'en-US';
+  NF = new Intl.NumberFormat(loc);
+  try{ DEC = new Intl.NumberFormat(loc).formatToParts(1.5).find(p => p.type === 'decimal').value; }catch(e){ DEC = '.'; }
+  const u = tv('num.units');
+  UNITS = EAST[code] && Array.isArray(u) ? u.map((s, i) => [Number('1e' + 4*(i + 1)), s]).reverse() : WEST_UNITS;
+  /* 字：中国語・韓国語は端末の字をいちばん前に（大きい字のファイルは足さない） */
+  FONT = (code === 'ko' || code === 'zh-Hans' || code === 'zh-Hant') ? 'system-ui,' + FONT_JA : FONT_JA;
+  if (FONT === FONT_JA) document.documentElement.style.removeProperty('--f'); else document.documentElement.style.setProperty('--f', FONT);
+  document.documentElement.lang = code === 'xx' ? 'en' : code;
+  applyStatic();
+}
+/* はじめ（セーブを読んだあと）。URL の ?lang= → セーブの S.lang → 端末の言語 */
+const pickLang = saved => URL_LANG || (saved && I18N_TABLES[saved] ? saved : autoLang());
+setLang(pickLang(null));
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
 const cv = $('cv'), ctx = cv.getContext('2d');
 const low = document.createElement('canvas'), lc = low.getContext('2d');
-const FONT = '"DotGothic16","Hiragino Kaku Gothic ProN","Yu Gothic",monospace';
 const KEY = 'imo-v2', OLD = 'imo-proto1-v1';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-/* 数字の3けたごとの「,」は、作っておいた1つの NumberFormat で（toLocaleString は毎回作りなおすので重い。出る文字は同じ・ver 2.7）。fmt より前に要る */
-const NF = new Intl.NumberFormat('ja-JP');
-const UNITS = [[1e68,'無量大数'],[1e64,'不可思議'],[1e60,'那由他'],[1e56,'阿僧祇'],[1e52,'恒河沙'],[1e48,'極'],[1e44,'載'],[1e40,'正'],[1e36,'澗'],[1e32,'溝'],[1e28,'穣'],[1e24,'秭'],[1e20,'垓'],[1e16,'京'],[1e12,'兆'],[1e8,'億'],[1e4,'万']];
 
 /* ---------- いも ---------- */
 const KINDS = {
-  futsu:  {name:'ふつういも',     cat:'good', farm:0, desc:'いたってふつうのじゃがいも。ふつうでいることに、ひそかに誇りをもっている。'},
-  maru:   {name:'まるいも',       cat:'good', farm:0, desc:'ほぼ球。ベルトの上でも、ちょっとだけころがろうとする。'},
-  noppo:  {name:'のっぽいも',     cat:'good', farm:0, desc:'背がたかい。本人はとくに気にしていない。まわりはちょっと気にしている。'},
-  aka:    {name:'あかいも',       cat:'good', farm:1, desc:'皮が赤い。てれているわけではない、と本人は言いはっている。'},
-  chibi:  {name:'ちびいも',       cat:'good', farm:1, desc:'小さい。そのぶん味がぎゅっとこい、と信じている。'},
-  me:     {name:'めがでたいも',   cat:'bad',  farm:0, desc:'芽が出てしまった。やる気はあるのに、出荷はできない。'},
-  kusari: {name:'くさりかけいも', cat:'bad',  farm:0, desc:'においが少しあやしい。本人もうすうす気づいている。'},
-  ishi:   {name:'いしころ',       cat:'bad',  farm:0, desc:'じゃがいものふりをしている石。わりと上手。'},
-  tsuchi: {name:'つちだんご',     cat:'bad',  farm:1, desc:'土のかたまり。わってみたけど、いもは入っていなかった。'},
-  mushi:  {name:'むしくいいも',   cat:'bad',  farm:1, desc:'だれかが先に食べていた。穴の中から、小さな声がする。'},
-  kabi:   {name:'カビいも',       cat:'bad',  farm:2, desc:'ふわふわの何かが生えてきた。本人はちょっと気に入っている。'},
-  shiwa:  {name:'しわしわいも',   cat:'bad',  farm:3, desc:'日なたで寝すぎて、からからに。お水をあげても、もうおそい。'},
-  moekasu:{name:'もえかすいし',   cat:'bad',  farm:4, desc:'流れ星の燃えかす。ねがいごとは、もう売り切れ。'},
-  koge:   {name:'こげいも',       cat:'bad',  farm:7, desc:'オーブンに入れたまま、わすれられていた。中はほくほく、外はまっくろ。'},
-  garakuta:{name:'がらくた',      cat:'bad',  farm:10, desc:'いものふりをしている部品。ときどきカチカチ鳴る。'},
-  heart:  {name:'ハートいも',     cat:'rare', star:2, farm:0, desc:'ハートの形。だれかに渡したかったらしいが、相手はおしえてくれない。'},
-  futago: {name:'ふたごいも',     cat:'rare', star:2, farm:0, desc:'くっついて育った。どっちが兄かで、ときどきもめる。'},
-  niko:   {name:'にこにこいも',   cat:'rare', star:2, farm:0, desc:'なぜかずっとにこにこしている。理由はきかないであげてほしい。'},
-  kin:    {name:'きんいも',       cat:'rare', star:4, farm:0, desc:'金色にかがやく。食べるか売るかで、工場のみんなが3日もめた。'},
-  nemuri: {name:'ねむりいも',     cat:'rare', star:2, farm:1, desc:'ずっと寝ている。ベルトのゆれがちょうどいいらしい。'},
-  shikaku:{name:'しかくいも',     cat:'rare', star:3, farm:1, desc:'箱につめやすいように、自分で四角くなった。努力家。'},
-  deka:   {name:'でかいも',       cat:'rare', star:3, farm:1, desc:'大きすぎて、ベルトが少しきしむ。持ちあげるときは2人で。'},
-  hoshi:  {name:'ほしいも',       cat:'rare', star:3, farm:2, desc:'星の形。干しいもとまちがえられると、すこしすねる。'},
-  donut:  {name:'あなあきいも',   cat:'rare', star:3, farm:2, desc:'まん中に穴があいている。のぞくと、工場の天井が見える。'},
-  niji:   {name:'にじいも',       cat:'rare', star:4, farm:2, desc:'皮が7色。どの畑から来たのか、だれも知らない。'},
-  yaki:   {name:'やきいも',       cat:'rare', star:2, farm:0, desc:'はじめから焼けている。だれが焼いたのかは、工場のなぞのひとつ。'},
-  mitsugo:{name:'みつごいも',     cat:'rare', star:2, farm:0, desc:'いつも3人いっしょ。写真をとるときは、まん中のとりあい。'},
-  hige:   {name:'ひげいも',       cat:'rare', star:3, farm:0, desc:'根っこがひげみたいにのびた。本人はダンディのつもり。'},
-  murasaki:{name:'むらさきいも',  cat:'rare', star:2, farm:1, desc:'中までむらさき。ちょっとだけ大人っぽいと思っている。'},
-  yuki:   {name:'ゆきいも',       cat:'rare', star:3, farm:1, desc:'雪の中で育った。さわるとひんやりして、すこし気持ちいい。'},
-  kinoko: {name:'きのこいも',     cat:'rare', star:2, farm:1, desc:'きのこのかさをかぶっている。本人は帽子だと言いはっている。'},
-  onigiri:{name:'おにぎりいも',   cat:'rare', star:3, farm:1, desc:'三角にととのえた。のりを巻いたら、よけいにおにぎりっぽくなった。'},
-  tsuki:  {name:'みかづきいも',   cat:'rare', star:3, farm:2, desc:'夜になると少しだけ光る。昼はずっとねむそう。'},
-  obake:  {name:'おばけいも',     cat:'rare', star:3, farm:2, desc:'ふわっと浮いて見える。こわがらせたいのに、かわいいと言われる。'},
-  kagami: {name:'かがみいも',     cat:'rare', star:2, farm:2, desc:'ピカピカでよく映る。のぞくと、自分の顔もちょっといもっぽい。'},
-  ouji:   {name:'おうじいも',     cat:'rare', star:4, farm:2, desc:'王冠をかぶっている。どこの国の王子だったかは、本人もわすれた。'},
-  umi:    {name:'うみいも',       cat:'rare', star:2, farm:3, desc:'海の色をしている。耳をあてると、なみの音がする気がする。'},
-  kai:    {name:'かいいも',       cat:'rare', star:3, farm:3, desc:'貝がらの形。開けてみても、なにも入っていない。ちょっと残念。'},
-  shizuku:{name:'しずくいも',     cat:'rare', star:2, farm:3, desc:'朝つゆがあつまってできた、と言われている。ぷるぷるしている。'},
-  tako:   {name:'たこいも',       cat:'rare', star:3, farm:3, desc:'下に根っこが8本。数えると、なぜかいつも7本。'},
-  shinju: {name:'しんじゅいも',   cat:'rare', star:4, farm:3, desc:'まんまるで、虹色につやつや。貝の中で育ったらしい。'},
-  hoshizora:{name:'ほしぞらいも', cat:'rare', star:3, farm:4, desc:'皮の中に夜空がある。ときどき流れ星がとおる。'},
-  sakura: {name:'さくらいも',     cat:'rare', star:3, farm:4, desc:'春のにおいがする。近くにいると、工場が少し明るくなる。'},
-  tenshi: {name:'てんしいも',     cat:'rare', star:4, farm:4, desc:'頭の上に輪っか。いいことをすると、ちょっと光る。'},
-  maboroshi:{name:'まぼろしいも', cat:'rare', star:5, farm:4, desc:'見た人は、工場に3人しかいない。4人目になれるかも。'},
-  mugi:   {name:'むぎいも',         cat:'rare', star:2, farm:5, desc:'頭に麦の穂をのせている。黄金の畑では、これがいちばんのおしゃれ。'},
-  kinpaku:{name:'きんぱくいも',     cat:'rare', star:2, farm:5, desc:'金ぱくを少しだけはってみた。はがれるたびに、だれかがそっと拾っている。'},
-  koban:  {name:'こばんいも',       cat:'rare', star:2, farm:5, desc:'むかしのお金みたいな形。お店で出してみたけど、おつりはもらえなかった。'},
-  kinkai: {name:'きんかいいも',     cat:'rare', star:3, farm:5, desc:'土の中から、ごろっと出てきた金のかたまり。本人がいちばんおどろいている。'},
-  nobebou:{name:'のべぼういも',     cat:'rare', star:3, farm:5, desc:'金の延べ棒の形。重そうに見えて、持つとふつうの芋の重さ。'},
-  medal:  {name:'メダルいも',       cat:'rare', star:3, farm:5, desc:'首からさげるリボンつき。なんの大会で1位だったのかは、ないしょ。'},
-  takara: {name:'たからばこいも',   cat:'rare', star:4, farm:5, desc:'ふたを開けると、中にもう1個いもが入っている。その中にも、たぶん。'},
-  kinran: {name:'きんのたまごいも', cat:'rare', star:4, farm:5, desc:'金のたまごの形。あたためてみたけど、なにも生まれなかった。'},
-  kozuchi:{name:'うちでのこづちいも', cat:'rare', star:5, farm:5, desc:'ふると、なにかが出てくるらしい。出てきたのは、小さないもだった。'},
-  ougon:  {name:'黄金いも',         cat:'rare', star:6, farm:5, desc:'頭のてっぺんから根っこまで、ぜんぶ金。まぶしすぎて、だれも目を合わせられない。'},
-  kohaku: {name:'こはくいも',       cat:'rare', star:2, farm:6, desc:'中に、大むかしの小さな芽がとじこめられている。本人は、なにも覚えていない。'},
-  turquoise:{name:'ターコイズいも', cat:'rare', star:2, farm:6, desc:'空と海のあいだの色。もようが地図みたいで、ときどき道をきかれる。'},
-  ruby:   {name:'ルビーいも',       cat:'rare', star:3, farm:6, desc:'まっ赤にかがやく。てれているわけではない、とあかいもと口をそろえる。'},
-  sapphire:{name:'サファイアいも',  cat:'rare', star:3, farm:6, desc:'深い青。じっと見ていると、なぜか夜ふかししたくなる。'},
-  emerald:{name:'エメラルドいも',   cat:'rare', star:3, farm:6, desc:'森の色をしている。カットがきれいすぎて、鏡の前からはなれない。'},
-  amethyst:{name:'アメジストいも',  cat:'rare', star:4, farm:6, desc:'頭からむらさきの結晶が生えてきた。むらさきいもとは、遠い親戚らしい。'},
-  opal:   {name:'オパールいも',     cat:'rare', star:4, farm:6, desc:'見る角度で、色がくるくる変わる。どの色の自分がすきか、まだ決められない。'},
-  yubiwa: {name:'ゆびわいも',       cat:'rare', star:5, farm:6, desc:'指輪の上にのっている。サイズが合う指は、まだ見つかっていない。'},
-  prism:  {name:'プリズムいも',     cat:'rare', star:6, farm:6, desc:'光を通すと、にじが出る。工場の壁には、いつも小さなにじがかかっている。'},
-  diamond:{name:'ダイヤモンドいも', cat:'rare', star:7, farm:6, desc:'世界でいちばんかたい芋。100年ゆでても、まだかたい。'},
-  dango:  {name:'だんごいも',       cat:'rare', star:2, farm:7, desc:'3つならんで、くしにささっている。いちばん下の子だけ、なぜかいつも緑。'},
-  ame:    {name:'あめいも',         cat:'rare', star:2, farm:7, desc:'キャンディみたいに包まれている。なめても、あまくはない。'},
-  purin:  {name:'プリンいも',       cat:'rare', star:2, farm:7, desc:'お皿の上で、ぷるぷるふるえている。こわいのではなく、そういう性格。'},
-  macaron:{name:'マカロンいも',     cat:'rare', star:3, farm:7, desc:'2まいのあいだに、クリームをはさんでいる。かじられる夢を、ときどき見る。'},
-  aisu:   {name:'アイスいも',       cat:'rare', star:3, farm:7, desc:'コーンの上にのっている。とけないように、いつも少しだけ急いでいる。'},
-  chocogake:{name:'チョコがけいも', cat:'rare', star:3, farm:7, desc:'頭からチョコをかぶった。カラフルなつぶつぶは、自分でつけた。'},
-  hotcake:{name:'ホットケーキいも', cat:'rare', star:4, farm:7, desc:'3まい重ねて、バターをのせた。いちばん下の1まいが、いちばんがんばっている。'},
-  wataame:{name:'わたあめいも',     cat:'rare', star:4, farm:7, desc:'ふわふわの雲みたい。風がふくと、ちょっとだけ小さくなる。'},
-  parfait:{name:'パフェいも',       cat:'rare', star:5, farm:7, desc:'グラスのいちばん上が、自分の席。スプーンが近づくと、すこし身がまえる。'},
-  oiwai:  {name:'おいわいケーキいも', cat:'rare', star:6, farm:7, desc:'ろうそくが3本。だれのおいわいかは知らないけど、とにかくめでたい。'},
-  neko:   {name:'ねこいも',         cat:'rare', star:2, farm:8, desc:'ねこ耳がはえた。ベルトの上でまるくなると、ほぼふつうのいも。'},
-  inu:    {name:'いぬいも',         cat:'rare', star:2, farm:8, desc:'たれ耳。名前をよぶと、ベルトの上でしっぽをふる。しっぽはない。'},
-  hiyoko: {name:'ひよこいも',       cat:'rare', star:2, farm:8, desc:'ぴよぴよ鳴く。いつかニワトリになれると信じている。'},
-  usagi:  {name:'うさぎいも',       cat:'rare', star:3, farm:8, desc:'長い耳で、遠くの芋の声まで聞こえる。だいたいは寝言。'},
-  kuma:   {name:'くまいも',         cat:'rare', star:3, farm:8, desc:'冬になると、箱の中で冬眠しようとする。出荷の日だけは起きてほしい。'},
-  kaeru:  {name:'かえるいも',       cat:'rare', star:3, farm:8, desc:'雨の日だけ、ちょっと元気。ベルトの上で、たまにジャンプする。'},
-  panda:  {name:'パンダいも',       cat:'rare', star:4, farm:8, desc:'白と黒のいも。目のまわりのもようは生まれつきで、寝不足ではない。'},
-  penguin:{name:'ペンギンいも',     cat:'rare', star:4, farm:8, desc:'ベルトの上を、よちよち歩く。歩かなくても運ばれることは、まだ知らない。'},
-  kitsune:{name:'きつねいも',       cat:'rare', star:5, farm:8, desc:'ふさふさのしっぽ。そばに青い火がうかんでいるが、ぜんぜん熱くない。'},
-  lion:   {name:'ライオンいも',     cat:'rare', star:6, farm:8, desc:'どうぶつの畑の王さま。たてがみの手入れに、毎朝1時間かかる。'},
-  kasei:  {name:'かせいいも',       cat:'rare', star:2, farm:9, desc:'赤い星からやってきた。地球の土は、ちょっとやわらかいらしい。'},
-  inseki: {name:'いんせきいも',     cat:'rare', star:2, farm:9, desc:'空から落ちてきた。まだ少しあたたかい。'},
-  dosei:  {name:'どせいいも',       cat:'rare', star:3, farm:9, desc:'わっかがじまん。ベルトのはしっこに、ときどき引っかかる。'},
-  suisei: {name:'すいせいいも',     cat:'rare', star:3, farm:9, desc:'長いしっぽをひいて飛んできた。つぎに来るのは、だいたい76年後。'},
-  uchujin:{name:'うちゅうじんいも', cat:'rare', star:3, farm:9, desc:'アンテナで、ふるさとの星と話している。話の中身は、ほぼ晩ごはんのこと。'},
-  ufo:    {name:'ユーフォーいも',   cat:'rare', star:4, farm:9, desc:'円ばんにのってやってきた。芋をさらいに来たのに、自分が芋だった。'},
-  eisei:  {name:'えいせいいも',     cat:'rare', star:4, farm:9, desc:'宇宙から地球を見守っている。いちばんよく見ているのは、いも畑。'},
-  taiyou: {name:'たいよういも',     cat:'rare', star:5, farm:9, desc:'まぶしすぎて、自分でサングラスをかけた。近くにいると、ぽかぽかする。'},
-  ginga:  {name:'ぎんがいも',       cat:'rare', star:5, farm:9, desc:'おなかの中で、星がうずをまいている。数えようとした人は、みんな寝てしまった。'},
-  blackhole:{name:'ブラックホールいも', cat:'rare', star:6, farm:9, desc:'なんでも吸いこむ。さっき工場のおやつが1つ消えたのも、たぶんこの芋。'},
-  zenmai: {name:'ぜんまいいも',     cat:'rare', star:2, farm:10, desc:'背中のねじを巻くと、ちょっとだけ歩く。巻きすぎると、走る。'},
-  denchi: {name:'でんちいも',       cat:'rare', star:2, farm:10, desc:'いつでも充電まんたん。なにを動かせばいいのかは、だれも知らない。'},
-  haguruma:{name:'はぐるまいも',    cat:'rare', star:3, farm:10, desc:'ギザギザの歯で、となりの芋とかみ合いたい。まだ相手が見つからない。'},
-  jishaku:{name:'じしゃくいも',     cat:'rare', star:3, farm:10, desc:'なんでもくっつけてしまう。今日もクリップを3こ、どこかでつけてきた。'},
-  denkyu: {name:'でんきゅういも',   cat:'rare', star:3, farm:10, desc:'いいことを思いつくと、ぱっと光る。思いついた中身は、すぐわすれる。'},
-  robot:  {name:'ロボいも',         cat:'rare', star:4, farm:10, desc:'中に芋が入っている……のではなく、ぜんぶ芋でできている。ネジまで芋。'},
-  kikansha:{name:'きかんしゃいも',  cat:'rare', star:4, farm:10, desc:'シュッシュッと言いながら進む。ベルトが動いているので、本当は進まなくてもいい。'},
-  rocket: {name:'ロケットいも',     cat:'rare', star:5, farm:10, desc:'いつか月まで行くつもり。いまはベルトの上で、エンジンをあたためている。'},
-  orgel:  {name:'オルゴールいも',   cat:'rare', star:5, farm:10, desc:'ねじを巻くと、くるくる回って音楽が流れる。曲名は「いものうた」。'},
-  tokitome:{name:'ときとめいも',    cat:'rare', star:6, farm:10, desc:'この芋を見ているあいだ、時間がほんの少しだけ止まる。らしい。'},
-  yousei: {name:'ようせいいも',     cat:'rare', star:3, farm:11, desc:'羽がはえた小さな芋。ベルトの上に、ときどき花びらを落としていく。'},
-  oni:    {name:'おにいも',         cat:'rare', star:3, farm:11, desc:'つのが2本。こわい顔の練習をしているけど、まだ一度も成功していない。'},
-  seirei: {name:'せいれいいも',     cat:'rare', star:4, farm:11, desc:'ふわふわ光る、たましいの芋。さわろうとすると、指のあいだからすりぬける。'},
-  unicorn:{name:'ユニコーンいも',   cat:'rare', star:4, farm:11, desc:'金のつのと、にじ色のたてがみ。めったに人前に出てこない、はずだった。'},
-  seiken: {name:'せいけんいも',     cat:'rare', star:5, farm:11, desc:'頭に伝説の剣がささっている。ぬける人は、まだあらわれない。'},
-  mahou:  {name:'まほうつかいいも', cat:'rare', star:5, farm:11, desc:'呪文をとなえると、芋が1こふえる。たまに2こへる。'},
-  dragon: {name:'ドラゴンいも',     cat:'rare', star:6, farm:11, desc:'小さいけれど、ほんもののドラゴン。くしゃみをすると、近くの芋がちょっと焼ける。'},
-  fushichou:{name:'ふしちょういも', cat:'rare', star:6, farm:11, desc:'炎の中から何度でもよみがえる。焼きいもになっても、すぐもとにもどる。'},
-  imoou:  {name:'いものおうさま',   cat:'rare', star:7, farm:11, desc:'すべてのいもの頂点。王かんが重くて、ちょっと首がこっている。'},
-  densetsu:{name:'でんせつのいも',  cat:'rare', star:7, farm:11, desc:'金とダイヤでできた、伝説の芋。見た人はまだいない。いま見ているあなたをのぞけば。'},
+  futsu:  {cat:'good', farm:0},
+  maru:   {cat:'good', farm:0},
+  noppo:  {cat:'good', farm:0},
+  aka:    {cat:'good', farm:1},
+  chibi:  {cat:'good', farm:1},
+  me:     {cat:'bad',  farm:0},
+  kusari: {cat:'bad',  farm:0},
+  ishi:   {cat:'bad',  farm:0},
+  tsuchi: {cat:'bad',  farm:1},
+  mushi:  {cat:'bad',  farm:1},
+  kabi:   {cat:'bad',  farm:2},
+  shiwa:  {cat:'bad',  farm:3},
+  moekasu:{cat:'bad',  farm:4},
+  koge:   {cat:'bad',  farm:7},
+  garakuta:{cat:'bad',  farm:10},
+  heart:  {cat:'rare', star:2, farm:0},
+  futago: {cat:'rare', star:2, farm:0},
+  niko:   {cat:'rare', star:2, farm:0},
+  kin:    {cat:'rare', star:4, farm:0},
+  nemuri: {cat:'rare', star:2, farm:1},
+  shikaku:{cat:'rare', star:3, farm:1},
+  deka:   {cat:'rare', star:3, farm:1},
+  hoshi:  {cat:'rare', star:3, farm:2},
+  donut:  {cat:'rare', star:3, farm:2},
+  niji:   {cat:'rare', star:4, farm:2},
+  yaki:   {cat:'rare', star:2, farm:0},
+  mitsugo:{cat:'rare', star:2, farm:0},
+  hige:   {cat:'rare', star:3, farm:0},
+  murasaki:{cat:'rare', star:2, farm:1},
+  yuki:   {cat:'rare', star:3, farm:1},
+  kinoko: {cat:'rare', star:2, farm:1},
+  onigiri:{cat:'rare', star:3, farm:1},
+  tsuki:  {cat:'rare', star:3, farm:2},
+  obake:  {cat:'rare', star:3, farm:2},
+  kagami: {cat:'rare', star:2, farm:2},
+  ouji:   {cat:'rare', star:4, farm:2},
+  umi:    {cat:'rare', star:2, farm:3},
+  kai:    {cat:'rare', star:3, farm:3},
+  shizuku:{cat:'rare', star:2, farm:3},
+  tako:   {cat:'rare', star:3, farm:3},
+  shinju: {cat:'rare', star:4, farm:3},
+  hoshizora:{cat:'rare', star:3, farm:4},
+  sakura: {cat:'rare', star:3, farm:4},
+  tenshi: {cat:'rare', star:4, farm:4},
+  maboroshi:{cat:'rare', star:5, farm:4},
+  mugi:   {cat:'rare', star:2, farm:5},
+  kinpaku:{cat:'rare', star:2, farm:5},
+  koban:  {cat:'rare', star:2, farm:5},
+  kinkai: {cat:'rare', star:3, farm:5},
+  nobebou:{cat:'rare', star:3, farm:5},
+  medal:  {cat:'rare', star:3, farm:5},
+  takara: {cat:'rare', star:4, farm:5},
+  kinran: {cat:'rare', star:4, farm:5},
+  kozuchi:{cat:'rare', star:5, farm:5},
+  ougon:  {cat:'rare', star:6, farm:5},
+  kohaku: {cat:'rare', star:2, farm:6},
+  turquoise:{cat:'rare', star:2, farm:6},
+  ruby:   {cat:'rare', star:3, farm:6},
+  sapphire:{cat:'rare', star:3, farm:6},
+  emerald:{cat:'rare', star:3, farm:6},
+  amethyst:{cat:'rare', star:4, farm:6},
+  opal:   {cat:'rare', star:4, farm:6},
+  yubiwa: {cat:'rare', star:5, farm:6},
+  prism:  {cat:'rare', star:6, farm:6},
+  diamond:{cat:'rare', star:7, farm:6},
+  dango:  {cat:'rare', star:2, farm:7},
+  ame:    {cat:'rare', star:2, farm:7},
+  purin:  {cat:'rare', star:2, farm:7},
+  macaron:{cat:'rare', star:3, farm:7},
+  aisu:   {cat:'rare', star:3, farm:7},
+  chocogake:{cat:'rare', star:3, farm:7},
+  hotcake:{cat:'rare', star:4, farm:7},
+  wataame:{cat:'rare', star:4, farm:7},
+  parfait:{cat:'rare', star:5, farm:7},
+  oiwai:  {cat:'rare', star:6, farm:7},
+  neko:   {cat:'rare', star:2, farm:8},
+  inu:    {cat:'rare', star:2, farm:8},
+  hiyoko: {cat:'rare', star:2, farm:8},
+  usagi:  {cat:'rare', star:3, farm:8},
+  kuma:   {cat:'rare', star:3, farm:8},
+  kaeru:  {cat:'rare', star:3, farm:8},
+  panda:  {cat:'rare', star:4, farm:8},
+  penguin:{cat:'rare', star:4, farm:8},
+  kitsune:{cat:'rare', star:5, farm:8},
+  lion:   {cat:'rare', star:6, farm:8},
+  kasei:  {cat:'rare', star:2, farm:9},
+  inseki: {cat:'rare', star:2, farm:9},
+  dosei:  {cat:'rare', star:3, farm:9},
+  suisei: {cat:'rare', star:3, farm:9},
+  uchujin:{cat:'rare', star:3, farm:9},
+  ufo:    {cat:'rare', star:4, farm:9},
+  eisei:  {cat:'rare', star:4, farm:9},
+  taiyou: {cat:'rare', star:5, farm:9},
+  ginga:  {cat:'rare', star:5, farm:9},
+  blackhole:{cat:'rare', star:6, farm:9},
+  zenmai: {cat:'rare', star:2, farm:10},
+  denchi: {cat:'rare', star:2, farm:10},
+  haguruma:{cat:'rare', star:3, farm:10},
+  jishaku:{cat:'rare', star:3, farm:10},
+  denkyu: {cat:'rare', star:3, farm:10},
+  robot:  {cat:'rare', star:4, farm:10},
+  kikansha:{cat:'rare', star:4, farm:10},
+  rocket: {cat:'rare', star:5, farm:10},
+  orgel:  {cat:'rare', star:5, farm:10},
+  tokitome:{cat:'rare', star:6, farm:10},
+  yousei: {cat:'rare', star:3, farm:11},
+  oni:    {cat:'rare', star:3, farm:11},
+  seirei: {cat:'rare', star:4, farm:11},
+  unicorn:{cat:'rare', star:4, farm:11},
+  seiken: {cat:'rare', star:5, farm:11},
+  mahou:  {cat:'rare', star:5, farm:11},
+  dragon: {cat:'rare', star:6, farm:11},
+  fushichou:{cat:'rare', star:6, farm:11},
+  imoou:  {cat:'rare', star:7, farm:11},
+  densetsu:{cat:'rare', star:7, farm:11},
   /* ver 3.2：シュールな芋を53しゅるい（12/7・しょーくん「なめこに負けないくらい」）。絵は art-imo-plus.js */
-  kaigi:  {name:'かいぎちゅういも',   cat:'rare', star:2, farm:0, desc:'ネクタイをしめて、ずっと会議をしている。まだ何も決まっていない。'},
-  getsuyou:{name:'げつよういも',      cat:'rare', star:2, farm:0, desc:'月曜の朝の顔をしている。金曜日に会っても、同じ顔。'},
-  satori: {name:'さとりいも',         cat:'rare', star:3, farm:0, desc:'すべてをさとった顔。選別されることも、とっくに受け入れている。'},
-  gunte:  {name:'かたっぽのぐんて',   cat:'bad',  farm:0, desc:'だれかの軍手の片方。いもにまぎれて、ずっと相方をさがしている。'},
-  yamabiko:{name:'やまびこいも',      cat:'rare', star:2, farm:1, desc:'「やっほー」と言うと、少しおくれて同じことを言う。たまに言いまちがえる。'},
-  tozan:  {name:'とざんいも',         cat:'rare', star:3, farm:1, desc:'小さなリュックをせおっている。ベルトの上を、のぼり坂だと思っている。'},
-  onsen:  {name:'おんせんいも',       cat:'rare', star:3, farm:1, desc:'頭に手ぬぐいをのせて、ほかほか。出荷される気は、あまりない。'},
-  matsubokkuri:{name:'まつぼっくり',  cat:'bad',  farm:1, desc:'いもの列に、しれっとならんでいた。いつからいたのかは、だれも知らない。'},
-  sakasa: {name:'さかさいも',         cat:'rare', star:2, farm:2, desc:'上下さかさまに育った。本人は、まわりがさかさまだと思っている。'},
-  dejavu: {name:'デジャヴいも',       cat:'rare', star:3, farm:2, desc:'前にも見た気がする。図鑑をたしかめたら、やっぱりはじめてだった。'},
-  toumei: {name:'とうめいいも',       cat:'rare', star:4, farm:2, desc:'すきとおって、ほとんど見えない。図鑑にのせるのに3日かかった。'},
-  kage:   {name:'いものかげ',         cat:'bad',  farm:2, desc:'いもだと思ったら、かげだけだった。本体はどこかで、のんびりしている。'},
-  umore:  {name:'うもれいも',         cat:'rare', star:2, farm:3, desc:'砂にうまって、顔だけ出している。ひなたぼっこが、なによりの楽しみ。'},
-  ukiwa:  {name:'うきわいも',         cat:'rare', star:3, farm:3, desc:'うきわをつけている。およげないのに、海がだいすき。'},
-  fune:   {name:'ふねいも',           cat:'rare', star:4, farm:3, desc:'小さな帆をはって、ベルトの上を航海中。行き先は、出荷口。'},
-  wakame: {name:'わかめのかたまり',   cat:'bad',  farm:3, desc:'いもにからまって流れてきた。はなれる気は、なさそう。'},
-  negai:  {name:'ねがいごといも',     cat:'rare', star:3, farm:4, desc:'流れ星に「いもになりたい」とねがったら、いもになった。前はなんだったかは、ないしょ。'},
-  seiza:  {name:'せいざいも',         cat:'rare', star:3, farm:4, desc:'皮のもようをつなぐと、星座になる。何座なのかは、まだ発表されていない。'},
-  uranai: {name:'ほしうらないいも',   cat:'rare', star:4, farm:4, desc:'毎朝、今日の運勢をうらなう。毎日「出荷されるでしょう」と出る。'},
-  hoshikuzu:{name:'ほしくず',         cat:'bad',  farm:4, desc:'星のかけら。いもにしては軽すぎて、ベルトの上でふわふわしている。'},
-  chokin: {name:'ちょきんばこいも',   cat:'rare', star:2, farm:5, desc:'背中にお金の入り口がある。入れたお金は、二度と出てこない。'},
-  okanemochi:{name:'おかねもちいも',  cat:'rare', star:3, farm:5, desc:'毎日ちがう金のくつをはいている。くつ下は、いつも同じ。'},
-  kinzou: {name:'きんぞういも',       cat:'rare', star:4, farm:5, desc:'自分の金の像をたてた。本人より、像のほうが少し大きい。'},
-  nisekin:{name:'にせきんいも',       cat:'bad',  farm:5, desc:'自分で金色にぬった。手が、まだちょっと黄色い。'},
-  tsutsumi:{name:'きんいろのつつみがみ', cat:'bad', farm:5, desc:'中身はもう、だれかが食べた。つつみ紙だけが、まだかがやいている。'},
-  biidama:{name:'ビーだまいも',       cat:'rare', star:2, farm:6, desc:'中に小さなうずまき。のぞくと、なぜか夏休みを思い出す。'},
-  kantei: {name:'かんていしいも',     cat:'rare', star:3, farm:6, desc:'ルーペで、まわりの芋を鑑定している。自分の値段は、はかったことがない。'},
-  mirrorball:{name:'ミラーボールいも', cat:'rare', star:4, farm:6, desc:'くるくる回って、工場をおどり場にしてしまう。'},
-  karabako:{name:'からっぽのはこ',    cat:'bad',  farm:6, desc:'指輪のはこ。わくわくして開けたら、からっぽだった。'},
-  kumori: {name:'くもりいし',         cat:'bad',  farm:6, desc:'みがいても、ちっとも光らない。本人は、内面がかがやいていると言う。'},
-  senbei: {name:'せんべいいも',       cat:'rare', star:2, farm:7, desc:'うすくのびた。かじると、パリッといい音がする。'},
-  ajimi:  {name:'あじみいも',         cat:'rare', star:3, farm:7, desc:'味見をしすぎて、自分が何味なのかわからなくなった。'},
-  okashinoie:{name:'おかしのいえいも', cat:'rare', star:4, farm:7, desc:'屋根はクッキー、まどはあめ。中に住んでいるのは、もちろん芋。'},
-  tokeaisu:{name:'とけたアイス',      cat:'bad',  farm:7, desc:'とけて、ぼうだけになった。ぼうは、まだがんばっている。'},
-  hoobukuro:{name:'ほおぶくろいも',   cat:'rare', star:2, farm:8, desc:'ほっぺに何かつめこんでいる。中身は、たぶん小さないも。'},
-  namakemono:{name:'なまけものいも',  cat:'rare', star:3, farm:8, desc:'ほとんど動かない。ベルトの上がいちばん楽だと、気づいてしまった。'},
-  kujaku: {name:'くじゃくいも',       cat:'rare', star:4, farm:8, desc:'羽を広げると、とてもりっぱ。広げるのに、毎回10分かかる。'},
-  kedama: {name:'けだま',             cat:'bad',  farm:8, desc:'だれかのぬけ毛のかたまり。いもより、ちょっとあたたかい。'},
-  hone:   {name:'ほね',               cat:'bad',  farm:8, desc:'犬がうめたほね。いもといっしょにほり出されて、ちょっと気まずい。'},
-  mujuryoku:{name:'むじゅうりょくいも', cat:'rare', star:2, farm:9, desc:'少しうかんでいる。ベルトにのせるのに、ひもでしばった。'},
-  hikoushi:{name:'うちゅうひこうしいも', cat:'rare', star:3, farm:9, desc:'ヘルメットの中が、いつもくもっている。ため息のせいらしい。'},
-  tenmon: {name:'てんもんだいいも',   cat:'rare', star:4, farm:9, desc:'頭のドームが開いて、望遠鏡が出てくる。見ているのは、となりの工場。'},
-  karabukuro:{name:'からのうちゅうしょく', cat:'bad', farm:9, desc:'ふくろだけが流れてきた。中身は、もう宇宙に行った。'},
-  crater: {name:'クレーターいし',     cat:'bad',  farm:9, desc:'でこぼこが多すぎて、いもとまちがえられた。本人は、月の出身だと言いはる。'},
-  bikkuri:{name:'びっくりばこいも',   cat:'rare', star:2, farm:10, desc:'箱を開けると、バネで飛び出す。毎回、自分がいちばんおどろいている。'},
-  tokei:  {name:'とけいいも',         cat:'rare', star:3, farm:10, desc:'毎時ちょうどに「いも」と鳴く。目ざましにすると、工場のみんながおこる。'},
-  gattai: {name:'がったいいも',       cat:'rare', star:4, farm:10, desc:'5この芋が合体した。決めポーズを考えるのに、1週間かかった。'},
-  remocon:{name:'こわれたリモコン',   cat:'bad',  farm:10, desc:'何を動かすリモコンなのか、もうだれにもわからない。'},
-  yuusha: {name:'ゆうしゃいも',       cat:'rare', star:3, farm:11, desc:'木の剣と、手づくりの盾。冒険に出る日を、ベルトの上でまっている。'},
-  kataribe:{name:'かたりべいも',      cat:'rare', star:3, farm:11, desc:'伝説の芋たちの話をしてくれる。半分くらいは、作り話。'},
-  sennin: {name:'せんにんいも',       cat:'rare', star:4, farm:11, desc:'山で1000年修行した。いまは、かすみと日の光だけで育つ。'},
-  nisedensetsu:{name:'にせでんせつのいも', cat:'bad', farm:11, desc:'「でんせつ」と自分で書いたシールをはっている。'},
-  sabiken:{name:'さびたけん',         cat:'bad',  farm:11, desc:'伝説の剣……ではなかった。すぐぬけたけど、だれもよろこばなかった。'},
+  kaigi:  {cat:'rare', star:2, farm:0},
+  getsuyou:{cat:'rare', star:2, farm:0},
+  satori: {cat:'rare', star:3, farm:0},
+  gunte:  {cat:'bad',  farm:0},
+  yamabiko:{cat:'rare', star:2, farm:1},
+  tozan:  {cat:'rare', star:3, farm:1},
+  onsen:  {cat:'rare', star:3, farm:1},
+  matsubokkuri:{cat:'bad',  farm:1},
+  sakasa: {cat:'rare', star:2, farm:2},
+  dejavu: {cat:'rare', star:3, farm:2},
+  toumei: {cat:'rare', star:4, farm:2},
+  kage:   {cat:'bad',  farm:2},
+  umore:  {cat:'rare', star:2, farm:3},
+  ukiwa:  {cat:'rare', star:3, farm:3},
+  fune:   {cat:'rare', star:4, farm:3},
+  wakame: {cat:'bad',  farm:3},
+  negai:  {cat:'rare', star:3, farm:4},
+  seiza:  {cat:'rare', star:3, farm:4},
+  uranai: {cat:'rare', star:4, farm:4},
+  hoshikuzu:{cat:'bad',  farm:4},
+  chokin: {cat:'rare', star:2, farm:5},
+  okanemochi:{cat:'rare', star:3, farm:5},
+  kinzou: {cat:'rare', star:4, farm:5},
+  nisekin:{cat:'bad',  farm:5},
+  tsutsumi:{cat:'bad', farm:5},
+  biidama:{cat:'rare', star:2, farm:6},
+  kantei: {cat:'rare', star:3, farm:6},
+  mirrorball:{cat:'rare', star:4, farm:6},
+  karabako:{cat:'bad',  farm:6},
+  kumori: {cat:'bad',  farm:6},
+  senbei: {cat:'rare', star:2, farm:7},
+  ajimi:  {cat:'rare', star:3, farm:7},
+  okashinoie:{cat:'rare', star:4, farm:7},
+  tokeaisu:{cat:'bad',  farm:7},
+  hoobukuro:{cat:'rare', star:2, farm:8},
+  namakemono:{cat:'rare', star:3, farm:8},
+  kujaku: {cat:'rare', star:4, farm:8},
+  kedama: {cat:'bad',  farm:8},
+  hone:   {cat:'bad',  farm:8},
+  mujuryoku:{cat:'rare', star:2, farm:9},
+  hikoushi:{cat:'rare', star:3, farm:9},
+  tenmon: {cat:'rare', star:4, farm:9},
+  karabukuro:{cat:'bad', farm:9},
+  crater: {cat:'bad',  farm:9},
+  bikkuri:{cat:'rare', star:2, farm:10},
+  tokei:  {cat:'rare', star:3, farm:10},
+  gattai: {cat:'rare', star:4, farm:10},
+  remocon:{cat:'bad',  farm:10},
+  yuusha: {cat:'rare', star:3, farm:11},
+  kataribe:{cat:'rare', star:3, farm:11},
+  sennin: {cat:'rare', star:4, farm:11},
+  nisedensetsu:{cat:'bad', farm:11},
+  sabiken:{cat:'bad',  farm:11},
 };
+for (const id in KINDS) tProps(KINDS[id], {name:() => t(`kind.${id}.name`), desc:() => t(`kind.${id}.desc`)});
 const ORDER = Object.keys(KINDS);
-const FARMS = ['はじまりの畑','やまの畑','ふしぎな畑','うみべの畑','星ふる畑','黄金の畑','宝石の畑','おかしの畑','どうぶつの畑','宇宙の畑','からくりの畑','伝説の畑'];
+const FARMS = []; for (let i = 0; i < 12; i++) Object.defineProperty(FARMS, i, {get:() => t('farm.' + i), enumerable:true});
 const FARM_IDS = ['farm1','farm2','farm3','farm4','farm5','farm6','farm7','farm8','farm9','farm10','farm11'];
 const GOOD_W = {futsu:5, maru:3, noppo:2, aka:2.5, chibi:2};
 /* わる芋：畑がふえると、わる芋もふえる（ver 3.0） */
@@ -1982,145 +2084,131 @@ const GROW = 1.17, AWAY_RATE = .1, AWAY_MAX = 8*3600;
 
 /* ---------- 施設・改良（仮の数字） ---------- */
 const BLD = [
-  {id:'part',  name:'パートさん',            cost:15,     cps:.08,     unit:'人', tag:'自動ではじく', desc:'ベルトの横で、わる芋をポイッとしてくれる。おやつはじゃがバター。'},
-  {id:'air',   name:'エアはじき機',          cost:100,    cps:.8,      unit:'台', tag:'自動ではじく', desc:'わる芋に、シュッと風を当ててはじく。ときどき帽子もとばす。'},
-  {id:'hatake',name:'いも畑',                cost:1100,   cps:6,      unit:'面', tag:'芋がふえる',   desc:'芋がたくさんとれる。ベルトに流れてくる芋もふえる。'},
-  {id:'robo',  name:'選別ロボ',              cost:12000,  cps:35,     unit:'台', tag:'自動ではじく', desc:'芋を見分けるロボット。たまに芋に話しかけている。'},
-  {id:'line2', name:'2号ライン',             cost:1.3e5,  cps:200,    unit:'本', tag:'',             desc:'となりにもう1本ベルトを引いた。見えないけど、ちゃんと動いてる。'},
-  {id:'chips', name:'ポテチ工場',            cost:1.4e6,  cps:1050,   unit:'棟', tag:'',             desc:'はじいた芋も、うすく切って揚げればおいしい。'},
-  {id:'truck', name:'いもトラック便',        cost:2e7,    cps:5900,   unit:'台', tag:'',             desc:'全国へ芋をとどける。荷台は芋でぎゅうぎゅう。'},
-  {id:'lab',   name:'いも研究所',            cost:3.3e8,  cps:33000,  unit:'棟', tag:'レアが出やすい', desc:'芋の声を聞く研究をしている。レア芋が少し出やすくなる。'},
-  {id:'sky',   name:'天空いも農園',          cost:5.1e9,  cps:1.95e5,  unit:'面', tag:'',             desc:'雲の上の畑。ちょうどいいお天気が、ずっとつづく。'},
-  {id:'space', name:'宇宙いもステーション',  cost:7.5e10, cps:1.2e6,  unit:'基', tag:'',             desc:'無重力で育てると、芋がまんまるになるらしい。'},
-  {id:'shrine',name:'いもの神社',            cost:1e12,   cps:7.5e6,    unit:'社', tag:'',             desc:'芋の神さまをまつった。おさいせんは、だいたい芋。'},
-  {id:'time',  name:'タイムマシン農場',      cost:1.4e13, cps:4.9e7,  unit:'台', tag:'',             desc:'あしたの芋を、きょう収穫する。たまにきのうの芋もまざる。'},
-  {id:'planet',name:'いもの惑星',            cost:1.7e14, cps:3.2e8,  unit:'個', tag:'',             desc:'まるごと芋でできた星。住んでいるのも、だいたい芋。'},
-  {id:'gate',  name:'いも次元ゲート',        cost:2.1e15, cps:2.2e9,  unit:'門', tag:'',             desc:'となりの宇宙の芋畑につながっている。むこうの芋もこっちを見ている。'},
-  {id:'bang',  name:'いもビッグバン',        cost:2.6e16, cps:1.6e10, unit:'回', tag:'',             desc:'宇宙のはじまりにも、芋があった。たぶん。'},
-  {id:'fractal',name:'いもフラクタル',       cost:3.1e17, cps:1.1e11, unit:'個', tag:'',             desc:'芋の中に芋があって、その中にもまた芋がある。どこまでも芋。'},
-  {id:'formula',name:'いもの方程式',         cost:7.1e19, cps:8.3e11, unit:'本', tag:'',             desc:'解くと芋が出てくる。答えは、いつも芋。'},
-  {id:'multi', name:'いも多元宇宙',          cost:1.2e22, cps:6.2e12, unit:'個', tag:'',             desc:'ちがう宇宙の工場とつながった。どの宇宙でも、みんな芋を選んでいる。'},
-  {id:'dream', name:'いもの夢',              cost:1.9e24, cps:4.8e13, unit:'夜', tag:'',             desc:'芋が見ている夢の中で、芋を育てる。起こさないように、そっと。'},
-  {id:'imo',   name:'いもそのもの',          cost:5.4e26, cps:3.2e14, unit:'個', tag:'',             desc:'工場が芋なのか、芋が工場なのか。もう、だれにもわからない。'},
+  {id:'part',  cost:15,     cps:.08,     tg:1},
+  {id:'air',   cost:100,    cps:.8,      tg:1},
+  {id:'hatake',cost:1100,   cps:6,      tg:1},
+  {id:'robo',  cost:12000,  cps:35,     tg:1},
+  {id:'line2', cost:1.3e5,  cps:200,    tg:0},
+  {id:'chips', cost:1.4e6,  cps:1050,   tg:0},
+  {id:'truck', cost:2e7,    cps:5900,   tg:0},
+  {id:'lab',   cost:3.3e8,  cps:33000,  tg:1},
+  {id:'sky',   cost:5.1e9,  cps:1.95e5,  tg:0},
+  {id:'space', cost:7.5e10, cps:1.2e6,  tg:0},
+  {id:'shrine',cost:1e12,   cps:7.5e6,    tg:0},
+  {id:'time',  cost:1.4e13, cps:4.9e7,  tg:0},
+  {id:'planet',cost:1.7e14, cps:3.2e8,  tg:0},
+  {id:'gate',  cost:2.1e15, cps:2.2e9,  tg:0},
+  {id:'bang',  cost:2.6e16, cps:1.6e10, tg:0},
+  {id:'fractal',cost:3.1e17, cps:1.1e11, tg:0},
+  {id:'formula',cost:7.1e19, cps:8.3e11, tg:0},
+  {id:'multi', cost:1.2e22, cps:6.2e12, tg:0},
+  {id:'dream', cost:1.9e24, cps:4.8e13, tg:0},
+  {id:'imo',   cost:5.4e26, cps:3.2e14, tg:0},
 ];
+for (const b of BLD) tProps(b, {name:() => t(`bld.${b.id}.name`), unit:() => t(`bld.${b.id}.unit`), tag:() => b.tg ? t(`bld.${b.id}.tag`) : '', desc:() => t(`bld.${b.id}.desc`)});
 const BI = Object.fromEntries(BLD.map(b => [b.id, b]));
-const TIERS = {
-  part:['おそろいのエプロン','まかないカレー','ベテランの勘','パートリーダー'],
-  air:['強力コンプレッサー','ノズル二連','芋センサー','台風モード'],
-  hatake:['ふかふかの土','品種かいりょう','畑の神さまのおまもり','ミミズ大使'],
-  robo:['ピカピカ点検','芋見分けAI','ロボ用ネクタイ','ロボの見る夢'],
-  line2:['ベルトの油さし','3交代シフト','夜のライトアップ','ベルト100メートル'],
-  chips:['うす切りスライサー','のり塩フレーバー','新商品会議','ポテチの日'],
-  truck:['カーナビ','冷蔵トラック','夜行便','空飛ぶトラック'],
-  lab:['芋の声マイク','すごい顕微鏡','いも学会','ノーベルいも賞'],
-  sky:['雲の水やり','天空ジョウロ','虹のビニールハウス','お天気スイッチ'],
-  space:['宇宙エレベーター','月面倉庫','銀河いも便','ワープ畑'],
-  shrine:['おさいせん箱','ご神木','いも祭りの太鼓','八百万のいも'],
-  time:['未来のカレンダー','タイムパラドックス保険','きのうの芋','あしたの芋'],
-  planet:['芋の衛星','空気をつくる','いも惑星の自転','いも星系'],
-  gate:['ゲートの鍵','となりの宇宙','次元の芋畑','無限ゲート'],
-  bang:['はじまりの芋','宇宙の芋の種','ふくらむ宇宙','いもでできた宇宙'],
-  fractal:['芋の中の芋','どこまでも芋','無限ズーム','芋のもよう'],
-  formula:['芋の定理','芋の証明','芋の公式','いちばん美しい芋の式'],
-  multi:['となりの工場','100の宇宙','宇宙のあいさつ','多元いも会議'],
-  dream:['いい夢まくら','夢日記','夢のつづき','正夢'],
-  imo:['芋のこころ','芋のことば','芋のたましい','芋のすべて'],
-};
-const TIER_PRE = ['金の', 'ダイヤの', '銀河の', '伝説の', '神話の', '夢の', '無限の', '究極の'];
 const TIER_NEED = [1, 5, 25, 50, 100, 150, 200, 250, 300, 350, 400, 450], TIER_COST = [10, 50, 500, 5000, 5e5, 5e7, 5e9, 5e11, 5e13, 5e15, 5e17, 5e19];
 /* スタッフ（ver 3.0）：持ち場はベルトの下のほう（G.zoneY から下）。sp＝ふつうのあいだ・min＝ぎっしりのときのあいだ（入りきらない分は ×数） */
 const STN = [
-  {b:'part', side:-1, base:7.0, reach:10, speak:'ポイッ', sp:12, min:5},
-  {b:'air',  side: 1, base:4.5, reach:10, speak:'シュッ', sp:14, min:6},
-  {b:'robo', side:-1, base:2.4, reach:11, speak:'ガシッ', sp:16, min:7},
+  {b:'part', side:-1, base:7.0, reach:10, sp:12, min:5},
+  {b:'air',  side: 1, base:4.5, reach:10, sp:14, min:6},
+  {b:'robo', side:-1, base:2.4, reach:11, sp:16, min:7},
 ];
 /* 人数・台数の段：10・25・50・100 で見た目が変わる */
 const stLv = n => n >= 100 ? 4 : n >= 50 ? 3 : n >= 25 ? 2 : n >= 10 ? 1 : 0;
+for (const s of STN) tProps(s, {speak:() => t(`stn.${s.b}.speak`)});
 const STN_OF = Object.fromEntries(STN.map(s => [s.b, s]));
 const UPG = [];
-for (const b of BLD) TIER_NEED.forEach((need, i) => UPG.push({id:b.id + (i+1), name:i < 4 ? TIERS[b.id][i] : TIER_PRE[i-4] + b.name, icon:b.id, tier:i+1, cost:b.cost*TIER_COST[i],
-  desc:`${b.name}の生産が2倍${STN_OF[b.id] ? '。はじくのも速くなる' : b.id === 'hatake' ? '' : ''}`, unlock:() => S.bld[b.id] >= need}));
+/* 施設の改良：1〜4段目は名前の表（upg.<施設><段>.name）、5段目からは「金の〇〇」などのひな形（upg.tier.<段>） */
+for (const b of BLD) TIER_NEED.forEach((need, i) => UPG.push(tProps({id:b.id + (i+1), icon:b.id, tier:i+1, cost:b.cost*TIER_COST[i], unlock:() => S.bld[b.id] >= need},
+  {name:() => i < 4 ? t(`upg.${b.id}${i+1}.name`) : t(`upg.tier.${i+1}`, {b:b.name}), desc:() => t(STN_OF[b.id] ? 'upg.bldx2st' : 'upg.bldx2', {b:b.name})})));
 UPG.push(
-  {id:'box1',  name:'ていねい箱づめ',   icon:'box',    tier:1, cost:60,  desc:'出荷でもらえるお金が2倍',               unlock:() => S.stats.shipped >= 20},
-  {id:'tap1',  name:'軍手',             icon:'glove',  tier:1, cost:100, desc:'ポイッでもらえるお金が2倍',             unlock:() => S.stats.flicked >= 10},
-  {id:'rare1', name:'虫めがね',         icon:'lens',   tier:1, cost:400, desc:'レア芋が1.5倍出やすい',                 unlock:() => S.stats.rares >= 1},
-  {id:'farm1', name:'やまの畑と契約',   icon:'map',    tier:1, cost:2000, desc:`やまの畑の芋が流れてくる（${ORDER.filter(k => KINDS[k].farm === 1).length}しゅるい）`, unlock:() => S.bld.hatake >= 1},
-  {id:'tap2',  name:'すべり止め軍手',   icon:'glove',  tier:2, cost:2000, desc:'ポイッでもらえるお金がさらに2倍',       unlock:() => S.stats.flicked >= 40},
-  {id:'box2',  name:'化粧箱',           icon:'box',    tier:2, cost:3000, desc:'出荷でもらえるお金がさらに2倍',        unlock:() => S.stats.shipped >= 150},
-  {id:'rare2', name:'ルーペ',           icon:'lens',   tier:2, cost:4e4, desc:'レア芋がさらに1.5倍出やすい',           unlock:() => S.stats.rares >= 5},
-  {id:'tap3',  name:'ポイッの極意',     icon:'gglove', tier:1, cost:5e4, desc:'ポイッするたび、毎秒の1%分ももらえる',   unlock:() => S.stats.flicked >= 100},
-  {id:'box3',  name:'ブランド箱',       icon:'box',    tier:3, cost:3e5, desc:'出荷でもらえるお金が3倍',               unlock:() => S.stats.shipped >= 800},
-  {id:'farm2', name:'ふしぎな畑と契約', icon:'map',    tier:2, cost:5e5, desc:'ふしぎな畑の芋が流れてくる（7しゅるい）', unlock:() => S.upg.farm1 && S.stats.earnedRun >= 1e5},
-  {id:'rare3', name:'レア芋の鑑定書',   icon:'scroll', tier:1, cost:4e7, desc:'レア芋のボーナスが2倍',                 unlock:() => S.stats.rares >= 15},
-  {id:'tap4',  name:'達人の手首',       icon:'gglove', tier:2, cost:5e6, desc:'ポイッで、毎秒の2%分もさらにもらえる',   unlock:() => S.stats.flicked >= 250},
-  {id:'fever1',name:'お祭りはっぴ',     icon:'star',   tier:1, cost:1e7, desc:'フィーバーが10秒のびる',                unlock:() => S.stats.fevers >= 1},
-  {id:'tap5',  name:'神の手',           icon:'gglove', tier:3, cost:5e8, desc:'ポイッで、毎秒の4%分もさらにもらえる',   unlock:() => S.stats.flicked >= 600},
-  {id:'zk1',   name:'いも図鑑・上巻',     icon:'book',   tier:1, cost:1e9,  desc:'図鑑ボーナスが1しゅるい +3% になる',     unlock:() => foundCount() >= 20},
-  {id:'rare4', name:'四つ葉のクローバー', icon:'clover', tier:3, cost:2e9,  desc:'レア芋がさらに1.5倍出やすい',           unlock:() => S.stats.rares >= 40},
-  {id:'farm3', name:'うみべの畑と契約',   icon:'map',    tier:3, cost:2e9,  desc:'うみべの畑の芋が流れてくる（5しゅるい）', unlock:() => S.upg.farm2 && S.stats.earnedRun >= 5e8},
-  {id:'box4',  name:'いも専用コンテナ',   icon:'box',    tier:4, cost:5e9,  desc:'出荷でもらえるお金がさらに3倍',         unlock:() => S.stats.shipped >= 4000},
-  {id:'fever2',name:'お祭り太鼓',         icon:'star',   tier:2, cost:1e10, desc:'フィーバーが7倍になる',                 unlock:() => S.stats.fevers >= 5},
-  {id:'rare5', name:'レア芋の写真集',     icon:'scroll', tier:2, cost:2e11, desc:'レア芋のボーナスがさらに2倍',           unlock:() => S.stats.rares >= 100},
-  {id:'farm4', name:'星ふる畑と契約',     icon:'map',    tier:4, cost:5e11, desc:'星ふる畑の芋が流れてくる（4しゅるい）',   unlock:() => S.upg.farm3 && S.perk.hoshi},
-  {id:'tap6',  name:'ポイッの伝説',       icon:'gglove', tier:4, cost:5e11, desc:'ポイッで、毎秒の8%分もさらにもらえる',   unlock:() => S.stats.flicked >= 1500},
-  {id:'boss',  name:'工場長の帽子',       icon:'trophy', tier:1, cost:1e12, desc:'実績ボーナスが1つ +2% になる',           unlock:() => achCount() >= 30},
-  {id:'zk2',   name:'いも図鑑・下巻',     icon:'book',   tier:2, cost:1e13, desc:'図鑑ボーナスが1しゅるい +4% になる',     unlock:() => S.upg.zk1 && foundCount() >= 30},
+  {id:'box1',  icon:'box',    tier:1, cost:60,  tx:1,               unlock:() => S.stats.shipped >= 20},
+  {id:'tap1',  icon:'glove',  tier:1, cost:100, tx:1,             unlock:() => S.stats.flicked >= 10},
+  {id:'rare1', icon:'lens',   tier:1, cost:400, tx:1,                 unlock:() => S.stats.rares >= 1},
+  {id:'farm1', icon:'map',    tier:1, cost:2000, tx:2, unlock:() => S.bld.hatake >= 1},
+  {id:'tap2',  icon:'glove',  tier:2, cost:2000, tx:1,       unlock:() => S.stats.flicked >= 40},
+  {id:'box2',  icon:'box',    tier:2, cost:3000, tx:1,        unlock:() => S.stats.shipped >= 150},
+  {id:'rare2', icon:'lens',   tier:2, cost:4e4, tx:1,           unlock:() => S.stats.rares >= 5},
+  {id:'tap3',  icon:'gglove', tier:1, cost:5e4, tx:1,   unlock:() => S.stats.flicked >= 100},
+  {id:'box3',  icon:'box',    tier:3, cost:3e5, tx:1,               unlock:() => S.stats.shipped >= 800},
+  {id:'farm2', icon:'map',    tier:2, cost:5e5, tx:1, unlock:() => S.upg.farm1 && S.stats.earnedRun >= 1e5},
+  {id:'rare3', icon:'scroll', tier:1, cost:4e7, tx:1,                 unlock:() => S.stats.rares >= 15},
+  {id:'tap4',  icon:'gglove', tier:2, cost:5e6, tx:1,   unlock:() => S.stats.flicked >= 250},
+  {id:'fever1',icon:'star',   tier:1, cost:1e7, tx:1,                unlock:() => S.stats.fevers >= 1},
+  {id:'tap5',  icon:'gglove', tier:3, cost:5e8, tx:1,   unlock:() => S.stats.flicked >= 600},
+  {id:'zk1',   icon:'book',   tier:1, cost:1e9,  tx:1,     unlock:() => foundCount() >= 20},
+  {id:'rare4', icon:'clover', tier:3, cost:2e9,  tx:1,           unlock:() => S.stats.rares >= 40},
+  {id:'farm3', icon:'map',    tier:3, cost:2e9,  tx:1, unlock:() => S.upg.farm2 && S.stats.earnedRun >= 5e8},
+  {id:'box4',  icon:'box',    tier:4, cost:5e9,  tx:1,         unlock:() => S.stats.shipped >= 4000},
+  {id:'fever2',icon:'star',   tier:2, cost:1e10, tx:1,                 unlock:() => S.stats.fevers >= 5},
+  {id:'rare5', icon:'scroll', tier:2, cost:2e11, tx:1,           unlock:() => S.stats.rares >= 100},
+  {id:'farm4', icon:'map',    tier:4, cost:5e11, tx:1,   unlock:() => S.upg.farm3 && S.perk.hoshi},
+  {id:'tap6',  icon:'gglove', tier:4, cost:5e11, tx:1,   unlock:() => S.stats.flicked >= 1500},
+  {id:'boss',  icon:'trophy', tier:1, cost:1e12, tx:1,           unlock:() => achCount() >= 30},
+  {id:'zk2',   icon:'book',   tier:2, cost:1e13, tx:1,     unlock:() => S.upg.zk1 && foundCount() >= 30},
 );
+/* tx:1 は名前と説明が表のとおり。tx:2（やまの畑）は説明にしゅるいの数をさしこむ */
+const farmDesc = f => t('upg.farmDesc', {farm:FARMS[f], n:ORDER.filter(k => KINDS[k].farm === f).length});
+for (const u of UPG) if (u.tx) tProps(u, {name:() => t(`upg.${u.id}.name`), desc:u.tx === 2 ? () => farmDesc(1) : () => t(`upg.${u.id}.desc`)});
 const FARM_DEALS = [[5, 1e15, 'ougon'], [6, 1e18, 'houseki'], [7, 1e21, 'okashi'], [8, 1e25, 'doubutsu'], [9, 1e30, 'uchu'], [10, 1e36, 'karakuri'], [11, 1e43, 'densetsu']];
-for (const [f, cost, pk] of FARM_DEALS) UPG.push({id:'farm' + f, name:`${FARMS[f]}と契約`, icon:'map', tier:Math.min(6, f - 2), cost, desc:`${FARMS[f]}の芋が流れてくる（${ORDER.filter(k => KINDS[k].farm === f).length}しゅるい）`, unlock:() => S.upg['farm' + (f - 1)] && S.perk[pk]});
-const CATS = [['neko1','みならいねこ',15,9e6,.1], ['neko2','しごとねこ',35,9e9,.125], ['neko3','ベテランねこ',60,9e12,.15], ['neko4','ねこ係長',90,9e16,.175], ['neko5','ねこ部長',130,9e21,.2], ['neko6','ねこ社長',170,9e27,.2], ['neko7','ねこ会長',210,9e34,.2]];
-CATS.forEach(([id, name, need, cost, f], i) => UPG.push({id, name, icon:'cat', tier:Math.min(6, i + 1), cost, desc:`ねこが工場を手伝う。実績1つにつき 生産 +${(f*4).toFixed(1)}%（かけ算）`, unlock:() => achCount() >= need}));
+for (const [f, cost, pk] of FARM_DEALS) UPG.push(tProps({id:'farm' + f, icon:'map', tier:Math.min(6, f - 2), cost, unlock:() => S.upg['farm' + (f - 1)] && S.perk[pk]}, {name:() => t('upg.farmName', {farm:FARMS[f]}), desc:() => farmDesc(f)}));
+const CATS = [['neko1',15,9e6,.1], ['neko2',35,9e9,.125], ['neko3',60,9e12,.15], ['neko4',90,9e16,.175], ['neko5',130,9e21,.2], ['neko6',170,9e27,.2], ['neko7',210,9e34,.2]];
+CATS.forEach(([id, need, cost, f], i) => UPG.push(tProps({id, icon:'cat', tier:Math.min(6, i + 1), cost, unlock:() => achCount() >= need},
+  {name:() => t(`upg.${id}.name`), desc:() => t('upg.cat.desc', {p:dec((f*4).toFixed(1))})})));
 const UI = Object.fromEntries(UPG.map(u => [u.id, u]));
 
 const GOALS = [
-  {t:'芋を10こ出荷する',            n:10,  v:() => S.stats.shipped, r:10},
+  {n:10,  v:() => S.stats.shipped, r:10},
   /* パートさんたちが自動ではじいたぶん（stats.auto）も数える（v1.1：先にパートさんをやとうと、わる芋をとられて進まなくなった） */
-  {t:'わる芋を5こポイッする',        n:5,   v:() => S.stats.flicked + S.stats.auto, r:10},
-  {t:'パートさんを1人やとう',        n:1,   v:() => S.bld.part, r:15},
-  {t:'レア芋を1つ見つける',          n:1,   v:() => S.stats.rares, r:20},
-  {t:'改良を1つ買う',                n:1,   v:() => S.stats.upgs, r:30},
-  {t:'エアはじき機を置く',           n:1,   v:() => S.bld.air, r:50},
-  {t:'パートさんを5人にする',        n:5,   v:() => S.bld.part, r:60},
-  {t:'毎秒 10円 をこえる',           n:10,  v:() => Math.floor(D.rate), r:80},
-  {t:'図鑑を8しゅるいうめる',        n:8,   v:() => foundCount(), r:100},
-  {t:'いも畑を1つ作る',              n:1,   v:() => S.bld.hatake, r:150},
-  {t:'やまの畑と契約する',           n:1,   v:() => S.upg.farm1 ? 1 : 0, r:300},
-  {t:'選別ロボを置く',               n:1,   v:() => S.bld.robo, r:1000},
-  {t:'毎秒 500円 をこえる',          n:500, v:() => Math.floor(D.rate), r:3000},
-  {t:'図鑑を14しゅるいうめる',       n:14,  v:() => foundCount(), r:8000},
-  {t:'2号ラインを引く',              n:1,   v:() => S.bld.line2, r:2e4},
-  {t:'ふしぎな畑と契約する',         n:1,   v:() => S.upg.farm2 ? 1 : 0, r:5e4},
-  {t:'ポテチ工場を建てる',           n:1,   v:() => S.bld.chips, r:3e5},
-  {t:'図鑑を19しゅるいうめる',       n:19,  v:() => foundCount(), r:8e5},
-  {t:'毎秒 1万円 をこえる',          n:1e4, v:() => Math.floor(D.rate), r:1.5e6},
-  {t:'いもトラック便を走らせる',     n:1,   v:() => S.bld.truck, r:4e6},
-  {t:'いも研究所を建てる',           n:1,   v:() => S.bld.lab, r:6e7},
-  {t:'うみべの畑と契約する',         n:1,   v:() => S.upg.farm3 ? 1 : 0, r:3e8},
-  {t:'天空いも農園をひらく',         n:1,   v:() => S.bld.sky, r:1e9},
-  {t:'宇宙いもステーションを打ち上げる', n:1, v:() => S.bld.space, r:1.5e10},
-  {t:'工場をたたんで、転生する',     n:1,   v:() => S.prestiges, r:100},
-  {t:'種の改良を1つ買う',            n:1,   v:() => Object.keys(S.perk).length, r:500},
-  {t:'星ふる畑と契約する',           n:1,   v:() => S.upg.farm4 ? 1 : 0, r:1e11},
-  {t:'いもの神社を建てる',           n:1,   v:() => S.bld.shrine, r:2e11},
-  {t:'タイムマシン農場を動かす',     n:1,   v:() => S.bld.time, r:2.5e12},
-  {t:'いもの惑星をつくる',           n:1,   v:() => S.bld.planet, r:3e13},
-  {t:'いも次元ゲートをひらく',       n:1,   v:() => S.bld.gate, r:4e14},
-  {t:'いもビッグバンをおこす',       n:1,   v:() => S.bld.bang, r:5e15},
-  {t:'黄金の畑と契約する',           n:1,   v:() => S.upg.farm5 ? 1 : 0, r:5e14},
-  {t:'いもフラクタルを組み立てる',   n:1,   v:() => S.bld.fractal, r:6e16},
-  {t:'宝石の畑と契約する',           n:1,   v:() => S.upg.farm6 ? 1 : 0, r:5e17},
-  {t:'いもの方程式を解く',           n:1,   v:() => S.bld.formula, r:1.5e19},
-  {t:'おかしの畑と契約する',         n:1,   v:() => S.upg.farm7 ? 1 : 0, r:5e20},
-  {t:'いも多元宇宙につなぐ',         n:1,   v:() => S.bld.multi, r:2.5e21},
-  {t:'いもの夢を見る',               n:1,   v:() => S.bld.dream, r:4e23},
-  {t:'どうぶつの畑と契約する',       n:1,   v:() => S.upg.farm8 ? 1 : 0, r:5e24},
-  {t:'いもそのものになる',           n:1,   v:() => S.bld.imo, r:1e26},
-  {t:'宇宙の畑と契約する',           n:1,   v:() => S.upg.farm9 ? 1 : 0, r:5e29},
-  {t:'からくりの畑と契約する',       n:1,   v:() => S.upg.farm10 ? 1 : 0, r:5e35},
-  {t:'伝説の畑と契約する',           n:1,   v:() => S.upg.farm11 ? 1 : 0, r:5e42},
-  {t:'図鑑をぜんぶうめる',           n:ORDER.length, v:() => foundCount(), r:1e45},
-  {t:'かせいだ合計 1無量大数円',     n:1e68, v:() => S.stats.earned, r:1e66},
+  {n:5,   v:() => S.stats.flicked + S.stats.auto, r:10},
+  {n:1,   v:() => S.bld.part, r:15},
+  {n:1,   v:() => S.stats.rares, r:20},
+  {n:1,   v:() => S.stats.upgs, r:30},
+  {n:1,   v:() => S.bld.air, r:50},
+  {n:5,   v:() => S.bld.part, r:60},
+  {gt:'rate', n:10,  v:() => Math.floor(D.rate), r:80},
+  {n:8,   v:() => foundCount(), r:100},
+  {n:1,   v:() => S.bld.hatake, r:150},
+  {n:1,   v:() => S.upg.farm1 ? 1 : 0, r:300},
+  {n:1,   v:() => S.bld.robo, r:1000},
+  {gt:'rate', n:500, v:() => Math.floor(D.rate), r:3000},
+  {n:14,  v:() => foundCount(), r:8000},
+  {n:1,   v:() => S.bld.line2, r:2e4},
+  {n:1,   v:() => S.upg.farm2 ? 1 : 0, r:5e4},
+  {n:1,   v:() => S.bld.chips, r:3e5},
+  {n:19,  v:() => foundCount(), r:8e5},
+  {gt:'rate', n:1e4, v:() => Math.floor(D.rate), r:1.5e6},
+  {n:1,   v:() => S.bld.truck, r:4e6},
+  {n:1,   v:() => S.bld.lab, r:6e7},
+  {n:1,   v:() => S.upg.farm3 ? 1 : 0, r:3e8},
+  {n:1,   v:() => S.bld.sky, r:1e9},
+  {n:1, v:() => S.bld.space, r:1.5e10},
+  {n:1,   v:() => S.prestiges, r:100},
+  {n:1,   v:() => Object.keys(S.perk).length, r:500},
+  {n:1,   v:() => S.upg.farm4 ? 1 : 0, r:1e11},
+  {n:1,   v:() => S.bld.shrine, r:2e11},
+  {n:1,   v:() => S.bld.time, r:2.5e12},
+  {n:1,   v:() => S.bld.planet, r:3e13},
+  {n:1,   v:() => S.bld.gate, r:4e14},
+  {n:1,   v:() => S.bld.bang, r:5e15},
+  {n:1,   v:() => S.upg.farm5 ? 1 : 0, r:5e14},
+  {n:1,   v:() => S.bld.fractal, r:6e16},
+  {n:1,   v:() => S.upg.farm6 ? 1 : 0, r:5e17},
+  {n:1,   v:() => S.bld.formula, r:1.5e19},
+  {n:1,   v:() => S.upg.farm7 ? 1 : 0, r:5e20},
+  {n:1,   v:() => S.bld.multi, r:2.5e21},
+  {n:1,   v:() => S.bld.dream, r:4e23},
+  {n:1,   v:() => S.upg.farm8 ? 1 : 0, r:5e24},
+  {n:1,   v:() => S.bld.imo, r:1e26},
+  {n:1,   v:() => S.upg.farm9 ? 1 : 0, r:5e29},
+  {n:1,   v:() => S.upg.farm10 ? 1 : 0, r:5e35},
+  {n:1,   v:() => S.upg.farm11 ? 1 : 0, r:5e42},
+  {n:ORDER.length, v:() => foundCount(), r:1e45},
+  {gt:'earned', n:1e68, v:() => S.stats.earned, r:1e66},
 ];
+/* めあての文は表の goal.<番号>（数字の入るものは tpl.<ひな形>） */
+GOALS.forEach((g, i) => tProps(g, {t:() => g.gt ? TPL[g.gt](g.n) : t('goal.' + i)}));
 
 /* ---------- 転生（いもの種）・種の改良 ---------- */
 const PRES_MIN = 1e12;
@@ -2128,42 +2216,43 @@ const presGain = () => Math.floor(Math.cbrt(S.stats.earnedRun/(PRES_MIN/1000))*(
 const canPres = () => S.stats.earnedRun >= PRES_MIN;
 const seedsAv = () => Math.max(0, S.seeds - S.seedsUsed);
 const seedMulOf = n => 1 + .3*Math.sqrt(n);
-const fmtX = x => x < 10 ? x.toFixed(2) : x < 100 ? x.toFixed(1) : fmt(x);
+const fmtX = x => x < 10 ? dec(x.toFixed(2)) : x < 100 ? dec(x.toFixed(1)) : fmt(x);
 const KISEKI0 = 1e8, KISEKI_R = 4;
 const kisekiCost = () => KISEKI0*Math.pow(KISEKI_R, S.kiseki);
 const PERKS = [
-  {id:'tanemaki',name:'はじめの手みやげ', icon:'part',   cost:3,   desc:'転生のあと、パートさんが10人いる'},
-  {id:'shikin',  name:'開業資金',         icon:'coin',   cost:5,   desc:'転生のあと、1万円から始まる'},
-  {id:'gunte',   name:'ポイッの記憶',     icon:'glove',  cost:6,   desc:'軍手2つと箱づめ2つを持って始まる'},
-  {id:'kioku1',  name:'契約の記憶',       icon:'map',    cost:8,   desc:'やま・ふしぎな畑の契約を持って始まる'},
-  {id:'jouro',   name:'金のじょうろ',     icon:'clover', cost:10,  desc:'レア芋が1.25倍出やすい'},
-  {id:'rusuban', name:'留守番ロボ',       icon:'robo',   cost:10,  desc:'留守ボーナスが毎秒の2.5割・最大12時間に'},
-  {id:'matsuri', name:'長いお祭り',       icon:'star',   cost:12,  desc:'フィーバーが10秒のびる'},
-  {id:'jidou',   name:'自動選別AI',       icon:'air',    cost:15,  desc:'自動ではじく施設が1.5倍速くなる'},
-  {id:'kago1',   name:'いもの加護',       icon:'seed',   cost:20,  desc:'生産が1.25倍'},
-  {id:'hoshi',   name:'星のたね',         icon:'sky',    cost:25,  desc:'星ふる畑と契約できるようになる'},
-  {id:'hatsuga', name:'種の発芽',         icon:'hatake', cost:30,  desc:'転生でもらえる種が1.2倍'},
-  {id:'kioku2',  name:'改良の記憶',       icon:'scroll', cost:40,  desc:'施設の1段目の改良を持って始まる'},
-  {id:'kago2',   name:'いもの大加護',     icon:'seed',   cost:60,  desc:'生産が1.5倍'},
-  {id:'kago3',   name:'いもの神加護',     icon:'shrine', cost:200, desc:'生産が2倍'},
-  {id:'manako',  name:'黄金のまなざし',   icon:'lens',   cost:300,   desc:'レア芋がさらに1.5倍出やすい'},
-  {id:'ougon',   name:'黄金の地図',       icon:'map',    cost:1e3,   desc:'黄金の畑と契約できるようになる'},
-  {id:'kioku3',  name:'契約の記憶・上',   icon:'map',    cost:3000,  desc:'うみべ・星ふる畑の契約も持って始まる'},
-  {id:'houseki', name:'宝石の地図',       icon:'map',    cost:1e4,  desc:'宝石の畑と契約できるようになる'},
-  {id:'toki',    name:'時のたね',         icon:'time',   cost:1e4,  desc:'留守ボーナスが毎秒の5割・最大24時間に'},
-  {id:'okashi',  name:'おかしの地図',     icon:'map',    cost:1e5, desc:'おかしの畑と契約できるようになる'},
-  {id:'nekote',  name:'ねこの手',         icon:'cat',    cost:1e5,   desc:'ねこのボーナスが1.5倍'},
-  {id:'matsuri2',name:'永遠のお祭り',     icon:'star',   cost:3e5,   desc:'フィーバーがさらに20秒のびる'},
-  {id:'doubutsu',name:'どうぶつの地図',   icon:'map',    cost:1e6,   desc:'どうぶつの畑と契約できるようになる'},
-  {id:'kago4',   name:'いもの宇宙加護',   icon:'planet', cost:1e6, desc:'生産が3倍'},
-  {id:'uchu',    name:'宇宙の地図',       icon:'map',    cost:1e7,   desc:'宇宙の畑と契約できるようになる'},
-  {id:'hatsuga2',name:'種の大発芽',       icon:'hatake', cost:3e7,   desc:'転生でもらえる種がさらに1.5倍'},
-  {id:'karakuri',name:'からくりの地図',   icon:'map',    cost:1e9,   desc:'からくりの畑と契約できるようになる'},
-  {id:'kago5',   name:'無限のいも',       icon:'gate',   cost:1e9,   desc:'生産が5倍'},
-  {id:'densetsu',name:'伝説の地図',       icon:'map',    cost:1e11,   desc:'伝説の畑と契約できるようになる'},
-  {id:'kago6',   name:'いもの神話',       icon:'bang',   cost:1e11,   desc:'生産が10倍'},
-  {id:'kago7',   name:'いもの真理',       icon:'imo',    cost:1e14,  desc:'生産が20倍'},
+  {id:'tanemaki',icon:'part',   cost:3},
+  {id:'shikin',  icon:'coin',   cost:5},
+  {id:'gunte',   icon:'glove',  cost:6},
+  {id:'kioku1',  icon:'map',    cost:8},
+  {id:'jouro',   icon:'clover', cost:10},
+  {id:'rusuban', icon:'robo',   cost:10},
+  {id:'matsuri', icon:'star',   cost:12},
+  {id:'jidou',   icon:'air',    cost:15},
+  {id:'kago1',   icon:'seed',   cost:20},
+  {id:'hoshi',   icon:'sky',    cost:25},
+  {id:'hatsuga', icon:'hatake', cost:30},
+  {id:'kioku2',  icon:'scroll', cost:40},
+  {id:'kago2',   icon:'seed',   cost:60},
+  {id:'kago3',   icon:'shrine', cost:200},
+  {id:'manako',  icon:'lens',   cost:300},
+  {id:'ougon',   icon:'map',    cost:1e3},
+  {id:'kioku3',  icon:'map',    cost:3000},
+  {id:'houseki', icon:'map',    cost:1e4},
+  {id:'toki',    icon:'time',   cost:1e4},
+  {id:'okashi',  icon:'map',    cost:1e5},
+  {id:'nekote',  icon:'cat',    cost:1e5},
+  {id:'matsuri2',icon:'star',   cost:3e5},
+  {id:'doubutsu',icon:'map',    cost:1e6},
+  {id:'kago4',   icon:'planet', cost:1e6},
+  {id:'uchu',    icon:'map',    cost:1e7},
+  {id:'hatsuga2',icon:'hatake', cost:3e7},
+  {id:'karakuri',icon:'map',    cost:1e9},
+  {id:'kago5',   icon:'gate',   cost:1e9},
+  {id:'densetsu',icon:'map',    cost:1e11},
+  {id:'kago6',   icon:'bang',   cost:1e11},
+  {id:'kago7',   icon:'imo',    cost:1e14},
 ];
+for (const p of PERKS) tProps(p, {name:() => t(`perk.${p.id}.name`), desc:() => t(`perk.${p.id}.desc`)});
 const PI_ = Object.fromEntries(PERKS.map(x => [x.id, x]));
 function applyPerk(id, start){
   if (id === 'tanemaki') S.bld.part = Math.max(S.bld.part, 10);
@@ -2173,111 +2262,117 @@ function applyPerk(id, start){
   if (id === 'kioku2') for (const b of BLD) S.upg[b.id + '1'] = true;
   if (id === 'kioku3') S.upg.farm1 = S.upg.farm2 = S.upg.farm3 = S.upg.farm4 = true;
 }
-
 /* ---------- 実績（1つにつき生産 +1%） ---------- */
-const fmtH = s => s >= 3600 ? Math.floor(s/360)/10 + '時間' : Math.floor(s/60) + '分';
+const fmtH = s => s >= 3600 ? t('time.h', {h:dec(String(Math.floor(s/360)/10))}) : t('time.m', {m:Math.floor(s/60)});
+/* 数字の入る文のひな形（実績・めあて）。日本語は前と同じ字になる */
+const TPL = {earned:n => t('tpl.earned', {m:money(n)}), rate:n => t('tpl.rate', {m:money(n)}), ship:n => t('tpl.ship', {n:fmt(n)}), flick:n => t('tpl.flick', {n:fmt(n)}),
+  auto:n => t('tpl.auto', {n:fmt(n)}), rare:n => t('tpl.rare', {n:fmt(n)}), seed:n => t('tpl.seed', {n:fmt(n)}), play:n => t('tpl.play', {t:fmtH(n)})};
 const catFound = c => ORDER.filter(k => KINDS[k].cat === c && S.found[k] > 0).length;
 const catAll = c => ORDER.filter(k => KINDS[k].cat === c).length;
 const bldTotal = () => Object.values(S.bld).reduce((a, b) => a + b, 0);
 const ACH = [
-  {id:'ship1', name:'ベルトになれた',     d:'芋を100こ出荷する',            v:() => S.stats.shipped, n:100},
-  {id:'ship2', name:'出荷のプロ',         d:'芋を1,000こ出荷する',          v:() => S.stats.shipped, n:1000},
-  {id:'ship3', name:'いも街道',           d:'芋を1万こ出荷する',            v:() => S.stats.shipped, n:1e4},
-  {id:'ship4', name:'全国にとどけ',       d:'芋を10万こ出荷する',           v:() => S.stats.shipped, n:1e5},
-  {id:'flick1',name:'ポイッの見習い',     d:'わる芋を50こポイッする',       v:() => S.stats.flicked, n:50},
-  {id:'flick2',name:'ポイッの達人',       d:'わる芋を500こポイッする',      v:() => S.stats.flicked, n:500},
-  {id:'flick3',name:'ポイッの神さま',     d:'わる芋を3,000こポイッする',    v:() => S.stats.flicked, n:3000},
-  {id:'auto1', name:'たよれる仲間',       d:'施設がわる芋を100こはじく',    v:() => S.stats.auto, n:100},
-  {id:'auto2', name:'自動化の夜明け',     d:'施設がわる芋を1万こはじく',    v:() => S.stats.auto, n:1e4},
-  {id:'auto3', name:'完全自動工場',       d:'施設がわる芋を10万こはじく',   v:() => S.stats.auto, n:1e5},
-  {id:'rare1', name:'キラキラ好き',       d:'レア芋を10こつかまえる',       v:() => S.stats.rares, n:10},
-  {id:'rare2', name:'レア芋ハンター',     d:'レア芋を100こつかまえる',      v:() => S.stats.rares, n:100},
-  {id:'rare3', name:'芋の目きき',         d:'レア芋を500こつかまえる',      v:() => S.stats.rares, n:500},
-  {id:'kin',   name:'きんきらきん',       d:'きんいもを3回つかまえる',      v:() => S.found.kin || 0, n:3},
-  {id:'niji',  name:'にじの向こう',       d:'にじいもを3回つかまえる',      v:() => S.found.niji || 0, n:3},
-  {id:'nemuri',name:'おやすみ係',         d:'ねむりいもを10回つかまえる',   v:() => S.found.nemuri || 0, n:10},
-  {id:'fev1',  name:'はじめてのお祭り',   d:'フィーバーを1回',              v:() => S.stats.fevers, n:1},
-  {id:'fev2',  name:'お祭りさわぎ',       d:'フィーバーを10回',             v:() => S.stats.fevers, n:10},
-  {id:'fev3',  name:'まいにちお祭り',     d:'フィーバーを50回',             v:() => S.stats.fevers, n:50},
-  {id:'zkg',   name:'ふつうがいちばん',   d:'ふつう芋をぜんぶ図鑑に',       v:() => catFound('good'), n:catAll('good')},
-  {id:'zkb',   name:'わるもの名鑑',       d:'わる芋をぜんぶ図鑑に',         v:() => catFound('bad'), n:catAll('bad')},
-  {id:'zkr',   name:'キラキラ大集合',     d:'レア芋をぜんぶ図鑑に',         v:() => catFound('rare'), n:catAll('rare')},
-  {id:'earn1', name:'はじめての1万円',    d:'かせいだ合計 1万円',           v:() => S.stats.earned, n:1e4},
-  {id:'earn2', name:'いも長者',           d:'かせいだ合計 100万円',         v:() => S.stats.earned, n:1e6},
-  {id:'earn3', name:'いも財閥',           d:'かせいだ合計 1億円',           v:() => S.stats.earned, n:1e8},
-  {id:'earn4', name:'いも帝国',           d:'かせいだ合計 1兆円',           v:() => S.stats.earned, n:1e12},
-  {id:'earn5', name:'銀河いもバンク',     d:'かせいだ合計 100兆円',         v:() => S.stats.earned, n:1e14},
-  {id:'rate1', name:'チャリンチャリン',   d:'毎秒 100円 をこえる',          v:() => Math.floor(D.rate), n:100},
-  {id:'rate2', name:'お金の川',           d:'毎秒 1万円 をこえる',          v:() => Math.floor(D.rate), n:1e4},
-  {id:'rate3', name:'お金の滝',           d:'毎秒 100万円 をこえる',        v:() => Math.floor(D.rate), n:1e6},
-  {id:'bld1',  name:'小さな工場',         d:'施設を合計10こ建てる',         v:bldTotal, n:10},
-  {id:'bld2',  name:'大きな工場',         d:'施設を合計100こ建てる',        v:bldTotal, n:100},
-  {id:'bld3',  name:'いもの都',           d:'施設を合計300こ建てる',        v:bldTotal, n:300},
-  {id:'part50',name:'にぎやかな休けい室', d:'パートさんを50人にする',       v:() => S.bld.part, n:50},
-  {id:'all10', name:'工場そろいぶみ',     d:'施設を10しゅるい建てる',       v:() => BLD.filter(b => S.bld[b.id] > 0).length, n:10},
-  {id:'all15', name:'いも宇宙そろいぶみ', d:'施設を15しゅるい建てる',       v:() => BLD.filter(b => S.bld[b.id] > 0).length, n:15},
-  {id:'all20', name:'すべてがそろった',   d:'施設を20しゅるいぜんぶ建てる', v:() => BLD.filter(b => S.bld[b.id] > 0).length, n:BLD.length},
-  {id:'upg1',  name:'カイゼン',           d:'改良を10こ買う',               v:() => Object.keys(S.upg).length, n:10},
-  {id:'upg2',  name:'カイゼンのカイゼン', d:'改良を30こ買う',               v:() => Object.keys(S.upg).length, n:30},
-  {id:'upg3',  name:'改良コンプリート',   d:'改良をぜんぶ買う',             v:() => Object.keys(S.upg).length, n:UPG.length},
-  {id:'play1', name:'シフトに入った',     d:'30分あそぶ',                   v:() => S.stats.play, n:1800, f:fmtH},
-  {id:'play2', name:'ベテラン',           d:'3時間あそぶ',                  v:() => S.stats.play, n:3*3600, f:fmtH},
-  {id:'play3', name:'工場長',             d:'10時間あそぶ',                 v:() => S.stats.play, n:10*3600, f:fmtH},
-  {id:'rate4', name:'お金の宇宙',         d:'毎秒 1億円 をこえる',          v:() => Math.floor(D.rate), n:1e8},
-  {id:'earn6', name:'京のいも',           d:'かせいだ合計 1京円',           v:() => S.stats.earned, n:1e16},
-  {id:'mabo',  name:'まぼろしを見た',     d:'まぼろしいもをつかまえる',     v:() => S.found.maboroshi || 0, n:1},
-  {id:'sfev',  name:'スーパーお祭り',     d:'スーパーフィーバーを1回',      v:() => S.stats.superFevers || 0, n:1},
-  {id:'pres1', name:'あたらしい土地',     d:'転生を1回',                    v:() => S.prestiges, n:1},
-  {id:'pres2', name:'旅するいも工場',     d:'転生を5回',                    v:() => S.prestiges, n:5},
-  {id:'pres3', name:'いもはめぐる',       d:'転生を20回',                   v:() => S.prestiges, n:20},
-  {id:'seed1', name:'種もち',             d:'いもの種を100こ集める',        v:() => S.seeds, n:100},
-  {id:'seed2', name:'いもの種バンク',     d:'いもの種を1,000こ集める',      v:() => S.seeds, n:1000},
-  {id:'perkAll',name:'種の改良コンプリート', d:'種の改良をぜんぶ買う',      v:() => Object.keys(S.perk).length, n:PERKS.length},
-  {id:'away',  name:'おかえりなさい',     d:'留守ボーナスを受けとる',       v:() => S.stats.away, n:1},
-  {id:'goals', name:'めあてコンプリート', d:'めあてをぜんぶ達成する',       v:() => S.goal, n:GOALS.length},
-  {id:'cmp',   name:'おわびの菓子折り',   d:'クレームを10回もらう',         v:() => S.stats.complaints, n:10},
-  {id:'miss',  name:'うっかりさん',       d:'いい芋を10回はじいちゃう',     v:() => S.stats.misses, n:10},
+  {id:'ship1', dt:'ship', v:() => S.stats.shipped, n:100},
+  {id:'ship2', dt:'ship', v:() => S.stats.shipped, n:1000},
+  {id:'ship3', dt:'ship', v:() => S.stats.shipped, n:1e4},
+  {id:'ship4', dt:'ship', v:() => S.stats.shipped, n:1e5},
+  {id:'flick1', dt:'flick',v:() => S.stats.flicked, n:50},
+  {id:'flick2', dt:'flick',v:() => S.stats.flicked, n:500},
+  {id:'flick3', dt:'flick',v:() => S.stats.flicked, n:3000},
+  {id:'auto1', dt:'auto', v:() => S.stats.auto, n:100},
+  {id:'auto2', dt:'auto', v:() => S.stats.auto, n:1e4},
+  {id:'auto3', dt:'auto', v:() => S.stats.auto, n:1e5},
+  {id:'rare1', dt:'rare', v:() => S.stats.rares, n:10},
+  {id:'rare2', dt:'rare', v:() => S.stats.rares, n:100},
+  {id:'rare3', dt:'rare', v:() => S.stats.rares, n:500},
+  {id:'kin',   v:() => S.found.kin || 0, n:3},
+  {id:'niji',  v:() => S.found.niji || 0, n:3},
+  {id:'nemuri',v:() => S.found.nemuri || 0, n:10},
+  {id:'fev1',  v:() => S.stats.fevers, n:1},
+  {id:'fev2',  v:() => S.stats.fevers, n:10},
+  {id:'fev3',  v:() => S.stats.fevers, n:50},
+  {id:'zkg',   v:() => catFound('good'), n:catAll('good')},
+  {id:'zkb',   v:() => catFound('bad'), n:catAll('bad')},
+  {id:'zkr',   v:() => catFound('rare'), n:catAll('rare')},
+  {id:'earn1', dt:'earned', v:() => S.stats.earned, n:1e4},
+  {id:'earn2', dt:'earned', v:() => S.stats.earned, n:1e6},
+  {id:'earn3', dt:'earned', v:() => S.stats.earned, n:1e8},
+  {id:'earn4', dt:'earned', v:() => S.stats.earned, n:1e12},
+  {id:'earn5', dt:'earned', v:() => S.stats.earned, n:1e14},
+  {id:'rate1', dt:'rate', v:() => Math.floor(D.rate), n:100},
+  {id:'rate2', dt:'rate', v:() => Math.floor(D.rate), n:1e4},
+  {id:'rate3', dt:'rate', v:() => Math.floor(D.rate), n:1e6},
+  {id:'bld1',  v:bldTotal, n:10},
+  {id:'bld2',  v:bldTotal, n:100},
+  {id:'bld3',  v:bldTotal, n:300},
+  {id:'part50',v:() => S.bld.part, n:50},
+  {id:'all10', v:() => BLD.filter(b => S.bld[b.id] > 0).length, n:10},
+  {id:'all15', v:() => BLD.filter(b => S.bld[b.id] > 0).length, n:15},
+  {id:'all20', v:() => BLD.filter(b => S.bld[b.id] > 0).length, n:BLD.length},
+  {id:'upg1',  v:() => Object.keys(S.upg).length, n:10},
+  {id:'upg2',  v:() => Object.keys(S.upg).length, n:30},
+  {id:'upg3',  v:() => Object.keys(S.upg).length, n:UPG.length},
+  {id:'play1', dt:'play', v:() => S.stats.play, n:1800, f:fmtH},
+  {id:'play2', dt:'play', v:() => S.stats.play, n:3*3600, f:fmtH},
+  {id:'play3', dt:'play', v:() => S.stats.play, n:10*3600, f:fmtH},
+  {id:'rate4', dt:'rate', v:() => Math.floor(D.rate), n:1e8},
+  {id:'earn6', dt:'earned', v:() => S.stats.earned, n:1e16},
+  {id:'mabo',  v:() => S.found.maboroshi || 0, n:1},
+  {id:'sfev',  v:() => S.stats.superFevers || 0, n:1},
+  {id:'pres1', v:() => S.prestiges, n:1},
+  {id:'pres2', v:() => S.prestiges, n:5},
+  {id:'pres3', v:() => S.prestiges, n:20},
+  {id:'seed1', dt:'seed', v:() => S.seeds, n:100},
+  {id:'seed2', dt:'seed', v:() => S.seeds, n:1000},
+  {id:'perkAll',v:() => Object.keys(S.perk).length, n:PERKS.length},
+  {id:'away',  v:() => S.stats.away, n:1},
+  {id:'goals', v:() => S.goal, n:GOALS.length},
+  {id:'cmp',   v:() => S.stats.complaints, n:10},
+  {id:'miss',  v:() => S.stats.misses, n:10},
   /* ver 3.0：わる芋ラッシュ・おきゃくさん */
-  {id:'rush1', name:'ラッシュをのりきった', d:'わる芋ラッシュを1回のりきる',      v:() => S.stats.rushes, n:1},
-  {id:'rush2', name:'ラッシュなれっこ',     d:'わる芋ラッシュを10回のりきる',     v:() => S.stats.rushes, n:10},
-  {id:'rush3', name:'ラッシュのぬし',       d:'わる芋ラッシュを50回のりきる',     v:() => S.stats.rushes, n:50},
-  {id:'rushb1', name:'ポイポイの嵐',        d:'1回のラッシュで、手で15こポイッ',  v:() => S.stats.rushBest, n:15},
-  {id:'rushb2', name:'ポイッの竜巻',        d:'1回のラッシュで、手で30こポイッ',  v:() => S.stats.rushBest, n:30},
-  {id:'visit1', name:'いらっしゃい',        d:'おきゃくさんを1回タップする',      v:() => S.stats.visits, n:1},
-  {id:'visit2', name:'顔なじみ',            d:'おきゃくさんを30回タップする',     v:() => S.stats.visits, n:30},
-  {id:'visit3', name:'みんなのいも工場',    d:'おきゃくさんを200回タップする',    v:() => S.stats.visits, n:200},
-  {id:'evall', name:'ぜんぶ見た',           d:'おきゃくさんを ぜんぶのしゅるい見る', v:() => Object.keys(S.evSeen).length, n:BLD.filter(b => !STN_OF[b.id]).length},
+  {id:'rush1', v:() => S.stats.rushes, n:1},
+  {id:'rush2', v:() => S.stats.rushes, n:10},
+  {id:'rush3', v:() => S.stats.rushes, n:50},
+  {id:'rushb1', v:() => S.stats.rushBest, n:15},
+  {id:'rushb2', v:() => S.stats.rushBest, n:30},
+  {id:'visit1', v:() => S.stats.visits, n:1},
+  {id:'visit2', v:() => S.stats.visits, n:30},
+  {id:'visit3', v:() => S.stats.visits, n:200},
+  {id:'evall', v:() => Object.keys(S.evSeen).length, n:BLD.filter(b => !STN_OF[b.id]).length},
 ];
 {
-  const add = (id, name, d, v, n, f) => ACH.push({id, name, d, v, n, f});
-  [[20,'垓の工場'],[24,'秭の工場'],[28,'穣の工場'],[32,'溝の工場'],[36,'澗の工場'],[40,'正の工場'],[44,'載の工場'],[48,'極の工場'],[52,'恒河沙のいも'],[56,'阿僧祇のいも'],[60,'那由他のいも'],[64,'不可思議のいも'],[68,'無量大数のいも']]
-    .forEach(([e, name]) => add('eu' + e, name, `かせいだ合計 ${fmt(Math.pow(10, e))}円`, () => S.stats.earned, Math.pow(10, e)));
-  [[12,'お金の嵐'],[16,'お金の海'],[20,'お金の星'],[24,'お金の銀河'],[32,'お金の宇宙のはて'],[40,'お金の神話'],[52,'お金の伝説'],[64,'お金のまぼろし']]
-    .forEach(([e, name]) => add('ru' + e, name, `毎秒 ${fmt(Math.pow(10, e))}円 をこえる`, () => Math.floor(D.rate), Math.pow(10, e)));
+  /* name・d は関数（ことばを変えるとすぐ変わる）。名前だけのものは ach.<id>.name */
+  const add = (id, name, d, v, n, f) => ACH.push(tProps({id, v, n, f}, {name, d}));
+  const nm = id => () => t(`ach.${id}.name`);
+  [[20],[24],[28],[32],[36],[40],[44],[48],[52],[56],[60],[64],[68]]
+    .forEach(([e]) => add('eu' + e, nm('eu' + e), () => TPL.earned(Math.pow(10, e)), () => S.stats.earned, Math.pow(10, e)));
+  [[12],[16],[20],[24],[32],[40],[52],[64]]
+    .forEach(([e]) => add('ru' + e, nm('ru' + e), () => TPL.rate(Math.pow(10, e)), () => Math.floor(D.rate), Math.pow(10, e)));
   for (const b of BLD) for (const n of [1, 50, 100, 150, 200, 300]){ if (b.id === 'part' && n === 50) continue;
-    add(`b_${b.id}_${n}`, n === 1 ? `はじめての${b.name}` : `${b.name} ${n}${b.unit}`, `${b.name}を${n}${b.unit}にする`, () => S.bld[b.id], n); }
-  FARMS.forEach((fm, f) => { const ks = ORDER.filter(k => KINDS[k].farm === f); if (ks.length) add('zf' + f, `${fm}コンプリート`, `${fm}の図鑑をうめる`, () => ks.filter(k => S.found[k] > 0).length, ks.length); });
+    add(`b_${b.id}_${n}`, () => n === 1 ? t('tpl.bldFirst', {b:b.name}) : t('tpl.bldN', {b:b.name, n, u:b.unit}), () => t('tpl.bldTo', {b:b.name, n, u:b.unit}), () => S.bld[b.id], n); }
+  FARMS.forEach((fm, f) => { const ks = ORDER.filter(k => KINDS[k].farm === f); if (ks.length) add('zf' + f, () => t('tpl.farmAll', {farm:FARMS[f]}), () => t('tpl.farmZk', {farm:FARMS[f]}), () => ks.filter(k => S.found[k] > 0).length, ks.length); });
   /* いも図鑑の神さまの id は zt115 のまま（芋がふえても id は変えない・ver 3.2）。うめる数は ぜんぶ */
-  [[50,'いも博士'],[75,'いも大博士'],[100,'いも名誉博士'],[115,'いも図鑑の神さま', ORDER.length]].forEach(([n, name, need = n]) => add('zt' + n, name, `図鑑を${need}しゅるいうめる`, () => foundCount(), need));
-  [[1000,'レア芋コレクター'],[5000,'レア芋マスター'],[20000,'レア芋の神さま']].forEach(([n, name]) => add('rc' + n, name, `レア芋を${fmt(n)}こつかまえる`, () => S.stats.rares, n));
-  add('gfev', '黄金の時間', '黄金フィーバーを1回', () => S.stats.goldFevers, 1);
-  add('dfev', 'ダイヤモンドの時間', 'ダイヤモンドフィーバーを1回', () => S.stats.diaFevers, 1);
-  add('fev100', 'お祭りの国', 'フィーバーを100回', () => S.stats.fevers, 100);
-  add('pres50', 'いも工場の大旅行', '転生を50回', () => S.prestiges, 50);
-  add('pres100', 'いも工場のたましい', '転生を100回', () => S.prestiges, 100);
-  [[1e4,'種の山'],[1e6,'種の森'],[1e9,'種の大陸'],[1e12,'種の星']].forEach(([n, name]) => add('sd' + Math.log10(n), name, `いもの種を${fmt(n)}こ集める`, () => S.seeds, n));
-  add('flick4', 'ポイッの大名人', 'わる芋を1万こポイッする', () => S.stats.flicked, 1e4);
-  add('flick5', 'ポイッの宇宙一', 'わる芋を10万こポイッする', () => S.stats.flicked, 1e5);
-  add('ship5', '出荷の星', '芋を100万こ出荷する', () => S.stats.shipped, 1e6);
-  add('play4', 'いも工場がわが家', '50時間あそぶ', () => S.stats.play, 50*3600, fmtH);
-  add('play5', 'いも工場が人生', '100時間あそぶ', () => S.stats.play, 100*3600, fmtH);
-  [[1,'はじめての奇跡'],[10,'奇跡の工場'],[20,'奇跡がふつう']].forEach(([n, name]) => add('ks' + n, name, `いもの奇跡を Lv.${n} にする`, () => S.kiseki, n));
+  [[50],[75],[100],[115, ORDER.length]].forEach(([n, need = n]) => add('zt' + n, nm('zt' + n), () => t('tpl.zk', {n:need}), () => foundCount(), need));
+  [[1000],[5000],[20000]].forEach(([n]) => add('rc' + n, nm('rc' + n), () => TPL.rare(n), () => S.stats.rares, n));
+  add('gfev', nm('gfev'), () => t('ach.gfev.desc'), () => S.stats.goldFevers, 1);
+  add('dfev', nm('dfev'), () => t('ach.dfev.desc'), () => S.stats.diaFevers, 1);
+  add('fev100', nm('fev100'), () => t('ach.fev100.desc'), () => S.stats.fevers, 100);
+  add('pres50', nm('pres50'), () => t('ach.pres50.desc'), () => S.prestiges, 50);
+  add('pres100', nm('pres100'), () => t('ach.pres100.desc'), () => S.prestiges, 100);
+  [[1e4],[1e6],[1e9],[1e12]].forEach(([n]) => add('sd' + Math.log10(n), nm('sd' + Math.log10(n)), () => TPL.seed(n), () => S.seeds, n));
+  add('flick4', nm('flick4'), () => TPL.flick(1e4), () => S.stats.flicked, 1e4);
+  add('flick5', nm('flick5'), () => TPL.flick(1e5), () => S.stats.flicked, 1e5);
+  add('ship5', nm('ship5'), () => TPL.ship(1e6), () => S.stats.shipped, 1e6);
+  add('play4', nm('play4'), () => TPL.play(50*3600), () => S.stats.play, 50*3600, fmtH);
+  add('play5', nm('play5'), () => TPL.play(100*3600), () => S.stats.play, 100*3600, fmtH);
+  [[1],[10],[20]].forEach(([n]) => add('ks' + n, nm('ks' + n), () => t('tpl.kiseki', {n}), () => S.kiseki, n));
 }
+/* 実績の名前・説明は表の ach.<id>.name・ach.<id>.desc（数字の入るものは dt のひな形） */
+for (const a of ACH) if (!Object.getOwnPropertyDescriptor(a, 'name')) tProps(a, {name:() => t(`ach.${a.id}.name`), d:() => a.dt ? TPL[a.dt](a.n) : t(`ach.${a.id}.desc`)});
 const achCount = () => ACH.filter(a => S.ach[a.id]).length;
 
 /* ---------- 状態 ---------- */
 const DEF = () => ({coins:0, bld:Object.fromEntries(BLD.map(b => [b.id, 0])), upg:{}, found:{}, ach:{}, achNew:0, goal:0, buy:1, lastSeen:0,
-  perk:{}, seeds:0, seedsUsed:0, prestiges:0, kiseki:0, presNotified:false, revAsked:false, bgm:true, seasonOff:false,
+  perk:{}, seeds:0, seedsUsed:0, prestiges:0, kiseki:0, presNotified:false, revAsked:false, bgm:true, seasonOff:false, lang:null,
   stats:{shipped:0, flicked:0, auto:0, rares:0, complaints:0, misses:0, upgs:0, blds:0, fevers:0, superFevers:0, earned:0, earnedRun:0, play:0, away:0, awayEarned:0, goldFevers:0, diaFevers:0, rushes:0, rushHits:0, rushBest:0, visits:0}, sound:true, seenHelp:false, tut:0, znew:[], evSeen:{}});
 let S = DEF();
 function merge(o){
@@ -2288,6 +2383,7 @@ function merge(o){
   d.achNew = Math.max(0, o.achNew | 0); d.lastSeen = +o.lastSeen || 0;
   Object.assign(d.perk, o.perk || {}); d.seeds = Math.max(0, +o.seeds || 0); d.seedsUsed = Math.max(0, +o.seedsUsed || 0); d.prestiges = Math.max(0, o.prestiges | 0); d.kiseki = Math.max(0, o.kiseki | 0);
   d.presNotified = !!o.presNotified; d.revAsked = !!o.revAsked; d.bgm = o.bgm !== false; d.seasonOff = !!o.seasonOff;
+  d.lang = typeof o.lang === 'string' && I18N_TABLES[o.lang] ? o.lang : null;   /* ことば（ver 3.3・null＝自動） */
   for (const k in d.stats) d.stats[k] = (o.stats && +o.stats[k]) || 0;
   if (!o.stats || o.stats.earnedRun == null) d.stats.earnedRun = d.stats.earned;
   d.goal = o.goal | 0; d.buy = [1, 10, 100].includes(o.buy) ? o.buy : 1; d.sound = o.sound !== false; d.seenHelp = !!o.seenHelp;
@@ -2318,7 +2414,7 @@ function recalc(){
   D.seedMul = seedMulOf(S.seeds);
   D.perkMul = Math.pow(10, S.kiseki)*(S.perk.kago1 ? 1.25 : 1)*(S.perk.kago2 ? 1.5 : 1)*(S.perk.kago3 ? 2 : 1)*(S.perk.kago4 ? 3 : 1)*(S.perk.kago5 ? 5 : 1)*(S.perk.kago6 ? 10 : 1)*(S.perk.kago7 ? 20 : 1);
   const ac = achCount(), milk = ac*.04*(S.perk.nekote ? 1.5 : 1);
-  D.catMul = CATS.reduce((m, c) => S.upg[c[0]] ? m*(1 + milk*c[4]) : m, 1);
+  D.catMul = CATS.reduce((m, c) => S.upg[c[0]] ? m*(1 + milk*c[3]) : m, 1);   /* CATS は [id, 実績の数, 値段, 倍]（名前は表・ver 3.3） */
   D.zk = (1 + D.zkp*foundCount())*(1 + D.achp*ac)*D.seedMul*D.perkMul*D.catMul;
   D.cps = cps*D.zk;
   D.linePrice = (S.upg.box1 ? 2 : 1)*(S.upg.box2 ? 2 : 1)*(S.upg.box3 ? 3 : 1)*(S.upg.box4 ? 3 : 1)*D.zk;
@@ -2346,14 +2442,17 @@ function fmt(n){
   n = Math.floor(Math.max(0, n));
   if (n < 1e4) return NF.format(n);
   if (!isFinite(n)) return '∞';
-  /* 無量大数の上は「〇万無量大数」まで。1億無量大数（10^76）からは ×10^（企画メモのとおり・ver 2.7） */
+  /* 無量大数の上は「〇万無量大数」まで。1億無量大数（10^76）からは ×10^（企画メモのとおり・ver 2.7）。K・M… の言語も 10^76 から ×10^ */
   if (n >= 1e76) return n.toExponential(2).replace('e+', '×10^');
-  if (n >= 1e72) return fmt(n/1e68) + '無量大数';
-  for (const [v, u] of UNITS) if (n >= v){ const x = n/v; let s = x < 10 ? x.toFixed(2) : x < 100 ? x.toFixed(1) : NF.format(Math.floor(x)); if (s.includes('.')) s = s.replace(/0+$/, '').replace(/\.$/, ''); return s + u; }
+  if (n >= 1e72 && UNITS[0][0] === 1e68) return fmt(n/1e68) + UNITS[0][1];
+  /* 単位は言語ごと（ja・ko・zh は万・億…＝表の num.units、ほかは K・M・B・T・aa…＝ver 3.3）。小数点はその言語の字 */
+  for (const [v, u] of UNITS) if (n >= v){ const x = n/v; let s = x < 10 ? x.toFixed(2) : x < 100 ? x.toFixed(1) : NF.format(Math.floor(x)); if (s.includes('.') && x < 100) s = dec(s.replace(/0+$/, '').replace(/\.$/, '')); return s + u; }
   return String(n);
 }
-function fmtR(n){ if (n < 10){ const s = (Math.round(n*10)/10).toFixed(1); return s.endsWith('.0') ? s.slice(0, -2) : s; } return fmt(n); }
-function fmtTime(s){ s = Math.floor(s); const h = Math.floor(s/3600), m = Math.floor(s/60) % 60; return h ? `${h}時間${m}分` : `${m}分`; }
+function fmtR(n){ if (n < 10){ const s = (Math.round(n*10)/10).toFixed(1); return dec(s.endsWith('.0') ? s.slice(0, -2) : s); } return fmt(n); }
+/* お金（「〇円」のひな形は表の num.money） */
+const money = n => t('num.money', {n:fmt(n)});
+function fmtTime(s){ s = Math.floor(s); const h = Math.floor(s/3600), m = Math.floor(s/60) % 60; return h ? t('time.hm', {h, m}) : t('time.m', {m}); }
 
 /* ---------- 画面の大きさ ---------- */
 let DPR = 1, K = 3, A = 3, AW = 130, AH = 280, SAFE_B = 0, inited = false;
@@ -2653,14 +2752,14 @@ function tapAt(ax, ay){
     earn(v); S.stats.flicked++;
     const first = register(best.kind);
     flyOff(best, side); puff(best.x, best.y, '#ffffff', 6);
-    addText(best.x, best.y - best.h/2, (rushT > 0 ? 'ポイッ×2 +' : 'ポイッ +') + fmtR(v), rushT > 0 ? '#ffd0a0' : '#ffffff');
+    addText(best.x, best.y - best.h/2, t(rushT > 0 ? 'fx.flick2' : 'fx.flick', {n:fmtR(v)}), rushT > 0 ? '#ffd0a0' : '#ffffff');
     SFX.pop(); shake = Math.max(shake, .06);
     if (first) zukanNew(best.kind);
   } else if (k.cat === 'rare'){
     const v = Math.max(RARE_MIN[k.star], D.rate*F()*RARE_SEC[k.star])*D.rareMult; earn(v); S.stats.rares++;
     const kind = best.kind, first = register(kind);
     sparkBurst(best.x, best.y); SFX.get();
-    addText(best.x, best.y - best.h/2 - 2, '+' + fmt(v) + '円', '#ffe27a', true);
+    addText(best.x, best.y - best.h/2 - 2, '+' + money(v), '#ffe27a', true);
     flyTo(best, POS.zukan[0], POS.zukan[1], .6, () => {
       sparkBurst(POS.zukan[0], POS.zukan[1]); restart($('zukanBtn'), 'got');
       if (first) zukanNew(kind); showRarePop(kind, first);
@@ -2668,7 +2767,7 @@ function tapAt(ax, ay){
     if (k.star >= 4) startFever(k.star);
   } else {
     S.stats.misses++;
-    flyOff(best, side); addText(best.x, best.y - best.h/2, 'あっ、いい芋…', '#dfe7e1'); SFX.oops();
+    flyOff(best, side); addText(best.x, best.y - best.h/2, t('fx.miss'), '#dfe7e1'); SFX.oops();
   }
   checkGoal();
 }
@@ -2679,17 +2778,17 @@ function ship(p, demo){
     if (p.rush) return;   /* ラッシュのわる芋は、のがしてもクレームにならない */
     const pen = Math.max(2, Math.round(D.linePrice*3 + D.rate));
     S.coins = Math.max(0, S.coins - pen); S.stats.complaints++;
-    addText(x, y - 4, 'クレーム -' + fmt(pen), '#ff8a75');
+    addText(x, y - 4, t('fx.claim', {n:fmt(pen)}), '#ff8a75');
     SFX.bad(); shake = Math.max(shake, .25); flashBad = .6; lampT = .4; lampGood = false; restart($('wallet'), 'hurt');
   } else {
     const v = D.linePrice*F(); earn(v); S.stats.shipped++;
     if (coinsFly.length < 28) coinsFly.push({x0:x, y0:y + 4, t:0, d:.55 + Math.random()*.2, dir:Math.random() < .5 ? -1 : 1, ph:Math.random()*4});
     lampT = .2; lampGood = true; popProduct();
     if (k.cat === 'good'){ if (register(p.kind)) zukanNew(p.kind); }
-    else { toast(`${k.name}が出荷されちゃった…`); addText(x, y - 14, 'のがした…', '#dfe7e1'); }
+    else { toast(t('toast.rareLost', {k:k.name})); addText(x, y - 14, t('fx.lost'), '#dfe7e1'); }
   }
 }
-const FEV_NAME = ['フィーバー！', 'スーパーフィーバー！', '黄金フィーバー！', 'ダイヤモンドフィーバー！'];
+const FEV_NAME = [0, 1, 2, 3].map(i => () => t('fever.' + i));
 let feverLv = 0;
 function startFever(star){
   const lv = star >= 7 ? 3 : star === 6 ? 2 : star === 5 ? 1 : 0;
@@ -2699,9 +2798,9 @@ function startFever(star){
   S.stats.fevers++;
   if (lv === 1) S.stats.superFevers++; if (lv === 2) S.stats.goldFevers++; if (lv === 3) S.stats.diaFevers++;
   (lv ? SFX.superFever : SFX.fever)(); if (lv >= 2) SFX.get();
-  $('fever').hidden = false; $('feverName').textContent = FEV_NAME[feverLv]; $('feverM').textContent = feverM;
+  $('fever').hidden = false; $('feverName').textContent = FEV_NAME[feverLv](); $('feverM').textContent = feverM;
   /* 「40」と「秒間」が別の行に分かれないように、名前のあとで改行（ver 2.8） */
-  toast(`${FEV_NAME[feverLv]}\n${Math.ceil(feverT)}秒間、なにもかも${feverM}倍！`, 'gold');
+  toast(FEV_NAME[feverLv]() + '\n' + t('toast.fever', {s:Math.ceil(feverT), m:feverM}), 'gold');
   if (lv >= 2) restart($('flash'), 'go');
   BGM.fever(true);
 }
@@ -2759,7 +2858,7 @@ function fxTick(dt){
 }
 function econTick(dt){
   if (titleOn) return;
-  if (feverT > 0){ feverT -= dt; if (feverT <= 0){ feverT = 0; $('fever').hidden = true; toast('フィーバーおわり。おつかれさま！'); BGM.fever(false); } }
+  if (feverT > 0){ feverT -= dt; if (feverT <= 0){ feverT = 0; $('fever').hidden = true; toast(t('toast.feverEnd')); BGM.fever(false); } }
   const f = F(), inc = D.cps*f*dt; if (inc > 0) earn(inc);
   S.stats.play += dt;
   if (D.cps > 0 && !paused()){
@@ -2767,7 +2866,7 @@ function econTick(dt){
     while (streamT >= 1){ streamT -= 1; if (coinsFly.length < 30) coinsFly.push({x0:G.openX0 + Math.random()*G.openW, y0:G.gateY + 11, t:0, d:.7 + Math.random()*.3, dir:Math.random() < .5 ? -1 : 1, ph:Math.random()*4, quiet:true}); }
   }
   goalT += dt; if (goalT > .3){ goalT = 0; checkGoal(); }
-  achT += dt; if (achT > .5){ achT = 0; checkAch(); if (canPres() && !S.presNotified){ S.presNotified = true; toast('転生できるよ！ 工場 →「転生」へ', 'gold'); SFX.goal(); save(); } }
+  achT += dt; if (achT > .5){ achT = 0; checkAch(); if (canPres() && !S.presNotified){ S.presNotified = true; toast(t('toast.canPres'), 'gold'); SFX.goal(); save(); } }
   saveT += dt; if (saveT > 5){ saveT = 0; save(); gcScore(); }
 }
 
@@ -2895,7 +2994,7 @@ function drawOverlay(){
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   ctx.font = `16px ${FONT}`; ctx.fillStyle = '#3b2414';
-  ctx.fillText('出荷', Math.round(G.plateX*A), Math.round((G.gateY + G.plateY)*A));
+  ctx.fillText(t('belt.ship'), Math.round(G.plateX*A), Math.round((G.gateY + G.plateY)*A));
   if (!titleOn){
     const lab = [];
     for (const s0 of STN){ const n = S.bld[s0.b] || 0, ys = stYs(s0.b); if (!n || n <= ys.length) continue; const top = Math.min(...ys);
@@ -2903,7 +3002,7 @@ function drawOverlay(){
     for (const [x0, y, n] of lab){ const s = '×' + fmt(n), hw = (8 + 4*(s.length - 1))/A + 2, x = clamp(x0, hw, AW - hw); ctx.lineWidth = 4; ctx.strokeStyle = '#1a120c'; ctx.strokeText(s, Math.round(x*A), Math.round(y*A)); ctx.fillStyle = '#fff3d0'; ctx.fillText(s, Math.round(x*A), Math.round(y*A)); }
   }
   if (tutPot && tutPot.y > 0 && !titleOn){
-    const q = tutPot, s = q.tut === 'bad' ? 'タップでポイッ！' : 'キラキラはタップでゲット！', hw = s.length*8/A + 2;
+    const q = tutPot, s = q.tut === 'bad' ? t('tut.bad') : t('tut.rare'), hw = s.length*8/A + 2;
     const x = clamp(q.x, hw, AW - hw), y = q.y - q.h/2 - 22;
     ctx.font = `16px ${FONT}`; ctx.lineWidth = 5; ctx.strokeStyle = '#1a120c'; ctx.strokeText(s, Math.round(x*A), Math.round(y*A));
     ctx.fillStyle = q.tut === 'rare' ? '#ffe27a' : '#ffffff'; ctx.fillText(s, Math.round(x*A), Math.round(y*A));
@@ -3104,7 +3203,7 @@ function evTap(ax, ay){
     if (Math.abs(ax - vx) > e.w/2 + 4 || Math.abs(ay - e.y) > e.h/2 + 4) continue;
     const v = Math.max(30, D.rate*F()*EV_SEC); earn(v); S.stats.visits++;
     e.leave = .35; sparkBurst(clamp(e.x, 8, AW - 8), e.y); SFX.get();
-    addText(clamp(e.x, 24, AW - 24), e.y - e.h/2 - 2, 'おまけ +' + fmt(v) + '円', '#ffe27a', true);
+    addText(clamp(e.x, 24, AW - 24), e.y - e.h/2 - 2, t('fx.bonus', {m:money(v)}), '#ffe27a', true);
     return true;
   }
   return false;
@@ -3125,13 +3224,13 @@ function rushTick(dt){
 }
 function startRush(){
   rushT = RUSH_DUR; rushSp = .5; rushHit = 0; rushGot = 0;
-  SFX.rush(); toast('わる芋ラッシュ！\n上のほうで どんどんポイッ！', 'gold');
+  SFX.rush(); toast(t('toast.rush'), 'gold');
 }
 function endRush(){
   rushT = 0; rushCD = 150 + Math.random()*90;
   S.stats.rushes++; S.stats.rushHits += rushHit; S.stats.rushBest = Math.max(S.stats.rushBest, rushHit);
-  let msg = `ラッシュおわり！ 手で ${rushHit}こ ポイッ`;
-  if (rushHit >= 10){ earn(rushGot); msg += `\nがんばったボーナス +${fmt(rushGot)}円`; SFX.goal(); }
+  let msg = t('toast.rushEnd', {n:rushHit});
+  if (rushHit >= 10){ earn(rushGot); msg += '\n' + t('toast.rushBonus', {m:money(rushGot)}); SFX.goal(); }
   toast(msg, rushHit >= 10 ? 'gold' : undefined); save();
 }
 /* ラッシュのあいだ：レールが赤く光る */
@@ -3412,7 +3511,7 @@ function seaPanel(id, x, y){ if (SEA.snow && seaOn() && !SEA_NOCAP.includes(id))
 /* ---------- メニュー ---------- */
 function seaMenu(){
   const on = !S.seasonOff;
-  $('seaToggle').setAttribute('aria-pressed', String(on)); $('seaState').textContent = on ? 'オン' : 'オフ';
+  $('seaToggle').setAttribute('aria-pressed', String(on)); $('seaState').textContent = t(on ? 'ui.on' : 'ui.off');
   setImg($('seaIco'), 'i:sea' + (on ? 'On' : 'Off'), () => seaIcon(on), A);
 }
 $('seaToggle').addEventListener('click', () => { S.seasonOff = !S.seasonOff; ensureAudio(); seaReset(); seaMenu(); save(); SFX.sel(); });
@@ -3453,7 +3552,7 @@ function fitText(root){ if (!root) return;
 const fitAll = () => ['bldList', 'perkList', 'upgDetail', 'zkGrid', 'achList'].forEach(id => fitText($(id)));
 window.addEventListener('resize', fitAll); if (document.fonts) document.fonts.ready.then(fitAll);
 
-let disp = 0, shownC = -1, shownS = '', shownR = '', rateT = 0, affT = 0;
+let disp = 0, shownC = -1, shownS = '', shownR = '', rateT = 1, affT = 0;
 /* 上のお金と毎秒：右のボタンにかからないように字をちぢめる（お金 32→24→20→16→14→12px〔12・14 はアプリでランキングのボタンがふえたとき・ver 3.1〕・毎秒 16→14→12px）。数字の形（けた・単位）が変わったときだけ測る（ver 2.7）。
    工場の中のお金は広いので、いままでどおり長さで決める */
 const wnumEl = coinsEl.closest('.wnum'), yenEl = wnumEl.querySelector('.yen'); /* 円は数字より大きくしない（ver 3.1） */
@@ -3479,7 +3578,7 @@ function hudTick(dt){
   if (qDoneQ.length && noticeOk()) checkGoal();
   if (achQ.length) showAchPop();
   if (rpTimer && openDr) hideRarePop();
-  if (rateT > .25){ rateT = 0; const r = '毎秒 +' + fmtR(D.rate*F()) + '円'; if (r !== shownR){ shownR = r; rateEl.textContent = r; shopRateEl.textContent = r; fitRate(r); } if (feverT > 0) $('feverT').textContent = Math.ceil(feverT); }
+  if (rateT > .25){ rateT = 0; const r = t('ui.rate', {n:fmtR(D.rate*F())}); if (r !== shownR){ shownR = r; rateEl.textContent = r; shopRateEl.textContent = r; fitRate(r); } if (feverT > 0) $('feverT').textContent = Math.ceil(feverT); }
   if (questT > 0 && !paused()){ questT -= dt; if (questT <= 0) questHide(); }
   affT += dt; if (affT > .2){ affT = 0; updateAfford();
     if (!(S.tut & 4) && S.bld.part > 0){ S.tut |= 4; save(); }
@@ -3506,15 +3605,15 @@ function fitQuest(){
 let qHold = 0;
 const qDoneQ = [];
 const noticeOk = () => !paused() && calmT <= 0 && !toastOn();
-function qDone(t, r){ SFX.goal(); setQuest(t, '達成！', '+' + fmt(r) + '円', 100); restart(qNote, 'done'); questShow(4); qHold = performance.now() + 1800; }
+function qDone(gt, r){ SFX.goal(); setQuest(gt, t('quest.done'), '+' + money(r), 100); restart(qNote, 'done'); questShow(4); qHold = performance.now() + 1800; }
 function checkGoal(){
   if (performance.now() < qHold) return;
   if (qDoneQ.length && noticeOk()){ const [t, r] = qDoneQ.shift(); qDone(t, r); return; }
   const g = GOALS[S.goal];
-  if (!g){ if (!qDoneQ.length) setQuest('ぜんぶ達成！のんびり工場をそだてよう', '', '', 100); return; }
+  if (!g){ if (!qDoneQ.length) setQuest(t('quest.all'), '', '', 100); return; }
   const v = Math.min(g.n, g.v());
   if (v >= g.n){ earn(g.r); S.goal++; save(); if (!qDoneQ.length && noticeOk()) qDone(g.t, g.r); else qDoneQ.push([g.t, g.r]); return; }
-  setQuest(g.t, `${fmt(v)}/${fmt(g.n)}`, '+' + fmt(g.r) + '円', v/g.n*100);
+  setQuest(g.t, `${fmt(v)}/${fmt(g.n)}`, '+' + money(g.r), v/g.n*100);
 }
 function questShow(sec){ qNote.classList.add('open'); qNote.setAttribute('aria-expanded', 'true'); questT = Math.max(questT, sec); }
 function questHide(){ questT = 0; qNote.classList.remove('open', 'done'); qNote.setAttribute('aria-expanded', 'false'); }
@@ -3557,7 +3656,7 @@ function checkAch(){
   if (!got.length) return;
   for (const a of got){ S.ach[a.id] = 1; gcAch(a.id); }
   S.achNew += got.length; recalc(); renderAchBadge(); restart($('achBadge'), 'pop');
-  if (got.length > 2) achQ.push(`${got.length}こ まとめて！`); else for (const a of got) achQ.push(a.name);
+  if (got.length > 2) achQ.push(t('ach.many', {n:got.length})); else for (const a of got) achQ.push(a.name);
   showAchPop(); save();
   if (!$('achModal').hidden) renderAch();
 }
@@ -3565,13 +3664,13 @@ let achTab = 'todo';
 function renderAch(){
   const n = achCount();
   $('achCount').textContent = `${n}/${ACH.length}`; $('achBonus').textContent = fmt(Math.round(n*D.achp*100));
-  $('achCat').textContent = D.catMul > 1 ? `・ねこ ×${D.catMul < 100 ? D.catMul.toFixed(1) : fmt(D.catMul)}` : '';
+  $('achCat').textContent = D.catMul > 1 ? t('ach.cat', {x:D.catMul < 100 ? dec(D.catMul.toFixed(1)) : fmt(D.catMul)}) : '';
   document.querySelectorAll('#achTabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.a === achTab)));
   const ti = img('i:trophy', icoPB('trophy'), A), ts = img('is:trophy', () => ART.iconSilPB('trophy'), A);
   const list = ACH.filter(a => achTab === 'all' || (achTab === 'got') === !!S.ach[a.id]);
-  $('achList').innerHTML = (list.length ? '' : `<p class="empty">${achTab === 'got' ? 'まだ実績はないよ' : 'ぜんぶとった！すごい！'}</p>`) + list.map(a => {
+  $('achList').innerHTML = (list.length ? '' : `<p class="empty">${t(achTab === 'got' ? 'ach.none' : 'ach.allGot')}</p>`) + list.map(a => {
     const g = !!S.ach[a.id], f = a.f || fmt, v = Math.min(a.n, a.v());
-    return `<div class="arow pix fine flat${g ? ' got' : ''}">${g ? ti : ts}<div><b class="fit">${g ? a.name : '？？？'}</b><span class="fit">${a.d}</span><span class="ap">${g ? `生産 +${Math.round(D.achp*100)}%` : `${f(v)} / ${f(a.n)}`}</span></div></div>`;
+    return `<div class="arow pix fine flat${g ? ' got' : ''}">${g ? ti : ts}<div><b class="fit">${g ? a.name : t('ui.unknown')}</b><span class="fit">${a.d}</span><span class="ap">${g ? t('ach.bonus1', {p:Math.round(D.achp*100)}) : `${f(v)} / ${f(a.n)}`}</span></div></div>`;
   }).join('');
   fitText($('achList'));
 }
@@ -3593,7 +3692,7 @@ function calcAway(fromMs){
 }
 function showAway(){
   if (!awayPend) return;
-  $('awayAmt').textContent = '+' + fmt(awayPend.amt) + '円';
+  $('awayAmt').textContent = '+' + money(awayPend.amt);
   $('awayModal').hidden = false; $('awayModal').querySelector('.mpanel').focus({preventScroll:true}); SFX.upg();
 }
 function takeAway(){
@@ -3621,11 +3720,11 @@ function bldRow(b){
   return `<button type="button" class="brow pix fine" id="b-${b.id}" data-b="${b.id}">
     ${img('i:' + b.id, icoPB(b.id), A, 'bico')}
     <span class="bmain"><span class="bname fit">${b.name}</span>${!S.bld[b.id] && b.tag ? `<em class="btag">${b.tag}</em>` : `<span class="bnum">${fmt(S.bld[b.id])}${b.unit}</span>`}</span>
-    <span class="bcost">${coinImg()}<span class="fit">${fmt(cost)}円</span></span></button>`;
+    <span class="bcost">${coinImg()}<span class="fit">${money(cost)}</span></span></button>`;
 }
 function mysRow(b){
   return `<div class="brow pix fine mys" aria-disabled="true">${img('is:' + b.id, () => ART.iconSilPB(b.id), A, 'bico')}
-    <span class="bmain"><span class="bname fit">？？？</span></span><span class="bcost">${coinImg()}<span class="fit">${fmt(b.cost)}円</span></span></div>`;
+    <span class="bmain"><span class="bname fit">${t('ui.unknown')}</span></span><span class="bcost">${coinImg()}<span class="fit">${money(b.cost)}</span></span></div>`;
 }
 function renderUpgDetail(){
   const u = selUpg && UI[selUpg];
@@ -3633,25 +3732,25 @@ function renderUpgDetail(){
   upgDetail.hidden = false;
   upgDetail.innerHTML = `<span class="ud-ico">${img('i:' + u.icon, icoPB(u.icon), A)}</span>
     <span class="ud-main"><b class="fit">${u.name}</b><span class="clamp2">${u.desc}</span></span>
-    <button type="button" class="pix gold ud-buy" id="udBuy" data-u="${u.id}">${coinImg()}<span>${fmt(u.cost)}円</span></button>`;
+    <button type="button" class="pix gold ud-buy" id="udBuy" data-u="${u.id}">${coinImg()}<span>${money(u.cost)}</span></button>`;
   fitText(upgDetail);
 }
 function renderShop(){
   const list = availUpgs();
-  $('upgCount').textContent = list.length ? `${list.length}こ` : '';
+  $('upgCount').textContent = list.length ? t('ui.count', {n:list.length}) : '';
   if (selUpg && !list.find(u => u.id === selUpg)) selUpg = null;
   if (!selUpg && list.length) selUpg = list[0].id;
   const shown = upgOpen ? list : list.slice(0, 10);
   if (selUpg && !shown.find(u => u.id === selUpg)) selUpg = shown.length ? shown[0].id : null;
-  $('upgMore').hidden = list.length <= 10; $('upgMore').textContent = upgOpen ? 'とじる' : `もっと見る（あと${list.length - 10}こ）`;
+  $('upgMore').hidden = list.length <= 10; $('upgMore').textContent = upgOpen ? t('ui.close') : t('upg.more', {n:list.length - 10});
   upgGrid.innerHTML = list.length ? shown.map(u => `<button type="button" class="ucell pix fine${selUpg === u.id ? ' sel' : ''}" data-u="${u.id}" aria-label="${u.name}">${img('i:' + u.icon, icoPB(u.icon), A)}<span class="tier">${'<i></i>'.repeat(Math.min(6, u.tier))}</span></button>`).join('')
-    : `<p class="empty">いま買える改良はないよ。施設をふやしたり、芋をさばいたりすると出てくる</p>`;
+    : `<p class="empty">${t('upg.none')}</p>`;
   renderUpgDetail();
   const vis = visibleBlds();
   bldList.innerHTML = vis.map(({b, mys}) => mys ? mysRow(b) : bldRow(b)).join('');
   document.querySelectorAll('#buySeg button').forEach(bt => bt.setAttribute('aria-pressed', String(+bt.dataset.n === S.buy)));
   const st = S.stats;
-  $('stats').innerHTML = [['出荷', fmt(st.shipped) + 'こ'], ['ポイッ', fmt(st.flicked) + 'こ'], ['自動ではじいた', fmt(st.auto) + 'こ'], ['レア芋', fmt(st.rares) + 'こ'], ['クレーム', fmt(st.complaints) + '回'], ['かせいだ合計', fmt(st.earned) + '円']]
+  $('stats').innerHTML = [[t('st.ship'), t('ui.count', {n:fmt(st.shipped)})], [t('st.flick'), t('ui.count', {n:fmt(st.flicked)})], [t('st.auto'), t('ui.count', {n:fmt(st.auto)})], [t('st.rare'), t('ui.count', {n:fmt(st.rares)})], [t('st.claim'), t('ui.times', {n:fmt(st.complaints)})], [t('st.earned'), money(st.earned)]]
     .map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('');
   shopSig = list.map(u => u.id).join(',') + '|' + vis.length + '|' + vis.filter(v => v.mys).map(v => v.b.id).join('');
   fitText(bldList); updateAfford(true);
@@ -3674,30 +3773,30 @@ function updateAfford(){
     if (n > lastBadge && lastBadge >= 0) restart(b, 'hop');
     lastBadge = n; b.textContent = n; b.hidden = n === 0;
   }
-  { const b = $('shopBadge'), pr = canPres(); b.classList.toggle('pr', pr); if (pr){ if (b.textContent !== '転生') b.textContent = '転生'; b.hidden = false; } else if (b.textContent === '転生'){ b.textContent = lastBadge; b.hidden = lastBadge === 0; }
+  { const b = $('shopBadge'), pr = canPres(); b.classList.toggle('pr', pr); if (pr){ if (b.textContent !== t('ui.shop.tabS')) b.textContent = t('ui.shop.tabS'); b.hidden = false; } else if (b.textContent === t('ui.shop.tabS')){ b.textContent = lastBadge; b.hidden = lastBadge === 0; }
     $('shopBtn').classList.toggle('ready', n > 0);
-    setAttr($('shopBtn'), 'aria-label', n ? `工場（${n}つ買える）` : '工場');
+    setAttr($('shopBtn'), 'aria-label', n ? t('ui.shop.canBuy', {n}) : t('ui.shop'));
   }
 }
 /* 0.2秒ごとの見直しで、同じ中身を書きなおさない（ver 2.7） */
 function setAttr(el, k, v){ if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
 function buyBld(id){
   const b = BI[id], cost = bldCost(b, S.buy);
-  if (S.coins < cost){ toast(`あと ${fmt(cost - S.coins)}円 たりない`); SFX.no(); return; }
+  if (S.coins < cost){ toast(t('toast.short', {m:money(cost - S.coins)})); SFX.no(); return; }
   const first = S.bld[id] === 0;
   S.coins -= cost; disp = S.coins; S.bld[id] += S.buy; S.stats.blds += S.buy;
   if (STN_OF[id]) ST[id].t = 99;
   if (first && !STN_OF[id] && EVS[id]) evQ.push(id);
   recalc(); SFX.build();
-  if (first) toast(({part:'パートさんが来てくれた！\n点線から下のわる芋をポイッとしてくれるよ', air:'エアはじき機を置いた！\nシュッとはじくよ', hatake:'いも畑ができた！\n芋がたくさん流れてくる', robo:'選別ロボが動きだした！'})[id] || `${b.name}ができた！\nなにか来るかも…？`, 'new');
+  if (first) toast(['part', 'air', 'hatake', 'robo'].includes(id) ? t('toast.first.' + id) : t('toast.first', {b:b.name}), 'new');
   renderShop(); const r = document.getElementById('b-' + id); if (r){ restart(r, 'bought'); r.focus({preventScroll:true}); }
   checkGoal(); save();
 }
 function buyUpg(id){
   const u = UI[id]; if (!u || S.upg[id]) return;
-  if (S.coins < u.cost){ toast(`あと ${fmt(u.cost - S.coins)}円 たりない`); SFX.no(); return; }
+  if (S.coins < u.cost){ toast(t('toast.short', {m:money(u.cost - S.coins)})); SFX.no(); return; }
   S.coins -= u.cost; disp = S.coins; S.upg[id] = true; S.stats.upgs++;
-  recalc(); SFX.upg(); toast(id.startsWith('farm') ? `${u.name}！ ${FARMS[farmLv()]}の芋が流れてくるよ` : `${u.name}！ ${u.desc}`, 'gold');
+  recalc(); SFX.upg(); toast(id.startsWith('farm') ? t('toast.farm', {u:u.name, farm:FARMS[farmLv()]}) : t('toast.upg', {u:u.name, d:u.desc}), 'gold');
   selUpg = null; renderShop(); checkGoal(); save();
 }
 bldList.addEventListener('click', e => { const r = e.target.closest('.brow[data-b]'); if (r){ ensureAudio(); buyBld(r.dataset.b); } });
@@ -3724,23 +3823,23 @@ function setShopTab(t){
 let perkOpen = false;
 function renderSeed(){
   const av = seedsAv(), ok = canPres(), g = presGain();
-  $('seedCard').innerHTML = `<div class="flow"><div>${img('i:coin', icoPB('coin'), A)}<span>${fmt(PRES_MIN)}円<br>かせぐ</span></div><i>▶</i><div>${img('i:factory', icoPB('factory'), A)}<span>工場を<br>たたむ</span></div><i>▶</i><div>${img('i:seed', icoPB('seed'), A)}<span>種で<br>生産アップ</span></div></div>`
-    + `<div class="sline">${seedImg()}<span>いもの種</span><b>${fmt(S.seeds)}</b><span>こ</span><em>生産 ×${fmtX(D.seedMul)}</em></div>`;
+  $('seedCard').innerHTML = `<div class="flow"><div>${img('i:coin', icoPB('coin'), A)}<span>${t('seed.flow1', {m:money(PRES_MIN)})}</span></div><i>▶</i><div>${img('i:factory', icoPB('factory'), A)}<span>${t('seed.flow2')}</span></div><i>▶</i><div>${img('i:seed', icoPB('seed'), A)}<span>${t('seed.flow3')}</span></div></div>`
+    + `<div class="sline">${seedImg()}<span>${t('seed.name')}</span><b>${fmt(S.seeds)}</b><span>${t('seed.unit')}</span><em>${t('seed.mul', {x:fmtX(D.seedMul)})}</em></div>`;
   $('presBox').innerHTML = ok
-    ? `<p>いま たたむと</p><b>いもの種 +<span id="presGainNow">${fmt(g)}</span></b><p class="pmul">生産 ×${fmtX(D.seedMul)} → <em id="presPctNow">×${fmtX(seedMulOf(S.seeds + g))}</em></p><button type="button" class="pix gold big" id="presBtn">工場をたたむ</button><p class="pnote">のこる：図鑑・実績・いもの種・種の改良・めあて<br>なくなる：お金・施設・改良</p>`
-    : `<span class="qbar"><i id="presFill" style="width:${Math.min(100, S.stats.earnedRun/PRES_MIN*100)}%"></i></span><p id="presNum">${fmt(S.stats.earnedRun)} / ${fmt(PRES_MIN)}円</p><p class="pnote">のこる：図鑑・実績・いもの種・種の改良・めあて<br>なくなる：お金・施設・改良</p>`;
-  $('perkCount').textContent = `使える ${fmt(av)}こ`; $('perkNote').hidden = !S.seeds;
+    ? `<p>${t('seed.now')}</p><b>${t('seed.gain', {n:`<span id="presGainNow">${fmt(g)}</span>`})}</b><p class="pmul">${t('seed.mul', {x:fmtX(D.seedMul)})} → <em id="presPctNow">×${fmtX(seedMulOf(S.seeds + g))}</em></p><button type="button" class="pix gold big" id="presBtn">${t('ui.seed.pres')}</button><p class="pnote">${t('seed.note')}</p>`
+    : `<span class="qbar"><i id="presFill" style="width:${Math.min(100, S.stats.earnedRun/PRES_MIN*100)}%"></i></span><p id="presNum">${fmt(S.stats.earnedRun)} / ${money(PRES_MIN)}</p><p class="pnote">${t('seed.note')}</p>`;
+  $('perkCount').textContent = t('seed.av', {n:fmt(av)}); $('perkNote').hidden = !S.seeds;
   /* 種の改良は「いま買えるもの＋その次の2つ（最低3つ）」だけ見せる。持っているものは下にたたむ（ver 1.8） */
   const kc = kisekiCost();
   const pRow = pk => { const got = !!S.perk[pk.id];
-    return `<button type="button" class="brow pix fine${got ? ' got' : av < pk.cost ? ' ng' : ''}" data-p="${pk.id}"${got ? ' aria-disabled="true"' : ''}>${img('i:' + pk.icon, icoPB(pk.icon), A, 'bico')}<span class="bmain"><span class="bname fit">${pk.name}</span><span class="binfo clamp2">${pk.desc}</span></span><span class="bcost">${got ? '<span>済</span>' : `${seedImg()}<span class="fit">${fmt(pk.cost)}</span>`}</span></button>`; };
-  const kRow = () => `<button type="button" class="brow pix fine${av < kc ? ' ng' : ''}" data-k="1">${img('i:imo', icoPB('imo'), A, 'bico')}<span class="bmain"><span class="bname fit">いもの奇跡<em>Lv.${S.kiseki}</em></span><span class="binfo clamp2">生産がさらに10倍。何回でも買える</span></span><span class="bcost">${seedImg()}<span class="fit">${fmt(kc)}</span></span></button>`;
+    return `<button type="button" class="brow pix fine${got ? ' got' : av < pk.cost ? ' ng' : ''}" data-p="${pk.id}"${got ? ' aria-disabled="true"' : ''}>${img('i:' + pk.icon, icoPB(pk.icon), A, 'bico')}<span class="bmain"><span class="bname fit">${pk.name}</span><span class="binfo clamp2">${pk.desc}</span></span><span class="bcost">${got ? `<span>${t('ui.owned')}</span>` : `${seedImg()}<span class="fit">${fmt(pk.cost)}</span>`}</span></button>`; };
+  const kRow = () => `<button type="button" class="brow pix fine${av < kc ? ' ng' : ''}" data-k="1">${img('i:imo', icoPB('imo'), A, 'bico')}<span class="bmain"><span class="bname fit">${t('kiseki.name')}<em>Lv.${S.kiseki}</em></span><span class="binfo clamp2">${t('kiseki.desc')}</span></span><span class="bcost">${seedImg()}<span class="fit">${fmt(kc)}</span></span></button>`;
   const todo = PERKS.filter(pk => !S.perk[pk.id]).map(pk => ({pk, cost:pk.cost})).concat([{k:1, cost:kc}]).sort((a, b) => a.cost - b.cost);
   const nOk = todo.filter(x => x.cost <= av).length, show = todo.slice(0, Math.max(3, nOk + 2));
   if (S.kiseki > 0 && !show.some(x => x.k)) show.push({k:1});
   const got = PERKS.filter(pk => S.perk[pk.id]).sort((a, b) => a.cost - b.cost);
   $('perkList').innerHTML = show.map(x => x.k ? kRow() : pRow(x.pk)).join('')
-    + (got.length ? `<button type="button" class="pix fine flat morebtn" id="perkMore" aria-expanded="${perkOpen}">持っている改良 ${got.length}こ ${perkOpen ? '▲' : '▼'}</button>` + (perkOpen ? got.map(pRow).join('') : '') : '');
+    + (got.length ? `<button type="button" class="pix fine flat morebtn" id="perkMore" aria-expanded="${perkOpen}">${t('seed.owned', {n:got.length})} ${perkOpen ? '▲' : '▼'}</button>` + (perkOpen ? got.map(pRow).join('') : '') : '');
   seedSig = `${ok}|${av}|${Object.keys(S.perk).length}|${S.seeds}|${S.kiseki}`;
   fitText($('perkList'));
 }
@@ -3749,27 +3848,27 @@ function seedTick(){
   const ok = canPres(), g = presGain(), sig = `${ok}|${seedsAv()}|${Object.keys(S.perk).length}|${S.seeds}|${S.kiseki}`;
   if (sig !== seedSig) return renderSeed();
   if (ok){ const a = $('presGainNow'), b = $('presPctNow'); if (a) a.textContent = fmt(g); if (b) b.textContent = '×' + fmtX(seedMulOf(S.seeds + g)); }
-  if (!ok){ const f = $('presFill'), n = $('presNum'); if (f) f.style.width = Math.min(100, S.stats.earnedRun/PRES_MIN*100) + '%'; if (n) n.textContent = `${fmt(S.stats.earnedRun)} / ${fmt(PRES_MIN)}円`; }
+  if (!ok){ const f = $('presFill'), n = $('presNum'); if (f) f.style.width = Math.min(100, S.stats.earnedRun/PRES_MIN*100) + '%'; if (n) n.textContent = `${fmt(S.stats.earnedRun)} / ${money(PRES_MIN)}`; }
 }
 function seedReady(){ return canPres() || seedsAv() >= kisekiCost() || PERKS.some(pk => !S.perk[pk.id] && seedsAv() >= pk.cost); }
 function buyKiseki(){
   const c = kisekiCost();
-  if (seedsAv() < c){ toast(`いもの種が あと ${fmt(c - seedsAv())}こ たりない`); SFX.no(); return; }
-  S.seedsUsed += c; S.kiseki++; recalc(); SFX.seed(); toast(`いもの奇跡 Lv.${S.kiseki}！ 生産がさらに10倍`, 'gold');
+  if (seedsAv() < c){ toast(t('toast.seedShort', {n:fmt(c - seedsAv())})); SFX.no(); return; }
+  S.seedsUsed += c; S.kiseki++; recalc(); SFX.seed(); toast(t('toast.kiseki', {n:S.kiseki}), 'gold');
   renderSeed(); checkAch(); save();
 }
 function buyPerk(id){
   const pk = PI_[id]; if (!pk || S.perk[id]) return;
-  if (seedsAv() < pk.cost){ toast(`いもの種が あと ${fmt(pk.cost - seedsAv())}こ たりない`); SFX.no(); return; }
+  if (seedsAv() < pk.cost){ toast(t('toast.seedShort', {n:fmt(pk.cost - seedsAv())})); SFX.no(); return; }
   S.perk[id] = 1; S.seedsUsed += pk.cost; applyPerk(id); disp = S.coins;
-  recalc(); SFX.seed(); toast(`${pk.name}！ ${pk.desc}`, 'gold');
+  recalc(); SFX.seed(); toast(t('toast.upg', {u:pk.name, d:pk.desc}), 'gold');
   renderSeed(); checkGoal(); checkAch(); save();
 }
 function openPres(){
   if (!canPres()) return;
   const g = presGain();
-  $('presAmt').textContent = `いもの種 +${fmt(g)}`;
-  $('presMeta').textContent = `種ボーナスが ×${fmtX(D.seedMul)} → ×${fmtX(seedMulOf(S.seeds + g))}（ずっと）`;
+  $('presAmt').textContent = t('seed.gain', {n:fmt(g)});
+  $('presMeta').textContent = t('pres.meta', {a:fmtX(D.seedMul), b:fmtX(seedMulOf(S.seeds + g))});
   $('presModal').hidden = false; $('presModal').querySelector('.mpanel').focus({preventScroll:true}); SFX.open();
 }
 function doPrestige(){
@@ -3783,7 +3882,7 @@ function doPrestige(){
   for (const k in ST) ST[k].t = 0;
   recalc(); $('presModal').hidden = true; closeDrawers(true);
   restart($('flash'), 'go'); SFX.prestige();
-  toast(`新しい土地で、いも工場をはじめよう！ いもの種 +${fmt(g)}`, 'gold');
+  toast(t('toast.pres', {n:fmt(g)}), 'gold');
   checkGoal(); checkAch(); save(); gcReview();
 }
 $('shopTabs').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; ensureAudio(); SFX.sel(); setShopTab(b.dataset.t); });
@@ -3972,21 +4071,20 @@ function gcReview(){
 }
 /* 図鑑（左） */
 let zkTab = 'rare';
-const CAT_NAME = {rare:'レア', good:'ふつう', bad:'わる'};
 function renderZukan(){
   const fc = foundCount();
   $('zkCount').textContent = `${fc}/${ORDER.length}`; $('zkBonus').textContent = Math.round(fc*D.zkp*100); $('zkFill').style.width = (fc/ORDER.length*100) + '%';
   document.querySelectorAll('#zkTabs button').forEach(b => {
     const ks = ORDER.filter(k => KINDS[k].cat === b.dataset.c), n = ks.filter(k => S.found[k] > 0).length;
-    b.innerHTML = `<span>${CAT_NAME[b.dataset.c]}</span> <span>${n}/${ks.length}</span>${b.dataset.c !== zkTab && ks.some(k => S.znew.includes(k)) ? '<span class="tdot"></span>' : ''}`; b.setAttribute('aria-pressed', String(b.dataset.c === zkTab));
+    b.innerHTML = `<span>${t('cat.' + b.dataset.c)}</span> <span>${n}/${ks.length}</span>${b.dataset.c !== zkTab && ks.some(k => S.znew.includes(k)) ? '<span class="tdot"></span>' : ''}`; b.setAttribute('aria-pressed', String(b.dataset.c === zkTab));
   });
   const lv = farmLv();
   $('zkGrid').innerHTML = ORDER.filter(k => KINDS[k].cat === zkTab).sort((a, b) => KINDS[a].farm - KINDS[b].farm || (KINDS[a].star || 0) - (KINDS[b].star || 0)).map(k => {
     const kk = KINDS[k], f = S.found[k] > 0;
-    const sub = f ? `みつけた ${S.found[k]}` : kk.farm > lv ? `${FARMS[kk.farm]}で` : 'みつけてない';
+    const sub = f ? t('zk.found', {n:S.found[k]}) : kk.farm > lv ? t('zk.farm', {farm:FARMS[kk.farm]}) : t('zk.notyet');
     return `<button type="button" class="zcell pix fine${f ? '' : ' unk'}" data-k="${k}" data-r="${kk.star || 0}"${f ? '' : ' aria-disabled="true"'}>${S.znew.includes(k) ? '<span class="znw">NEW</span>' : ''}
       <span class="zimg">${(sc => f ? img('p:' + k + sc, () => ART.potatoPB(k), sc) : img('s:' + k + sc, () => ART.silPB(k), sc))(Math.max(...ART.size(k)) > 19 ? 3 : 4)}</span>
-      <span class="zn fit">${f ? kk.name : '？？？'}</span><span class="zs">${kk.star ? '★'.repeat(kk.star) : ''}</span><span class="zc fit">${sub}</span></button>`;
+      <span class="zn fit">${f ? kk.name : t('ui.unknown')}</span><span class="zs">${kk.star ? '★'.repeat(kk.star) : ''}</span><span class="zc fit">${sub}</span></button>`;
   }).join('');
   fitText($('zkGrid'));
   if (S.znew.length){ S.znew = S.znew.filter(k => KINDS[k].cat !== zkTab); renderDock(); }
@@ -4032,7 +4130,6 @@ for (const [dr, dir] of [[$('shopDrawer'), 1], [$('zukanDrawer'), -1]]){
 
 /* カード・あそびかた・メニュー */
 const BAND = {good:'#9fdc7a', bad:'#d9a68a', 2:'#8fd0f5', 3:'#c3adf5', 4:'#ffd23f', 5:'linear-gradient(90deg,#ff9aa8,#ffe887,#8fd2f4,#b9a2f4)', 6:'linear-gradient(90deg,#fff2a0,#ffcd3c,#d8901a,#ffcd3c)', 7:'linear-gradient(90deg,#e6f8ff,#9fd8f5,#ffffff,#9fd8f5,#e6f8ff)'};
-const CAT_LABEL = {good:'ふつう芋・そのまま出荷', bad:'わる芋・タップでポイッ', rare:'レア芋・タップでゲット'};
 function openCard(kind, isNew){
   const k = KINDS[kind], [w, h] = ART.size(kind);
   $('cardBand').style.background = BAND[k.star || k.cat];
@@ -4040,10 +4137,10 @@ function openCard(kind, isNew){
   setImg($('cardImg'), 'p:' + kind, () => ART.potatoPB(kind), clamp(Math.floor(150/Math.max(w, h)), 4, 9));
   $('cardName').textContent = k.name;
   $('cardStars').textContent = k.star ? '★'.repeat(k.star) : '';
-  $('cardCat').textContent = CAT_LABEL[k.cat];
+  $('cardCat').textContent = t('cat.' + k.cat + '.label');
   $('cardDesc').textContent = k.desc;
-  $('cardMeta').textContent = `${FARMS[k.farm]}・みつけた数 ${S.found[kind] || 0}`;
-  $('cardClose').textContent = openDr ? 'とじる' : 'つづける';
+  $('cardMeta').textContent = t('card.meta', {farm:FARMS[k.farm], n:S.found[kind] || 0});
+  $('cardClose').textContent = t(openDr ? 'ui.close' : 'ui.card.cont');
   $('cardModal').hidden = false; $('cardModal').querySelector('.mpanel').focus({preventScroll:true});
 }
 function closeCard(){ $('cardModal').hidden = true; if (openDr === 'zukan') renderZukan(); }
@@ -4057,18 +4154,36 @@ function closeHelp(){ $('helpModal').hidden = true; S.seenHelp = true; save(); }
 $('helpClose').addEventListener('click', () => { ensureAudio(); closeHelp(); });
 function renderSound(){
   const b = $('sndToggle'); b.setAttribute('aria-pressed', String(S.sound));
-  $('sndState').textContent = S.sound ? 'オン' : 'オフ';
+  $('sndState').textContent = t(S.sound ? 'ui.on' : 'ui.off');
   setImg($('sndIco'), 'i:' + (S.sound ? 'sndOn' : 'sndOff'), icoPB(S.sound ? 'sndOn' : 'sndOff'), A);
-  $('bgmToggle').setAttribute('aria-pressed', String(S.bgm)); $('bgmState').textContent = S.bgm ? 'オン' : 'オフ';
+  $('bgmToggle').setAttribute('aria-pressed', String(S.bgm)); $('bgmState').textContent = t(S.bgm ? 'ui.on' : 'ui.off');
   setImg($('bgmIco'), 'i:' + (S.bgm ? 'note' : 'noteOff'), icoPB(S.bgm ? 'note' : 'noteOff'), A);
-  seaMenu();
+  seaMenu(); renderLangRow();
 }
 function openMenu(){
   const st = S.stats;
-  $('mStats').innerHTML = [['遊んだ時間', fmtTime(st.play)], ['かせいだ合計', fmt(st.earned) + '円'], ['出荷', fmt(st.shipped) + 'こ'], ['ポイッ（手）', fmt(st.flicked) + 'こ'], ['自動ではじいた', fmt(st.auto) + 'こ'], ['レア芋', fmt(st.rares) + 'こ'], ['フィーバー', fmt(st.fevers) + '回'], ['クレーム', fmt(st.complaints) + '回'], ['施設', fmt(Object.values(S.bld).reduce((a, b) => a + b, 0))], ['改良', fmt(Object.keys(S.upg).length) + '/' + UPG.length], ['実績', achCount() + '/' + ACH.length], ['留守ボーナス', fmt(st.awayEarned) + '円'], ['転生', S.prestiges + '回'], ['いもの種', fmt(S.seeds) + 'こ'], ['いもの奇跡', 'Lv.' + S.kiseki]]
+  const c = n => t('ui.count', {n:fmt(n)}), x = n => t('ui.times', {n});
+  $('mStats').innerHTML = [[t('st.play'), fmtTime(st.play)], [t('st.earned'), money(st.earned)], [t('st.ship'), c(st.shipped)], [t('st.flickHand'), c(st.flicked)], [t('st.auto'), c(st.auto)], [t('st.rare'), c(st.rares)], [t('st.fever'), x(fmt(st.fevers))], [t('st.claim'), x(fmt(st.complaints))], [t('st.bld'), fmt(Object.values(S.bld).reduce((a, b) => a + b, 0))], [t('st.upg'), fmt(Object.keys(S.upg).length) + '/' + UPG.length], [t('st.ach'), achCount() + '/' + ACH.length], [t('st.away'), money(st.awayEarned)], [t('st.pres'), x(S.prestiges)], [t('seed.name'), c(S.seeds)], [t('kiseki.name'), 'Lv.' + S.kiseki]]
     .map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('');
-  $('resetRow').innerHTML = `<button type="button" class="mrow pix fine danger-t" id="resetBtn">データを消して、さいしょから</button>`;
+  $('resetRow').innerHTML = `<button type="button" class="mrow pix fine danger-t" id="resetBtn">${t('menu.reset')}</button>`;
   renderSound(); $('menuModal').hidden = false; $('menuModal').querySelector('.mpanel').focus({preventScroll:true});
+}
+/* ことば（ver 3.3）：表がある言語が2つ以上のときだけメニューに出す。押すたびに 自動 → 日本語 → English … */
+function renderLangRow(){
+  const ch = langChoices(), b = $('langToggle'); b.hidden = ch.length < 2; if (b.hidden) return;
+  $('langState').textContent = S.lang ? t('lang.name') : t('ui.lang.auto');
+}
+$('langToggle').addEventListener('click', () => {
+  const ch = [null, ...langChoices()], i = ch.indexOf(S.lang); S.lang = ch[(i + 1) % ch.length]; save();
+  if (!URL_LANG) setLang(pickLang(S.lang));
+  relang(); SFX.sel();
+});
+/* ことばを変えたあと、出ている字をぜんぶ作りなおす */
+function relang(){
+  shownR = ''; rateT = 1; coinShape = rateShape = '';
+  renderSound(); renderDock(); renderAchBadge(); checkGoal(); updateAfford();
+  if (!$('menuModal').hidden) openMenu();
+  if (openDr === 'shop') renderShop(); else if (openDr === 'zukan') renderZukan();
 }
 $('menuBtn').addEventListener('click', () => { ensureAudio(); openMenu(); });
 $('menuClose').addEventListener('click', () => { $('menuModal').hidden = true; });
@@ -4077,14 +4192,14 @@ $('bgmToggle').addEventListener('click', () => { S.bgm = !S.bgm; ensureAudio(); 
 $('sndToggle').addEventListener('click', () => { S.sound = !S.sound; ensureAudio(); renderSound(); save(); if (S.sound) SFX.sel(); });
 $('helpOpen').addEventListener('click', () => { $('menuModal').hidden = true; openHelp(); });
 $('resetRow').addEventListener('click', e => {
-  if (e.target.closest('#resetBtn')){ $('resetRow').innerHTML = `<p class="warn">お金・施設・改良・図鑑が、ぜんぶ消えるよ</p><div class="two"><button type="button" class="pix fine danger" id="resetYes">消す</button><button type="button" class="pix fine" id="resetNo">やめる</button></div>`; return; }
+  if (e.target.closest('#resetBtn')){ $('resetRow').innerHTML = `<p class="warn">${t('menu.resetWarn')}</p><div class="two"><button type="button" class="pix fine danger" id="resetYes">${t('menu.resetYes')}</button><button type="button" class="pix fine" id="resetNo">${t('ui.no')}</button></div>`; return; }
   if (e.target.closest('#resetNo')){ openMenu(); return; }
   if (e.target.closest('#resetYes')){
-    const snd = S.sound, bgm = S.bgm, sea = S.seasonOff; S = DEF(); S.sound = snd; S.bgm = bgm; S.seasonOff = sea; S.seenHelp = true; feverM = 5; BGM.fever(false);
+    const snd = S.sound, bgm = S.bgm, sea = S.seasonOff, lang = S.lang; S = DEF(); S.sound = snd; S.bgm = bgm; S.seasonOff = sea; S.lang = lang; S.seenHelp = true; feverM = 5; BGM.fever(false);
     pots = []; flies = []; parts = []; coinsFly = []; texts = []; feverT = 0; tutPot = null; tutSpawnN = 0; $('fever').hidden = true; disp = 0; selUpg = null; lastBadge = -1;
     /* 前のデータのお知らせ（めあて達成・実績・レア芋）がのこらないように（ver 2.7） */
     holdAchPop(); hideRarePop(); qDoneQ.length = 0; qHold = 0; qKey = ''; $('achPop').classList.remove('show');
-    awayPend = null; achQ.length = 0; feverLv = 0; upgOpen = false; for (const k in ST) ST[k].t = 0; recalc(); save(); renderDock(); renderAchBadge(); checkGoal(); $('menuModal').hidden = true; toast('さいしょからにしたよ');
+    awayPend = null; achQ.length = 0; feverLv = 0; upgOpen = false; for (const k in ST) ST[k].t = 0; recalc(); save(); renderDock(); renderAchBadge(); checkGoal(); $('menuModal').hidden = true; toast(t('toast.reset'));
   }
 });
 document.addEventListener('keydown', e => {
@@ -4116,7 +4231,7 @@ function startGame(){
   if (!titleOn) return;
   ensureAudio(); titleOn = false; $('title').hidden = true;
   pots = []; spawnT = .4;
-  if (awayPend) showAway(); else if (S.stats.play > 30) toast('おかえり！工場は今日も動いてるよ', 'new');
+  if (awayPend) showAway(); else if (S.stats.play > 30) toast(t('toast.welcome'), 'new');
   checkAch();
   SFX.sel(); cachePos();
 }
@@ -4140,6 +4255,7 @@ function frame(now){
 }
 function start(data){
   S = (data && data.S) ? merge(data.S) : (load() || DEF());
+  if (S.lang && !URL_LANG) setLang(pickLang(S.lang));
   recalc(); disp = S.coins;
   if (!(data && data.S)) awayPend = calcAway(S.lastSeen);
   resize(); inited = true; refreshImages(); renderAchBadge();

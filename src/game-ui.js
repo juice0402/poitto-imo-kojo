@@ -33,7 +33,7 @@ function fitText(root){ if (!root) return;
 const fitAll = () => ['bldList', 'perkList', 'upgDetail', 'zkGrid', 'achList'].forEach(id => fitText($(id)));
 window.addEventListener('resize', fitAll); if (document.fonts) document.fonts.ready.then(fitAll);
 
-let disp = 0, shownC = -1, shownS = '', shownR = '', rateT = 0, affT = 0;
+let disp = 0, shownC = -1, shownS = '', shownR = '', rateT = 1, affT = 0;
 /* 上のお金と毎秒：右のボタンにかからないように字をちぢめる（お金 32→24→20→16→14→12px〔12・14 はアプリでランキングのボタンがふえたとき・ver 3.1〕・毎秒 16→14→12px）。数字の形（けた・単位）が変わったときだけ測る（ver 2.7）。
    工場の中のお金は広いので、いままでどおり長さで決める */
 const wnumEl = coinsEl.closest('.wnum'), yenEl = wnumEl.querySelector('.yen'); /* 円は数字より大きくしない（ver 3.1） */
@@ -59,7 +59,7 @@ function hudTick(dt){
   if (qDoneQ.length && noticeOk()) checkGoal();
   if (achQ.length) showAchPop();
   if (rpTimer && openDr) hideRarePop();
-  if (rateT > .25){ rateT = 0; const r = '毎秒 +' + fmtR(D.rate*F()) + '円'; if (r !== shownR){ shownR = r; rateEl.textContent = r; shopRateEl.textContent = r; fitRate(r); } if (feverT > 0) $('feverT').textContent = Math.ceil(feverT); }
+  if (rateT > .25){ rateT = 0; const r = t('ui.rate', {n:fmtR(D.rate*F())}); if (r !== shownR){ shownR = r; rateEl.textContent = r; shopRateEl.textContent = r; fitRate(r); } if (feverT > 0) $('feverT').textContent = Math.ceil(feverT); }
   if (questT > 0 && !paused()){ questT -= dt; if (questT <= 0) questHide(); }
   affT += dt; if (affT > .2){ affT = 0; updateAfford();
     if (!(S.tut & 4) && S.bld.part > 0){ S.tut |= 4; save(); }
@@ -86,15 +86,15 @@ function fitQuest(){
 let qHold = 0;
 const qDoneQ = [];
 const noticeOk = () => !paused() && calmT <= 0 && !toastOn();
-function qDone(t, r){ SFX.goal(); setQuest(t, '達成！', '+' + fmt(r) + '円', 100); restart(qNote, 'done'); questShow(4); qHold = performance.now() + 1800; }
+function qDone(gt, r){ SFX.goal(); setQuest(gt, t('quest.done'), '+' + money(r), 100); restart(qNote, 'done'); questShow(4); qHold = performance.now() + 1800; }
 function checkGoal(){
   if (performance.now() < qHold) return;
   if (qDoneQ.length && noticeOk()){ const [t, r] = qDoneQ.shift(); qDone(t, r); return; }
   const g = GOALS[S.goal];
-  if (!g){ if (!qDoneQ.length) setQuest('ぜんぶ達成！のんびり工場をそだてよう', '', '', 100); return; }
+  if (!g){ if (!qDoneQ.length) setQuest(t('quest.all'), '', '', 100); return; }
   const v = Math.min(g.n, g.v());
   if (v >= g.n){ earn(g.r); S.goal++; save(); if (!qDoneQ.length && noticeOk()) qDone(g.t, g.r); else qDoneQ.push([g.t, g.r]); return; }
-  setQuest(g.t, `${fmt(v)}/${fmt(g.n)}`, '+' + fmt(g.r) + '円', v/g.n*100);
+  setQuest(g.t, `${fmt(v)}/${fmt(g.n)}`, '+' + money(g.r), v/g.n*100);
 }
 function questShow(sec){ qNote.classList.add('open'); qNote.setAttribute('aria-expanded', 'true'); questT = Math.max(questT, sec); }
 function questHide(){ questT = 0; qNote.classList.remove('open', 'done'); qNote.setAttribute('aria-expanded', 'false'); }
@@ -137,7 +137,7 @@ function checkAch(){
   if (!got.length) return;
   for (const a of got){ S.ach[a.id] = 1; gcAch(a.id); }
   S.achNew += got.length; recalc(); renderAchBadge(); restart($('achBadge'), 'pop');
-  if (got.length > 2) achQ.push(`${got.length}こ まとめて！`); else for (const a of got) achQ.push(a.name);
+  if (got.length > 2) achQ.push(t('ach.many', {n:got.length})); else for (const a of got) achQ.push(a.name);
   showAchPop(); save();
   if (!$('achModal').hidden) renderAch();
 }
@@ -145,13 +145,13 @@ let achTab = 'todo';
 function renderAch(){
   const n = achCount();
   $('achCount').textContent = `${n}/${ACH.length}`; $('achBonus').textContent = fmt(Math.round(n*D.achp*100));
-  $('achCat').textContent = D.catMul > 1 ? `・ねこ ×${D.catMul < 100 ? D.catMul.toFixed(1) : fmt(D.catMul)}` : '';
+  $('achCat').textContent = D.catMul > 1 ? t('ach.cat', {x:D.catMul < 100 ? dec(D.catMul.toFixed(1)) : fmt(D.catMul)}) : '';
   document.querySelectorAll('#achTabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.a === achTab)));
   const ti = img('i:trophy', icoPB('trophy'), A), ts = img('is:trophy', () => ART.iconSilPB('trophy'), A);
   const list = ACH.filter(a => achTab === 'all' || (achTab === 'got') === !!S.ach[a.id]);
-  $('achList').innerHTML = (list.length ? '' : `<p class="empty">${achTab === 'got' ? 'まだ実績はないよ' : 'ぜんぶとった！すごい！'}</p>`) + list.map(a => {
+  $('achList').innerHTML = (list.length ? '' : `<p class="empty">${t(achTab === 'got' ? 'ach.none' : 'ach.allGot')}</p>`) + list.map(a => {
     const g = !!S.ach[a.id], f = a.f || fmt, v = Math.min(a.n, a.v());
-    return `<div class="arow pix fine flat${g ? ' got' : ''}">${g ? ti : ts}<div><b class="fit">${g ? a.name : '？？？'}</b><span class="fit">${a.d}</span><span class="ap">${g ? `生産 +${Math.round(D.achp*100)}%` : `${f(v)} / ${f(a.n)}`}</span></div></div>`;
+    return `<div class="arow pix fine flat${g ? ' got' : ''}">${g ? ti : ts}<div><b class="fit">${g ? a.name : t('ui.unknown')}</b><span class="fit">${a.d}</span><span class="ap">${g ? t('ach.bonus1', {p:Math.round(D.achp*100)}) : `${f(v)} / ${f(a.n)}`}</span></div></div>`;
   }).join('');
   fitText($('achList'));
 }
@@ -173,7 +173,7 @@ function calcAway(fromMs){
 }
 function showAway(){
   if (!awayPend) return;
-  $('awayAmt').textContent = '+' + fmt(awayPend.amt) + '円';
+  $('awayAmt').textContent = '+' + money(awayPend.amt);
   $('awayModal').hidden = false; $('awayModal').querySelector('.mpanel').focus({preventScroll:true}); SFX.upg();
 }
 function takeAway(){
@@ -201,11 +201,11 @@ function bldRow(b){
   return `<button type="button" class="brow pix fine" id="b-${b.id}" data-b="${b.id}">
     ${img('i:' + b.id, icoPB(b.id), A, 'bico')}
     <span class="bmain"><span class="bname fit">${b.name}</span>${!S.bld[b.id] && b.tag ? `<em class="btag">${b.tag}</em>` : `<span class="bnum">${fmt(S.bld[b.id])}${b.unit}</span>`}</span>
-    <span class="bcost">${coinImg()}<span class="fit">${fmt(cost)}円</span></span></button>`;
+    <span class="bcost">${coinImg()}<span class="fit">${money(cost)}</span></span></button>`;
 }
 function mysRow(b){
   return `<div class="brow pix fine mys" aria-disabled="true">${img('is:' + b.id, () => ART.iconSilPB(b.id), A, 'bico')}
-    <span class="bmain"><span class="bname fit">？？？</span></span><span class="bcost">${coinImg()}<span class="fit">${fmt(b.cost)}円</span></span></div>`;
+    <span class="bmain"><span class="bname fit">${t('ui.unknown')}</span></span><span class="bcost">${coinImg()}<span class="fit">${money(b.cost)}</span></span></div>`;
 }
 function renderUpgDetail(){
   const u = selUpg && UI[selUpg];
@@ -213,25 +213,25 @@ function renderUpgDetail(){
   upgDetail.hidden = false;
   upgDetail.innerHTML = `<span class="ud-ico">${img('i:' + u.icon, icoPB(u.icon), A)}</span>
     <span class="ud-main"><b class="fit">${u.name}</b><span class="clamp2">${u.desc}</span></span>
-    <button type="button" class="pix gold ud-buy" id="udBuy" data-u="${u.id}">${coinImg()}<span>${fmt(u.cost)}円</span></button>`;
+    <button type="button" class="pix gold ud-buy" id="udBuy" data-u="${u.id}">${coinImg()}<span>${money(u.cost)}</span></button>`;
   fitText(upgDetail);
 }
 function renderShop(){
   const list = availUpgs();
-  $('upgCount').textContent = list.length ? `${list.length}こ` : '';
+  $('upgCount').textContent = list.length ? t('ui.count', {n:list.length}) : '';
   if (selUpg && !list.find(u => u.id === selUpg)) selUpg = null;
   if (!selUpg && list.length) selUpg = list[0].id;
   const shown = upgOpen ? list : list.slice(0, 10);
   if (selUpg && !shown.find(u => u.id === selUpg)) selUpg = shown.length ? shown[0].id : null;
-  $('upgMore').hidden = list.length <= 10; $('upgMore').textContent = upgOpen ? 'とじる' : `もっと見る（あと${list.length - 10}こ）`;
+  $('upgMore').hidden = list.length <= 10; $('upgMore').textContent = upgOpen ? t('ui.close') : t('upg.more', {n:list.length - 10});
   upgGrid.innerHTML = list.length ? shown.map(u => `<button type="button" class="ucell pix fine${selUpg === u.id ? ' sel' : ''}" data-u="${u.id}" aria-label="${u.name}">${img('i:' + u.icon, icoPB(u.icon), A)}<span class="tier">${'<i></i>'.repeat(Math.min(6, u.tier))}</span></button>`).join('')
-    : `<p class="empty">いま買える改良はないよ。施設をふやしたり、芋をさばいたりすると出てくる</p>`;
+    : `<p class="empty">${t('upg.none')}</p>`;
   renderUpgDetail();
   const vis = visibleBlds();
   bldList.innerHTML = vis.map(({b, mys}) => mys ? mysRow(b) : bldRow(b)).join('');
   document.querySelectorAll('#buySeg button').forEach(bt => bt.setAttribute('aria-pressed', String(+bt.dataset.n === S.buy)));
   const st = S.stats;
-  $('stats').innerHTML = [['出荷', fmt(st.shipped) + 'こ'], ['ポイッ', fmt(st.flicked) + 'こ'], ['自動ではじいた', fmt(st.auto) + 'こ'], ['レア芋', fmt(st.rares) + 'こ'], ['クレーム', fmt(st.complaints) + '回'], ['かせいだ合計', fmt(st.earned) + '円']]
+  $('stats').innerHTML = [[t('st.ship'), t('ui.count', {n:fmt(st.shipped)})], [t('st.flick'), t('ui.count', {n:fmt(st.flicked)})], [t('st.auto'), t('ui.count', {n:fmt(st.auto)})], [t('st.rare'), t('ui.count', {n:fmt(st.rares)})], [t('st.claim'), t('ui.times', {n:fmt(st.complaints)})], [t('st.earned'), money(st.earned)]]
     .map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('');
   shopSig = list.map(u => u.id).join(',') + '|' + vis.length + '|' + vis.filter(v => v.mys).map(v => v.b.id).join('');
   fitText(bldList); updateAfford(true);
@@ -254,30 +254,30 @@ function updateAfford(){
     if (n > lastBadge && lastBadge >= 0) restart(b, 'hop');
     lastBadge = n; b.textContent = n; b.hidden = n === 0;
   }
-  { const b = $('shopBadge'), pr = canPres(); b.classList.toggle('pr', pr); if (pr){ if (b.textContent !== '転生') b.textContent = '転生'; b.hidden = false; } else if (b.textContent === '転生'){ b.textContent = lastBadge; b.hidden = lastBadge === 0; }
+  { const b = $('shopBadge'), pr = canPres(); b.classList.toggle('pr', pr); if (pr){ if (b.textContent !== t('ui.shop.tabS')) b.textContent = t('ui.shop.tabS'); b.hidden = false; } else if (b.textContent === t('ui.shop.tabS')){ b.textContent = lastBadge; b.hidden = lastBadge === 0; }
     $('shopBtn').classList.toggle('ready', n > 0);
-    setAttr($('shopBtn'), 'aria-label', n ? `工場（${n}つ買える）` : '工場');
+    setAttr($('shopBtn'), 'aria-label', n ? t('ui.shop.canBuy', {n}) : t('ui.shop'));
   }
 }
 /* 0.2秒ごとの見直しで、同じ中身を書きなおさない（ver 2.7） */
 function setAttr(el, k, v){ if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
 function buyBld(id){
   const b = BI[id], cost = bldCost(b, S.buy);
-  if (S.coins < cost){ toast(`あと ${fmt(cost - S.coins)}円 たりない`); SFX.no(); return; }
+  if (S.coins < cost){ toast(t('toast.short', {m:money(cost - S.coins)})); SFX.no(); return; }
   const first = S.bld[id] === 0;
   S.coins -= cost; disp = S.coins; S.bld[id] += S.buy; S.stats.blds += S.buy;
   if (STN_OF[id]) ST[id].t = 99;
   if (first && !STN_OF[id] && EVS[id]) evQ.push(id);
   recalc(); SFX.build();
-  if (first) toast(({part:'パートさんが来てくれた！\n点線から下のわる芋をポイッとしてくれるよ', air:'エアはじき機を置いた！\nシュッとはじくよ', hatake:'いも畑ができた！\n芋がたくさん流れてくる', robo:'選別ロボが動きだした！'})[id] || `${b.name}ができた！\nなにか来るかも…？`, 'new');
+  if (first) toast(['part', 'air', 'hatake', 'robo'].includes(id) ? t('toast.first.' + id) : t('toast.first', {b:b.name}), 'new');
   renderShop(); const r = document.getElementById('b-' + id); if (r){ restart(r, 'bought'); r.focus({preventScroll:true}); }
   checkGoal(); save();
 }
 function buyUpg(id){
   const u = UI[id]; if (!u || S.upg[id]) return;
-  if (S.coins < u.cost){ toast(`あと ${fmt(u.cost - S.coins)}円 たりない`); SFX.no(); return; }
+  if (S.coins < u.cost){ toast(t('toast.short', {m:money(u.cost - S.coins)})); SFX.no(); return; }
   S.coins -= u.cost; disp = S.coins; S.upg[id] = true; S.stats.upgs++;
-  recalc(); SFX.upg(); toast(id.startsWith('farm') ? `${u.name}！ ${FARMS[farmLv()]}の芋が流れてくるよ` : `${u.name}！ ${u.desc}`, 'gold');
+  recalc(); SFX.upg(); toast(id.startsWith('farm') ? t('toast.farm', {u:u.name, farm:FARMS[farmLv()]}) : t('toast.upg', {u:u.name, d:u.desc}), 'gold');
   selUpg = null; renderShop(); checkGoal(); save();
 }
 bldList.addEventListener('click', e => { const r = e.target.closest('.brow[data-b]'); if (r){ ensureAudio(); buyBld(r.dataset.b); } });
@@ -304,23 +304,23 @@ function setShopTab(t){
 let perkOpen = false;
 function renderSeed(){
   const av = seedsAv(), ok = canPres(), g = presGain();
-  $('seedCard').innerHTML = `<div class="flow"><div>${img('i:coin', icoPB('coin'), A)}<span>${fmt(PRES_MIN)}円<br>かせぐ</span></div><i>▶</i><div>${img('i:factory', icoPB('factory'), A)}<span>工場を<br>たたむ</span></div><i>▶</i><div>${img('i:seed', icoPB('seed'), A)}<span>種で<br>生産アップ</span></div></div>`
-    + `<div class="sline">${seedImg()}<span>いもの種</span><b>${fmt(S.seeds)}</b><span>こ</span><em>生産 ×${fmtX(D.seedMul)}</em></div>`;
+  $('seedCard').innerHTML = `<div class="flow"><div>${img('i:coin', icoPB('coin'), A)}<span>${t('seed.flow1', {m:money(PRES_MIN)})}</span></div><i>▶</i><div>${img('i:factory', icoPB('factory'), A)}<span>${t('seed.flow2')}</span></div><i>▶</i><div>${img('i:seed', icoPB('seed'), A)}<span>${t('seed.flow3')}</span></div></div>`
+    + `<div class="sline">${seedImg()}<span>${t('seed.name')}</span><b>${fmt(S.seeds)}</b><span>${t('seed.unit')}</span><em>${t('seed.mul', {x:fmtX(D.seedMul)})}</em></div>`;
   $('presBox').innerHTML = ok
-    ? `<p>いま たたむと</p><b>いもの種 +<span id="presGainNow">${fmt(g)}</span></b><p class="pmul">生産 ×${fmtX(D.seedMul)} → <em id="presPctNow">×${fmtX(seedMulOf(S.seeds + g))}</em></p><button type="button" class="pix gold big" id="presBtn">工場をたたむ</button><p class="pnote">のこる：図鑑・実績・いもの種・種の改良・めあて<br>なくなる：お金・施設・改良</p>`
-    : `<span class="qbar"><i id="presFill" style="width:${Math.min(100, S.stats.earnedRun/PRES_MIN*100)}%"></i></span><p id="presNum">${fmt(S.stats.earnedRun)} / ${fmt(PRES_MIN)}円</p><p class="pnote">のこる：図鑑・実績・いもの種・種の改良・めあて<br>なくなる：お金・施設・改良</p>`;
-  $('perkCount').textContent = `使える ${fmt(av)}こ`; $('perkNote').hidden = !S.seeds;
+    ? `<p>${t('seed.now')}</p><b>${t('seed.gain', {n:`<span id="presGainNow">${fmt(g)}</span>`})}</b><p class="pmul">${t('seed.mul', {x:fmtX(D.seedMul)})} → <em id="presPctNow">×${fmtX(seedMulOf(S.seeds + g))}</em></p><button type="button" class="pix gold big" id="presBtn">${t('ui.seed.pres')}</button><p class="pnote">${t('seed.note')}</p>`
+    : `<span class="qbar"><i id="presFill" style="width:${Math.min(100, S.stats.earnedRun/PRES_MIN*100)}%"></i></span><p id="presNum">${fmt(S.stats.earnedRun)} / ${money(PRES_MIN)}</p><p class="pnote">${t('seed.note')}</p>`;
+  $('perkCount').textContent = t('seed.av', {n:fmt(av)}); $('perkNote').hidden = !S.seeds;
   /* 種の改良は「いま買えるもの＋その次の2つ（最低3つ）」だけ見せる。持っているものは下にたたむ（ver 1.8） */
   const kc = kisekiCost();
   const pRow = pk => { const got = !!S.perk[pk.id];
-    return `<button type="button" class="brow pix fine${got ? ' got' : av < pk.cost ? ' ng' : ''}" data-p="${pk.id}"${got ? ' aria-disabled="true"' : ''}>${img('i:' + pk.icon, icoPB(pk.icon), A, 'bico')}<span class="bmain"><span class="bname fit">${pk.name}</span><span class="binfo clamp2">${pk.desc}</span></span><span class="bcost">${got ? '<span>済</span>' : `${seedImg()}<span class="fit">${fmt(pk.cost)}</span>`}</span></button>`; };
-  const kRow = () => `<button type="button" class="brow pix fine${av < kc ? ' ng' : ''}" data-k="1">${img('i:imo', icoPB('imo'), A, 'bico')}<span class="bmain"><span class="bname fit">いもの奇跡<em>Lv.${S.kiseki}</em></span><span class="binfo clamp2">生産がさらに10倍。何回でも買える</span></span><span class="bcost">${seedImg()}<span class="fit">${fmt(kc)}</span></span></button>`;
+    return `<button type="button" class="brow pix fine${got ? ' got' : av < pk.cost ? ' ng' : ''}" data-p="${pk.id}"${got ? ' aria-disabled="true"' : ''}>${img('i:' + pk.icon, icoPB(pk.icon), A, 'bico')}<span class="bmain"><span class="bname fit">${pk.name}</span><span class="binfo clamp2">${pk.desc}</span></span><span class="bcost">${got ? `<span>${t('ui.owned')}</span>` : `${seedImg()}<span class="fit">${fmt(pk.cost)}</span>`}</span></button>`; };
+  const kRow = () => `<button type="button" class="brow pix fine${av < kc ? ' ng' : ''}" data-k="1">${img('i:imo', icoPB('imo'), A, 'bico')}<span class="bmain"><span class="bname fit">${t('kiseki.name')}<em>Lv.${S.kiseki}</em></span><span class="binfo clamp2">${t('kiseki.desc')}</span></span><span class="bcost">${seedImg()}<span class="fit">${fmt(kc)}</span></span></button>`;
   const todo = PERKS.filter(pk => !S.perk[pk.id]).map(pk => ({pk, cost:pk.cost})).concat([{k:1, cost:kc}]).sort((a, b) => a.cost - b.cost);
   const nOk = todo.filter(x => x.cost <= av).length, show = todo.slice(0, Math.max(3, nOk + 2));
   if (S.kiseki > 0 && !show.some(x => x.k)) show.push({k:1});
   const got = PERKS.filter(pk => S.perk[pk.id]).sort((a, b) => a.cost - b.cost);
   $('perkList').innerHTML = show.map(x => x.k ? kRow() : pRow(x.pk)).join('')
-    + (got.length ? `<button type="button" class="pix fine flat morebtn" id="perkMore" aria-expanded="${perkOpen}">持っている改良 ${got.length}こ ${perkOpen ? '▲' : '▼'}</button>` + (perkOpen ? got.map(pRow).join('') : '') : '');
+    + (got.length ? `<button type="button" class="pix fine flat morebtn" id="perkMore" aria-expanded="${perkOpen}">${t('seed.owned', {n:got.length})} ${perkOpen ? '▲' : '▼'}</button>` + (perkOpen ? got.map(pRow).join('') : '') : '');
   seedSig = `${ok}|${av}|${Object.keys(S.perk).length}|${S.seeds}|${S.kiseki}`;
   fitText($('perkList'));
 }
@@ -329,27 +329,27 @@ function seedTick(){
   const ok = canPres(), g = presGain(), sig = `${ok}|${seedsAv()}|${Object.keys(S.perk).length}|${S.seeds}|${S.kiseki}`;
   if (sig !== seedSig) return renderSeed();
   if (ok){ const a = $('presGainNow'), b = $('presPctNow'); if (a) a.textContent = fmt(g); if (b) b.textContent = '×' + fmtX(seedMulOf(S.seeds + g)); }
-  if (!ok){ const f = $('presFill'), n = $('presNum'); if (f) f.style.width = Math.min(100, S.stats.earnedRun/PRES_MIN*100) + '%'; if (n) n.textContent = `${fmt(S.stats.earnedRun)} / ${fmt(PRES_MIN)}円`; }
+  if (!ok){ const f = $('presFill'), n = $('presNum'); if (f) f.style.width = Math.min(100, S.stats.earnedRun/PRES_MIN*100) + '%'; if (n) n.textContent = `${fmt(S.stats.earnedRun)} / ${money(PRES_MIN)}`; }
 }
 function seedReady(){ return canPres() || seedsAv() >= kisekiCost() || PERKS.some(pk => !S.perk[pk.id] && seedsAv() >= pk.cost); }
 function buyKiseki(){
   const c = kisekiCost();
-  if (seedsAv() < c){ toast(`いもの種が あと ${fmt(c - seedsAv())}こ たりない`); SFX.no(); return; }
-  S.seedsUsed += c; S.kiseki++; recalc(); SFX.seed(); toast(`いもの奇跡 Lv.${S.kiseki}！ 生産がさらに10倍`, 'gold');
+  if (seedsAv() < c){ toast(t('toast.seedShort', {n:fmt(c - seedsAv())})); SFX.no(); return; }
+  S.seedsUsed += c; S.kiseki++; recalc(); SFX.seed(); toast(t('toast.kiseki', {n:S.kiseki}), 'gold');
   renderSeed(); checkAch(); save();
 }
 function buyPerk(id){
   const pk = PI_[id]; if (!pk || S.perk[id]) return;
-  if (seedsAv() < pk.cost){ toast(`いもの種が あと ${fmt(pk.cost - seedsAv())}こ たりない`); SFX.no(); return; }
+  if (seedsAv() < pk.cost){ toast(t('toast.seedShort', {n:fmt(pk.cost - seedsAv())})); SFX.no(); return; }
   S.perk[id] = 1; S.seedsUsed += pk.cost; applyPerk(id); disp = S.coins;
-  recalc(); SFX.seed(); toast(`${pk.name}！ ${pk.desc}`, 'gold');
+  recalc(); SFX.seed(); toast(t('toast.upg', {u:pk.name, d:pk.desc}), 'gold');
   renderSeed(); checkGoal(); checkAch(); save();
 }
 function openPres(){
   if (!canPres()) return;
   const g = presGain();
-  $('presAmt').textContent = `いもの種 +${fmt(g)}`;
-  $('presMeta').textContent = `種ボーナスが ×${fmtX(D.seedMul)} → ×${fmtX(seedMulOf(S.seeds + g))}（ずっと）`;
+  $('presAmt').textContent = t('seed.gain', {n:fmt(g)});
+  $('presMeta').textContent = t('pres.meta', {a:fmtX(D.seedMul), b:fmtX(seedMulOf(S.seeds + g))});
   $('presModal').hidden = false; $('presModal').querySelector('.mpanel').focus({preventScroll:true}); SFX.open();
 }
 function doPrestige(){
@@ -363,7 +363,7 @@ function doPrestige(){
   for (const k in ST) ST[k].t = 0;
   recalc(); $('presModal').hidden = true; closeDrawers(true);
   restart($('flash'), 'go'); SFX.prestige();
-  toast(`新しい土地で、いも工場をはじめよう！ いもの種 +${fmt(g)}`, 'gold');
+  toast(t('toast.pres', {n:fmt(g)}), 'gold');
   checkGoal(); checkAch(); save(); gcReview();
 }
 $('shopTabs').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; ensureAudio(); SFX.sel(); setShopTab(b.dataset.t); });

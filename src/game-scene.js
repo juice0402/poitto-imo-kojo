@@ -176,7 +176,7 @@ function evTap(ax, ay){
     if (Math.abs(ax - vx) > e.w/2 + 4 || Math.abs(ay - e.y) > e.h/2 + 4) continue;
     const v = Math.max(30, D.rate*F()*EV_SEC); earn(v); S.stats.visits++;
     e.leave = .35; sparkBurst(clamp(e.x, 8, AW - 8), e.y); SFX.get();
-    addText(clamp(e.x, 24, AW - 24), e.y - e.h/2 - 2, 'おまけ +' + fmt(v) + '円', '#ffe27a', true);
+    addText(clamp(e.x, 24, AW - 24), e.y - e.h/2 - 2, t('fx.bonus', {m:money(v)}), '#ffe27a', true);
     return true;
   }
   return false;
@@ -197,13 +197,13 @@ function rushTick(dt){
 }
 function startRush(){
   rushT = RUSH_DUR; rushSp = .5; rushHit = 0; rushGot = 0;
-  SFX.rush(); toast('わる芋ラッシュ！\n上のほうで どんどんポイッ！', 'gold');
+  SFX.rush(); toast(t('toast.rush'), 'gold');
 }
 function endRush(){
   rushT = 0; rushCD = 150 + Math.random()*90;
   S.stats.rushes++; S.stats.rushHits += rushHit; S.stats.rushBest = Math.max(S.stats.rushBest, rushHit);
-  let msg = `ラッシュおわり！ 手で ${rushHit}こ ポイッ`;
-  if (rushHit >= 10){ earn(rushGot); msg += `\nがんばったボーナス +${fmt(rushGot)}円`; SFX.goal(); }
+  let msg = t('toast.rushEnd', {n:rushHit});
+  if (rushHit >= 10){ earn(rushGot); msg += '\n' + t('toast.rushBonus', {m:money(rushGot)}); SFX.goal(); }
   toast(msg, rushHit >= 10 ? 'gold' : undefined); save();
 }
 /* ラッシュのあいだ：レールが赤く光る */
