@@ -338,7 +338,7 @@ function renderSeed(){
   const kc = kisekiCost();
   const pRow = pk => { const got = !!S.perk[pk.id];
     return `<button type="button" class="brow pix fine${got ? ' got' : av < pk.cost ? ' ng' : ''}" data-p="${pk.id}"${got ? ' aria-disabled="true"' : ''}>${img('i:' + pk.icon, icoPB(pk.icon), A, 'bico')}<span class="bmain"><span class="bname fit">${pk.name}</span><span class="binfo clamp2">${pk.desc}</span></span><span class="bcost">${got ? `<span>${t('ui.owned')}</span>` : `${seedImg()}<span class="fit">${fmt(pk.cost)}</span>`}</span></button>`; };
-  const kRow = () => `<button type="button" class="brow pix fine${av < kc ? ' ng' : ''}" data-k="1">${img('i:imo', icoPB('imo'), A, 'bico')}<span class="bmain"><span class="bname fit"><span class="kn fit">${t('kiseki.name')}</span><em>Lv.${S.kiseki}</em></span><span class="binfo clamp2">${t('kiseki.desc')}</span></span><span class="bcost">${seedImg()}<span class="fit">${fmt(kc)}</span></span></button>`;
+  const kRow = () => `<button type="button" class="brow pix fine${av < kc ? ' ng' : ''}" data-k="1">${img('i:imo', icoPB('imo'), A, 'bico')}<span class="bmain"><span class="bname fit">${LANG === 'ja' ? t('kiseki.name') : `<span class="kn fit">${t('kiseki.name')}</span>`}<em>Lv.${S.kiseki}</em></span><span class="binfo clamp2">${t('kiseki.desc')}</span></span><span class="bcost">${seedImg()}<span class="fit">${fmt(kc)}</span></span></button>`;
   const todo = PERKS.filter(pk => !S.perk[pk.id]).map(pk => ({pk, cost:pk.cost})).concat([{k:1, cost:kc}]).sort((a, b) => a.cost - b.cost);
   const nOk = todo.filter(x => x.cost <= av).length, show = todo.slice(0, Math.max(3, nOk + 2));
   if (S.kiseki > 0 && !show.some(x => x.k)) show.push({k:1});

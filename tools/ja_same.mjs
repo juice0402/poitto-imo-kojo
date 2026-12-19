@@ -27,6 +27,10 @@ const STATES = [
   ['shop', '#shot=shop', []], ['shop2', '#shot=shop', ['#shopTabs button[data-t=s]']], ['pres', '#shot=shop', ['#shopTabs button[data-t=s]', '#presBox button']],
   ['ach', '#shot=belt', ['#achBtn']], ['ach3', '#shot=belt', ['#achBtn', '#achTabs button[data-a=all]']],
   ['menu', '#shot=belt', ['#menuBtn']], ['help', '#shot=belt', ['#menuBtn', '#helpOpen']], ['title', '', []], ['start', '', ['#title']],
+  /* セーブを入れて見る場面（12/19：いもの奇跡の行の Lv. が日本語で次の行に落ちたのを、前の場面では見つけられなかった）。[名前, hash, クリック, セーブ, 画面に出す部品] */
+  ['newshop', '', ['#title', '#shopBtn'], null], ['upgd', '#shot=shop', ['#upgGrid > *:nth-child(1)']],
+  ['seeds', '', ['#title', '#shopBtn', '#shopTabs button[data-t=s]'], { seeds: 12345, kiseki: 12, tut: 7, seenHelp: true, presNotified: true, stats: { earned: 1e13, earnedRun: 1e13 } }, '.brow[data-k]'],
+  ['notice', '', ['#title'], { coins: 0, goal: 1, tut: 3, stats: { shipped: 100 } }],
 ];
 const TEXTS = () => {
   const out = [];
@@ -44,15 +48,16 @@ const TEXTS = () => {
   return out;
 };
 const browser = await pw.chromium.launch();
-async function grab(file, [w, h], [, hash, clicks]) {
+async function grab(file, [w, h], [, hash, clicks, save, show]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, locale: 'ja-JP', timezoneId: 'Asia/Tokyo' });
   const page = await ctx.newPage();
   if (css) { await page.route('**fonts.googleapis.com/**', r => r.fulfill({ contentType: 'text/css', body: css })); await page.route('**fonts.gstatic.com/f/**', r => r.fulfill({ contentType: 'font/woff2', body: fs.readFileSync(path.join(fontDir, 'files', path.basename(new URL(r.request().url()).pathname))) })); }
   await page.clock.install({ time: new Date('2026-06-10T12:00:00+09:00') });
-  await page.addInitScript(() => { let s = 12345; Math.random = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; });
+  await page.addInitScript(sv => { let s = 12345; Math.random = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; try { if (sv) localStorage.setItem('imo-v2', JSON.stringify({ sound: false, bgm: false, ...sv })); else localStorage.removeItem('imo-v2'); } catch (e) {} }, save || null);
   await page.goto('file://' + file + '?lang=' + LANG + hash);
   await page.evaluate(() => document.fonts.ready); await page.clock.runFor(1500);
   for (const c of clicks) { await page.locator(c).first().click({ force: true, timeout: 2500 }).catch(() => {}); await page.clock.runFor(900); }
+  if (show) { await page.evaluate(q => { const e = document.querySelector(q); if (e) e.scrollIntoView({ block: 'center' }); }, show); }
   await page.clock.runFor(600);
   const t = await page.evaluate(TEXTS); await ctx.close(); return t.filter(x => !/^ver /.test(x));
 }
