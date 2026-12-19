@@ -38,16 +38,16 @@ function fitText(root){ if (!root) return;
 }
 /* 1行に入るまで字をちぢめる（ver 3.4）。日本語はさわらない。sizes の順にためし、入ったらそこでやめる */
 function fitLine(e, sizes){
-  if (!e || LANG === 'ja') return; e.style.fontSize = '';
-  if (!e.clientWidth) return;
+  if (!e) return; e.style.fontSize = '';   /* ことばを日本語にもどしたときも、ちぢめた字をもとにもどす */
+  if (LANG === 'ja' || !e.clientWidth) return;
   for (const fs of sizes){ if (e.scrollWidth <= e.clientWidth) return; e.style.fontSize = fs + 'px'; }
 }
 /* 窓・引き出しの見出しと大きな数・ボタン・タブ・メニューの行（ver 3.4・#10 #12 #13） */
 function fitHeads(root){
-  if (!root || LANG === 'ja') return;
+  if (!root) return;
   root.querySelectorAll('.mpanel h2, .dh h2').forEach(e => fitLine(e, [28, 24, 20, 16]));
   root.querySelectorAll('.awayamt span, #cardName, .pres b').forEach(e => fitLine(e, [28, 24, 20, 16]));
-  root.querySelectorAll('.tabs:not(#zkTabs) button, .mrow, .sec h3, .two button, button.big, .seg button, .morebtn').forEach(e => fitLine(e, [14, 12]));
+  root.querySelectorAll('.tabs:not(#zkTabs) button, .mrow, .sec h3, .two button, button.big, .morebtn').forEach(e => fitLine(e, [14, 12]));
 }
 const fitAll = () => ['bldList', 'perkList', 'upgDetail', 'zkGrid', 'achList'].forEach(id => fitText($(id)));
 window.addEventListener('resize', fitAll); if (document.fonts) document.fonts.ready.then(fitAll);
@@ -98,8 +98,9 @@ function setQuest(t, prog, rew, pct){
 function fitQuest(){
   const t = $('qText'); t.style.fontSize = ''; for (const fs of ['14px', '12px']) if (t.scrollWidth > t.clientWidth + 1) t.style.fontSize = fs;
   /* ほかの言葉（ver 3.4）：進み具合とごほうびの段も実測してちぢめる */
-  if (LANG !== 'ja') for (const fs of ['12px']) if (t.scrollHeight > t.clientHeight + 1) t.style.fontSize = fs;
-  if (LANG !== 'ja'){ const q = $('qProg').parentElement; q.style.fontSize = ''; for (const fs of ['14px', '12px', '11px', '10px']) if (q.scrollWidth > q.clientWidth + 1) q.style.fontSize = fs; }
+  /* 2行ぴったりのときは高さの端数で 2px はみ出して見えるので、3px までは入っていると見る（入るのに 12px にしない） */
+  if (LANG !== 'ja') for (const fs of ['14px', '12px']) if (t.scrollHeight > t.clientHeight + 3) t.style.fontSize = fs;
+  { const q = $('qProg').parentElement; q.style.fontSize = ''; if (LANG !== 'ja') for (const fs of ['14px', '12px', '11px', '10px']) if (q.scrollWidth > q.clientWidth + 1) q.style.fontSize = fs; }
   const w = $('quest').offsetWidth; if (!w) return; const bw = w + 'px'; if (qNote.style.getPropertyValue('--bw') === bw && qNote.classList.contains('qready')) return;
   const shut = !qNote.classList.contains('open'); if (shut) qNote.style.transition = 'none';
   qNote.style.setProperty('--bw', bw); void qNote.offsetWidth;
