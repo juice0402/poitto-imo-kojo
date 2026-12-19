@@ -23,7 +23,7 @@
   - game-season.js：季節のかざり（ver 3.2・見た目だけ・芋のうしろ）。seaOf（日づけ→季節・南半球は天気の季節を6か月ずらす）・seaPick（#season=xmas などでえらべる。#shot= は #season がなければ なし）・seaBack（drawScene から。通路のかざりは G.zoneY−9・つぶは30こまで）・seaWorker（サンタぼうし）・seaPanel（設備の上の雪）・seaMenu（メニューの「季節のかざり」・S.seasonOff）
   - game-ui.js：toast・alignRows・fitText・hudTick（お知らせの順番・calmT）・fitCoins/fitRate（上のお金・毎秒をボタンにかからない大きさに）・setQuest・checkGoal・holdAchPop／実績 checkAch・renderAch／留守 calcAway・showAway／工場 renderShop・bldRow・buyBld・buyUpg／転生 renderSeed・doPrestige
   - game-gc.js：Game Center（ver 2.9）。アプリが APP_SCORE・APP_ACHIEVE を用意したときだけ送る。GC_ACH（実績15こ・ID は 'imo_' + ACH の id）・gcAch（checkAch から）・gcScore（出荷数・5秒ごとの save と画面を閉じたとき・60秒に1回まで）・gcSync（開いたときと app-gamecenter）。ver 3.1：gcBtns（アプリで Game Center にログインしたときだけ、上のランキングのボタン #rankBtn と 実績の窓の「Game Center の実績」#gcAchBtn を出す）・gcOpen（APP_RANKING・APP_ACHIEVEMENTS）・gcReview（はじめて工場をたたんだあとに1回だけ APP_REVIEW・S.revAsked）
-  - game-shot.js：スクショの場面（App Store 用・ver 2.8）。URL の #shot=belt・fever・zukan・card:<芋>・shop・icon・badge:<実績の id> で、きまった場面を出す（セーブしない）。shotState（見本の工場）・shotBelt（ベルトを動かしたあとの形）・shotIcon（アイコン 1024）
+  - game-shot.js：スクショの場面（App Store 用・ver 2.8）。URL の #shot=belt・fever・zukan・card:<芋>・shop・icon・badge:<実績の id>（fx はベルトの上の字の点検用・ver 3.4）で、きまった場面を出す（セーブしない）。shotState（見本の工場）・shotBelt（ベルトを動かしたあとの形）・shotIcon（アイコン 1024）
   - game-screens.js：図鑑 renderZukan／引き出し openDrawer・closeDrawers／カード・メニュー openCard・openMenu（ことばの行 renderLangRow・ことばを変えたあと relang）／タイトル startGame／はじまり frame（1コマでエラーが出ても次のコマは動かす）・start
 - 1つの .js は500行くらいまで。大きくなったら、節（`/* ---------- 〇〇 ---------- */`）の切れ目で分けて、shell.html に「@@include」を足す
 
@@ -39,8 +39,14 @@
 - 大きい数：ja・ko・zh は4けたごと（単位は表の num.units）、en・de・fr・es・pt-BR と xx は K・M・B・T → aa・ab…（1e15＝aa）。どれも 1e76 から ×10^。3けたの区切りと小数点は Intl.NumberFormat（de・fr・es・pt-BR は 1,5M）
 - 字：ko・zh-Hans・zh-Hant は system-ui をいちばん前に（キャンバスの FONT と CSS の --f）。ほかは DotGothic16 のまま
 - 長い言葉：今の fitText（16→14→12px）・clamp2 をそのまま使う。日本語でははみ出さない所で折り返したいときは `html:not([lang=ja])` の CSS で（日本語の見た目を変えない）
-- 言語ごとの見た目の決まり（style.css の `html:not([lang=ja])…`・日本語の見た目は変えない）：題のロゴは1行（game-i18n.js の fitLogo がはばに合わせて字をちぢめる）・メニューのオン/オフは折り返さない・ラテン文字の言葉（ja・ko・zh のほか）は 図鑑のタブを「名前／数」の2行に・実績の説明を 14px の2行に・説明（.clamp2）を 12px の3行に。フランス語の ! ? : の前は切れない空白（U+00A0）。施設の数え方（bld.*.unit）はラテン文字では頭に空白
+- 言語ごとの見た目の決まり（style.css の `html:not([lang=ja])…`・日本語の見た目は変えない）：題のロゴは1行（game-i18n.js の fitLogo がはばに合わせて字をちぢめる）・メニューのオン/オフは折り返さない・ラテン文字の言葉（ja・ko・zh のほか）は 図鑑のタブを「名前／数」の2行に・説明（.clamp2 は 12px）と実績の説明（14px）は行の数で切らず、そのリストでいちばん長いものの高さにそろえる（fitText が min-height を入れる）。フランス語の ! ? : の前は切れない空白（U+00A0）。施設の数え方（bld.*.unit）はラテン文字では頭に空白
 - 訳を足す・直すとき：長さのめやす＝施設の名前 16字・図鑑ボーナスの見出しは数字とあわせて1行・実績の名前（tpl.bldFirst など）は短く
+- 字の大きさは実測で（ver 3.4・issue #16・日本語はさわらない）：fitLine（1行に入るまで字をちぢめる）・fitHeads（窓と引き出しの見出し・大きな数・タブ・ボタン・メニューの行・h3。窓が開いたら MutationObserver から）・fitDock（下の図鑑・工場のボタンを2つ同じはばに）・fitQuest（付箋の題は2行まで・進み具合とごほうびの段も実測）。ベルトの上の字は game-belt.js の olText（実測 → 12px までちぢめる → 空白で2行 → 画面の中に寄せる。出荷口の看板は看板のはばで）
+- お金の言葉：コインの絵のとなり（上のお金と毎秒・工場の上のお金・施設と改良の値段・転生のバー）は数字だけ（`cmoney`・`.yen`・`.yen2`）。文の中は num.money。日本語の「円」はそのまま
+- よこ画面（高さ520px まで）：芋のカードは絵と文を左右に分け、説明だけスクロール・ボタンはいつも見える。実績の窓は2列（見出しと数・下のボタン2つを横に）で一覧を高く
+- 用語の表：docs/i18n-glossary.md（訳を足す・直すときは表の言葉にそろえる）
+- 見た目の点検：`node tools/i18n_look.mjs`（8言語 × 5つの大きさ × 字2つ〔dot＝DotGothic16 を差しこむ・off＝外の字を止める〕× 場面33〔#shot= と、アプリのまね（Game Center）と、セーブの試験値：全施設100・全図鑑・9.999e67・1.23e100・種12345と奇跡Lv.12・お知らせのかさなり・留守・転生の確かめ〕）。はみ出し・「…」・行の数で切れる・1行のはずが2行・枠の外・となりとのかさなり・お知らせのかさなり・10px より小さい字・ベルトの上の字が画面の外・横画面で一覧が1件より低い・窓のボタンが画面の外 を数え、ja にもある形はのぞく。**0こ**のこと。`--langs de --sizes 360x640 --fonts off --states belt,shop --shots <フォルダ>` でしぼれる。DotGothic16 は `npm i @fontsource/dotgothic16`（どこかのフォルダで）して `IMO_FONTS=<そのフォルダ>/node_modules/@fontsource/dotgothic16`。Playwright は require('playwright') か /opt/npm-tools。全部で 2,790 回ひらくので、2コアでおよそ1時間
+- 日本語が前と同じか：`git show main:index.html > /tmp/old.html` → `node tools/ja_same.mjs /tmp/old.html`（5つの大きさ × 16場面の字・場所・字の大きさ。数字は 0 に・しまった付箋は見ない）
 - 確かめ：`node tools/i18n_check.mjs`（npm test に入っている）。src/game-*.js と shell.html の文字列に日本語が残っていない・使うキーが ja.json にある・ほかの言語の表のキーと差しこみが ja と同じか（足りないキーは一覧を出すだけ・よけいなキーと差しこみのちがいは止める）
 
 ## ビルドと確かめ
@@ -52,7 +58,7 @@
 - `tools/release/tag_releases.py`：RELEASES.md の版でタグのないものにタグと Releases（main へのマージで .github/workflows/release.yml が動かす）
 - `python3 tools/loadtest.py`：負荷テスト（Playwright。転生をくり返し・施設を大量にして、1コマの時間とエラーを見る。早送りのロボットで1回目の転生の時間も）
 - 季節のかざりの確かめ：URL に #season=xmas・newyear・winter・spring・summer・halloween・autumn・none（&south で南半球のクリスマス）。スクショの場面は #shot=belt&season=xmas のように
-- `python3 tools/mash.py [秒] [回] [ipad|ipadl|phone|all] [new|mid|late|both|all]`：連打テスト（タッチのまねで画面・ボタン・芋を連打 → ふつうの手順でもとにもどれるか）。**App Store に出す前にかならず**。ver 3.1 から アプリのまね（Game Center にログインした形）で動かす（ほかのゲームが「チュートリアルで連打して進めない」で審査に戻された・12/2）
+- `python3 tools/mash.py [秒] [回] [ipad|ipadl|phone|all] [new|mid|late|both|all] [言葉]`（言葉は ?lang=・ver 3.4）：連打テスト（タッチのまねで画面・ボタン・芋を連打 → ふつうの手順でもとにもどれるか）。**App Store に出す前にかならず**。ver 3.1 から アプリのまね（Game Center にログインした形）で動かす（ほかのゲームが「チュートリアルで連打して進めない」で審査に戻された・12/2）
 
 ## 枠の決まり（ver 2.4〜）
 - 同じしゅるいの枠は、中身にかかわらず同じ大きさ。1行の名前は class="fit"（はみ出したら 16→14→12px）、説明は class="clamp2"（14px・高さ38px・2行まで）
