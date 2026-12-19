@@ -390,6 +390,8 @@ html:not([lang=ja]) .brow[data-k] .bname{display:flex;align-items:baseline;gap:6
 html:not([lang=ja]) .brow[data-k] .bname .kn{flex:0 1 auto}
 html:not([lang=ja]) .brow[data-k] .bname em{flex:none;margin-left:0}
 html:not([lang=ja]) .udetail{gap:8px}
+/* 転生のページの「いもの種 〇こ」：ラテン文字の言葉は数え方（graines・uds.・un.）だけが次の行に落ちるので出さない（名前のすぐあとに数） */
+html:not([lang=ja]):not([lang=ko]):not([lang^=zh]) .sline b + span{display:none}
 /* めあての付箋：題は2行まで（どのめあても同じ高さ）、バーは下の段に1本、進み具合とごほうびは1行 */
 html:not([lang=ja]) #qText{white-space:normal;height:2.4em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 html:not([lang=ja]) .qbody .q2{flex-wrap:wrap;height:auto;row-gap:4px}
