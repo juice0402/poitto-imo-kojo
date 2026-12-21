@@ -87,7 +87,10 @@ const STATES = [
   ['notice', '', 'notice', ['#title']],
   ['away', '', 'away', ['#title']],
   /* アプリのまね（Game Center にログインした形）：ランキングのボタン・実績の窓の「Game Center の実績」 */
-  ['achgc', '#shot=belt', null, [ACHB], { gc: true }],
+  /* #shot= の間は Game Center のボタンは出ない（gcOn）ので、ふつうに始めた形で見る（12/21・codex-irai #27-1：前は出ていないボタンを見ていた）。
+     gcLate＝実績の窓を開いたあとでログインした形 */
+  ['achgc', '', 'full', ['#title', ACHB], { gc: true, need: '#gcAchBtn' }],
+  ['achgc2', '', 'notice', ['#title', ACHB], { gcLate: true, need: '#gcAchBtn' }],
   ['gcbig', '', 'big2', ['#title'], { gc: true }],
 ];
 const ONLY = arg('states', '') ? arg('states', '').split(',') : null;
@@ -125,6 +128,12 @@ const SCAN = async () => {
       for (const y of tops) if (!lines.length || y - lines[lines.length - 1] > fsz * .6) lines.push(y);
       const why = [];
       if (tr.l < -1 || tr.r > VW + 1) why.push('画面の横の外');
+      /* 「…」は 1px より小さい差でも出る（scrollWidth は整数にまるまる）ので、字のはば（小数）と欄の中のはばもくらべる（12/21・#27-2） */
+      if (s.textOverflow === 'ellipsis' && s.overflowX !== 'visible' && !(e.scrollWidth > e.clientWidth + 1)) {
+        const rg2 = document.createRange(); rg2.selectNodeContents(e); const tw = rg2.getBoundingClientRect().width;
+        const cw = e.getBoundingClientRect().width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - parseFloat(s.borderLeftWidth) - parseFloat(s.borderRightWidth);
+        if (tw > cw + .05) why.push('…で切れる(字 ' + tw.toFixed(1) + '>欄 ' + cw.toFixed(1) + ')');
+      }
       if (e.scrollWidth > e.clientWidth + 1 && s.overflowX !== 'visible') why.push(s.textOverflow === 'ellipsis' ? '…で切れる(' + e.scrollWidth + '>' + e.clientWidth + ')' : '横が切れる(' + e.scrollWidth + '>' + e.clientWidth + ')');
       if (e.scrollHeight > e.clientHeight + 2 && s.overflowY === 'hidden') why.push((s.webkitLineClamp && s.webkitLineClamp !== 'none' ? '行の数で切れる' : '縦が切れる') + '(' + e.scrollHeight + '>' + e.clientHeight + ')');
       for (let p = e.parentElement, k = 0; p && p !== document.body && k < 5; p = p.parentElement, k++) {
@@ -212,6 +221,9 @@ async function run(lang, [VW, VH], font, st) {
     await page.locator(c).first().click({ force: true, timeout: 2500 }).catch(async () => { const ok = await page.evaluate(q => { const e = document.querySelector(q); if (e) e.click(); return !!e; }, c); if (!ok) errs.push('クリックできない ' + c); });
     await page.clock.runFor(900);
   }
+  if (opt.gcLate) { await page.evaluate(() => { window.APP_GAMECENTER = true; for (const f of ['APP_RANKING', 'APP_ACHIEVEMENTS', 'APP_REVIEW', 'APP_SCORE', 'APP_ACHIEVE']) window[f] = () => {}; window.dispatchEvent(new Event('app-gamecenter')); }); await page.clock.runFor(300); }
+  /* その場面で出ているはずの部品が出ていなければ、点検になっていないので知らせる */
+  if (opt.need && !(await page.evaluate(q => { const e = document.querySelector(q); return !!e && !e.hidden && e.getBoundingClientRect().width > 0; }, opt.need))) errs.push('出ているはずの部品がない ' + opt.need);
   await page.clock.runFor(name === 'notice' ? 3000 : 600);
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${lang}-${VW}x${VH}-${font}-${name}.png`) });
   const p = page.evaluate(SCAN); let done = false, out = [];
