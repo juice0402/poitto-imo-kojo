@@ -405,28 +405,28 @@ html:not([lang=ja]) .qbody .q2{flex-wrap:wrap;height:auto;row-gap:4px}
 html:not([lang=ja]) .qnote .qbar{flex:1 0 100%;order:2;min-width:0}
 html:not([lang=ja]) #qProg,html:not([lang=ja]) #qRew{flex:none}
 html:not([lang=ja]) .qbody .q2{justify-content:space-between}
-/* よこ画面（高さがひくい）：芋のカードは下のボタンがいつも見える（カードの中がスクロール）・実績の窓は2列にして一覧を高く */
+/* よこ画面（高さがひくい）：芋のカードは下のボタンがいつも見える（カードの中がスクロール）・実績の窓は2列にして一覧を高く。日本語にも入れる（12/21 しょーくん OK・たて画面は変わらない） */
 @media (max-height:520px){
-  html:not([lang=ja]) .card{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;column-gap:16px;row-gap:4px;width:min(620px,100%);overflow:hidden;justify-items:center}
-  html:not([lang=ja]) .card .band{grid-column:1/-1;grid-row:1;height:calc(var(--px)*6)}
-  html:not([lang=ja]) .card .newb{grid-column:1;grid-row:2;margin-top:0}
-  html:not([lang=ja]) .card .cimg,html:not([lang=ja]) .card .cimg.solo{grid-column:1;grid-row:3/7;margin-top:0;align-self:center}
-  html:not([lang=ja]) .card .newb[hidden] + .cimg{grid-row:2/7}
-  html:not([lang=ja]) #cardName{grid-column:2;grid-row:2}
-  html:not([lang=ja]) #cardStars{grid-column:2;grid-row:3}
-  html:not([lang=ja]) #cardCat{grid-column:2;grid-row:4}
-  html:not([lang=ja]) #cardDesc{grid-column:2;grid-row:5;align-self:stretch;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0}
-  html:not([lang=ja]) #cardMeta{grid-column:2;grid-row:6}
-  html:not([lang=ja]) #cardClose{grid-column:1/-1;grid-row:7;margin-top:4px}
-  html:not([lang=ja]) #achModal .mpanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 14px}
-  html:not([lang=ja]) #achModal h2{grid-column:1;font-size:24px}
-  html:not([lang=ja]) #achModal .meta{grid-column:2}
-  html:not([lang=ja]) #achModal .meta + .meta{grid-column:1/-1}
-  html:not([lang=ja]) #achModal .tabs,html:not([lang=ja]) #achModal .alist{grid-column:1/-1}
-  html:not([lang=ja]) #achModal .alist{align-self:stretch;min-height:64px}
-  html:not([lang=ja]) #achModal #gcAchBtn{grid-column:1;width:100%;margin-top:0}
-  html:not([lang=ja]) #achModal #achClose{grid-column:2;margin-top:0}
-  html:not([lang=ja]) #achModal #gcAchBtn[hidden] + #achClose{grid-column:1/-1;justify-self:center}
+  .card{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;column-gap:16px;row-gap:4px;width:min(620px,100%);overflow:hidden;justify-items:center}
+  .card .band{grid-column:1/-1;grid-row:1;height:calc(var(--px)*6)}
+  .card .newb{grid-column:1;grid-row:2;margin-top:0}
+  .card .cimg,.card .cimg.solo{grid-column:1;grid-row:3/7;margin-top:0;align-self:center}
+  .card .newb[hidden] + .cimg{grid-row:2/7}
+  #cardName{grid-column:2;grid-row:2}
+  #cardStars{grid-column:2;grid-row:3}
+  #cardCat{grid-column:2;grid-row:4}
+  #cardDesc{grid-column:2;grid-row:5;align-self:stretch;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0}
+  #cardMeta{grid-column:2;grid-row:6}
+  #cardClose{grid-column:1/-1;grid-row:7;margin-top:4px}
+  #achModal .mpanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 14px}
+  #achModal h2{grid-column:1;font-size:24px}
+  #achModal .meta{grid-column:2}
+  #achModal .meta + .meta{grid-column:1/-1}
+  #achModal .tabs,#achModal .alist{grid-column:1/-1}
+  #achModal .alist{align-self:stretch;min-height:64px}
+  #achModal #gcAchBtn{grid-column:1;width:100%;margin-top:0}
+  #achModal #achClose{grid-column:2;margin-top:0}
+  #achModal #gcAchBtn[hidden] + #achClose{grid-column:1/-1;justify-self:center}
 }
 [hidden]{display:none!important}
 @media (max-width:360px){.keep{grid-template-columns:1fr}.keep span{margin-bottom:4px}}
