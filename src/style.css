@@ -401,11 +401,11 @@ html:not([lang=ja]) .qbody .q2{justify-content:space-between}
 /* よこ画面（高さがひくい）：芋のカードは下のボタンがいつも見える（カードの中がスクロール）・実績の窓は2列にして一覧を高く。日本語にも入れる（12/21 しょーくん OK・たて画面は変わらない） */
 @media (max-height:520px){
   .card{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;column-gap:16px;row-gap:4px;width:min(620px,100%);overflow:hidden;justify-items:center}
-  .card .band{grid-column:1/-1;grid-row:1;height:calc(var(--px)*6)}
+  .card .band{grid-column:1/-1;grid-row:1;height:calc(var(--px)*6);justify-self:stretch}   /* justify-items:center だと、中身のない帯ははばが 0 になる（#27-6） */
   .card .newb{grid-column:1;grid-row:2;margin-top:0}
   .card .cimg,.card .cimg.solo{grid-column:1;grid-row:3/7;margin-top:0;align-self:center}
   .card .newb[hidden] + .cimg{grid-row:2/7}
-  #cardName{grid-column:2;grid-row:2}
+  #cardName{grid-column:2;grid-row:2;max-width:100%;white-space:nowrap;overflow-x:clip}   /* 1行（字は fitHeads がちぢめる・日本語も・#27-7） */
   #cardStars{grid-column:2;grid-row:3}
   #cardCat{grid-column:2;grid-row:4}
   #cardDesc{grid-column:2;grid-row:5;align-self:stretch;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0}
@@ -417,7 +417,8 @@ html:not([lang=ja]) .qbody .q2{justify-content:space-between}
   #achModal .meta + .meta{grid-column:1/-1}
   #achModal .tabs,#achModal .alist{grid-column:1/-1}
   #achModal .alist{align-self:stretch;min-height:64px}
-  #achModal #gcAchBtn{grid-column:1;width:100%;margin-top:0}
+  /* 「Game Center の実績」は半分のはばに入らない言葉があるので、2行まで（#27-1） */
+  #achModal #gcAchBtn{grid-column:1;width:100%;margin-top:0;white-space:normal;text-wrap:balance;line-height:1.15;font-size:14px;padding:4px 8px;text-align:left}
   #achModal #achClose{grid-column:2;margin-top:0}
   #achModal #gcAchBtn[hidden] + #achClose{grid-column:1/-1;justify-self:center}
 }

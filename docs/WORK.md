@@ -6,6 +6,7 @@
 ## 持ち場（さわっている所）
 | だれ | 何 | さわるファイル | 枝・PR | いつから |
 |---|---|---|---|---|
+| Claude | codex-irai #27 の9この直し（Game Center のボタン・図鑑の名前の「…」・ことばを変えたあとのお金とお知らせ・めあて・カードの帯・小さいよこ画面・案内の重なり・点検の道具） | src/game-ui.js・src/game-screens.js・src/game-gc.js・src/game-shot.js・src/style.css・tools/i18n_look.mjs | claude/debug-27 | 12/21 |
 
 ## 受けわたし（次の人へ）
 - 12/19 【imo】のチャットで PR #17 を点検して5つ直した（日本語の「いもの奇跡」の行・ことばの切りかえ・×1 のボタン・めあての題・いもの種の数え方）。直したあと：ja_same ちがい 0（場面 20）・i18n_look 0こ・mash ja／fr NG 0。ことばを切りかえたあとは relang が fitHeads(document) ではかりなおす（fitLine は日本語でも字の大きさをもとにもどす）

@@ -51,13 +51,15 @@ function shotGo(){
 }
 /* ベルトの上の字の確かめ（ver 3.4・tools/i18n_look.mjs）：長い字を左右のはしに出したまま止める（App Store には使わない） */
 function shotFx(){
-  const big = 1.23e17, L = 4, R = AW - 4, y0 = Math.round(G.gateY*.28);
+  /* 字の段は、めあての付箋の下から出荷口の上までにおさめる（ひくい画面で付箋の下に入っていた・#27-9） */
+  const big = 1.23e17, L = 4, R = AW - 4, y0 = Math.max(Math.round(G.gateY*.28), Math.ceil(qNote.getBoundingClientRect().bottom/A) + 12);
+  const k = Math.min(1, Math.max(.3, (G.gateY - 8 - y0)/112));
   texts = [
     [L, 0, t('fx.bonus', {m:money(big)}), '#ffe27a', true], [R, 26, t('fx.bonus', {m:money(big)}), '#ffe27a', true],
     [L, 52, t('fx.flick2', {n:fmtR(big)}), '#ffd0a0'], [R, 64, t('fx.miss'), '#dfe7e1'],
     [L, 76, t('fx.claim', {n:fmt(big)}), '#ff8a75'], [R, 88, t('fx.lost'), '#dfe7e1'],
     [L, 100, STN[0].speak + ' +' + fmtR(big), '#dff6ff'], [R, 112, t('fx.flick', {n:fmtR(big)}), '#ffffff'],
-  ].map(([x, dy, s, col, big2]) => ({x, y:y0 + dy, s, col, big:!!big2, life:0, max:1e9}));
+  ].map(([x, dy, s, col, big2]) => ({x, y:y0 + Math.round(dy*k), s, col, big:!!big2, life:0, max:1e9}));
   const p = newPot('niko', G.ix1 - 6, tutStopY()); p.tut = 'rare'; pots.push(p); tutPot = p;
 }
 window.addEventListener('hashchange', shotGo);

@@ -33,6 +33,8 @@ function gcBtns(){
   $('rankBtn').hidden = !r; $('gcAchBtn').hidden = !a;
   /* 上のボタンがふえたので、お金と毎秒の字の大きさを測りなおす */
   coinShape = rateShape = ''; fitCoins(shownS); fitRate(shownR);
+  /* 実績の窓を開いたあとでログインしたときも、ボタンの字をはかる（#27-1） */
+  if (!$('achModal').hidden) fitHeads($('achModal'));
 }
 function gcOpen(fn){
   ensureAudio(); SFX.sel(); save(); gcScore(true);

@@ -125,6 +125,7 @@ $('langToggle').addEventListener('click', () => {
 /* ことばを変えたあと、出ている字をぜんぶ作りなおす */
 function relang(){
   shownR = ''; rateT = 1; coinShape = rateShape = '';
+  shownC = -1; shownS = '';   /* 上のお金と工場のお金も、新しい言葉の形で作りなおす（「123M円」がのこっていた・#27-3） */
   renderSound(); renderDock(); renderAchBadge(); checkGoal(); updateAfford();
   if (!$('menuModal').hidden) openMenu();
   if (openDr === 'shop') renderShop(); else if (openDr === 'zukan') renderZukan();

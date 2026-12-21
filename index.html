@@ -408,11 +408,11 @@ html:not([lang=ja]) .qbody .q2{justify-content:space-between}
 /* よこ画面（高さがひくい）：芋のカードは下のボタンがいつも見える（カードの中がスクロール）・実績の窓は2列にして一覧を高く。日本語にも入れる（12/21 しょーくん OK・たて画面は変わらない） */
 @media (max-height:520px){
   .card{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;column-gap:16px;row-gap:4px;width:min(620px,100%);overflow:hidden;justify-items:center}
-  .card .band{grid-column:1/-1;grid-row:1;height:calc(var(--px)*6)}
+  .card .band{grid-column:1/-1;grid-row:1;height:calc(var(--px)*6);justify-self:stretch}   /* justify-items:center だと、中身のない帯ははばが 0 になる（#27-6） */
   .card .newb{grid-column:1;grid-row:2;margin-top:0}
   .card .cimg,.card .cimg.solo{grid-column:1;grid-row:3/7;margin-top:0;align-self:center}
   .card .newb[hidden] + .cimg{grid-row:2/7}
-  #cardName{grid-column:2;grid-row:2}
+  #cardName{grid-column:2;grid-row:2;max-width:100%;white-space:nowrap;overflow-x:clip}   /* 1行（字は fitHeads がちぢめる・日本語も・#27-7） */
   #cardStars{grid-column:2;grid-row:3}
   #cardCat{grid-column:2;grid-row:4}
   #cardDesc{grid-column:2;grid-row:5;align-self:stretch;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0}
@@ -424,7 +424,8 @@ html:not([lang=ja]) .qbody .q2{justify-content:space-between}
   #achModal .meta + .meta{grid-column:1/-1}
   #achModal .tabs,#achModal .alist{grid-column:1/-1}
   #achModal .alist{align-self:stretch;min-height:64px}
-  #achModal #gcAchBtn{grid-column:1;width:100%;margin-top:0}
+  /* 「Game Center の実績」は半分のはばに入らない言葉があるので、2行まで（#27-1） */
+  #achModal #gcAchBtn{grid-column:1;width:100%;margin-top:0;white-space:normal;text-wrap:balance;line-height:1.15;font-size:14px;padding:4px 8px;text-align:left}
   #achModal #achClose{grid-column:2;margin-top:0}
   #achModal #gcAchBtn[hidden] + #achClose{grid-column:1/-1;justify-self:center}
 }
@@ -3657,7 +3658,9 @@ function fitText(root){ if (!root) return;
   const fits = root.querySelectorAll('.fit');
   fits.forEach(e => { e.style.fontSize = e.style.lineHeight = ''; });
   alignRows(root);
-  fits.forEach(e => { if (!e.clientWidth || e.scrollWidth <= e.clientWidth + 1) return; e.style.lineHeight = getComputedStyle(e).lineHeight; for (const fs of [14, 12]){ e.style.fontSize = fs + 'px'; if (e.scrollWidth <= e.clientWidth + 1) break; } });
+  /* ほかの言葉は、1px より小さい差でも「…」になる（Papa sonriente が 135px・欄が 134px）ので、字のはばを小数まで測ってくらべる（#27-2）。日本語は今までどおり */
+  const over = LANG === 'ja' ? e => e.scrollWidth > e.clientWidth + 1 : fitOver;
+  fits.forEach(e => { if (!e.clientWidth || !over(e)) return; e.style.lineHeight = getComputedStyle(e).lineHeight; for (const fs of [14, 12]){ e.style.fontSize = fs + 'px'; if (!over(e)) break; } });
   /* 説明（2行ぶんの高さ）：はみ出したら 14→12px */
   if (LANG === 'ja'){ root.querySelectorAll('.clamp2').forEach(e => { e.style.fontSize = ''; if (e.clientHeight && e.scrollHeight > e.clientHeight + 1) e.style.fontSize = '12px'; }); return; }
   /* ほかの言葉（ver 3.4）：説明は行の数で切らず、そのリストでいちばん長いものの高さにそろえる（行ごとに高さがばらばらにならない） */
@@ -3667,17 +3670,27 @@ function fitText(root){ if (!root) return;
     const h = Math.max(...es.map(e => e.offsetHeight)); es.forEach(e => { e.style.minHeight = h + 'px'; });
   }
 }
-/* 1行に入るまで字をちぢめる（ver 3.4）。日本語はさわらない。sizes の順にためし、入ったらそこでやめる */
-function fitLine(e, sizes){
+/* 字が欄から出ているか：scrollWidth は整数にまるまるので、字のはば（小数）と欄の中のはばもくらべる */
+const fitRg = document.createRange();
+function fitOver(e){
+  if (e.scrollWidth > e.clientWidth) return true;
+  fitRg.selectNodeContents(e); const w = fitRg.getBoundingClientRect().width, cs = getComputedStyle(e);
+  return w > e.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) + .05;
+}
+/* 1行に入るまで字をちぢめる（ver 3.4）。日本語はさわらない（force＝よこ画面の芋カードの名前だけは日本語も）。sizes の順にためし、入ったらそこでやめる */
+function fitLine(e, sizes, force){
   if (!e) return; e.style.fontSize = '';   /* ことばを日本語にもどしたときも、ちぢめた字をもとにもどす */
-  if (LANG === 'ja' || !e.clientWidth) return;
+  if ((LANG === 'ja' && !force) || !e.clientWidth) return;
   for (const fs of sizes){ if (e.scrollWidth <= e.clientWidth) return; e.style.fontSize = fs + 'px'; }
 }
 /* 窓・引き出しの見出しと大きな数・ボタン・タブ・メニューの行（ver 3.4・#10 #12 #13） */
 function fitHeads(root){
   if (!root) return;
   root.querySelectorAll('.mpanel h2, .dh h2').forEach(e => fitLine(e, [28, 24, 20, 16]));
-  root.querySelectorAll('.awayamt span, #cardName, .pres b').forEach(e => fitLine(e, [28, 24, 20, 16]));
+  root.querySelectorAll('.awayamt span, .pres b').forEach(e => fitLine(e, [28, 24, 20, 16]));
+  /* 芋カードの名前：よこ画面（高さ520pxまで）は欄がせまいので、日本語も1行に入るまでちぢめる（最後の1字だけ次の行に落ちていた・#27-7） */
+  const low = window.matchMedia('(max-height:520px)').matches;
+  root.querySelectorAll('#cardName').forEach(e => fitLine(e, [28, 24, 20, 16, 14], low));
   root.querySelectorAll('.tabs:not(#zkTabs) button, .mrow, .sec h3, .two button, button.big, .morebtn').forEach(e => fitLine(e, [14, 12]));
 }
 const fitAll = () => ['bldList', 'perkList', 'upgDetail', 'zkGrid', 'achList'].forEach(id => fitText($(id)));
@@ -3731,7 +3744,8 @@ function fitQuest(){
   /* ほかの言葉（ver 3.4）：進み具合とごほうびの段も実測してちぢめる */
   /* 2行ぴったりのときは高さの端数で 2px はみ出して見えるので、3px までは入っていると見る（入るのに 12px にしない） */
   if (LANG !== 'ja') for (const fs of ['14px', '12px']) if (t.scrollHeight > t.clientHeight + 3) t.style.fontSize = fs;
-  { const q = $('qProg').parentElement; q.style.fontSize = ''; if (LANG !== 'ja') for (const fs of ['14px', '12px', '11px', '10px']) if (q.scrollWidth > q.clientWidth + 1) q.style.fontSize = fs; }
+  { const q = $('qProg').parentElement; q.style.fontSize = ''; const split = () => $('qRew').offsetTop > $('qProg').offsetTop + 2;   /* 進み具合とごほうびが上下に分かれた（#27-5） */
+    if (LANG !== 'ja') for (const fs of ['14px', '12px', '11px', '10px']) if (q.scrollWidth > q.clientWidth + 1 || split()) q.style.fontSize = fs; }
   const w = $('quest').offsetWidth; if (!w) return; const bw = w + 'px'; if (qNote.style.getPropertyValue('--bw') === bw && qNote.classList.contains('qready')) return;
   const shut = !qNote.classList.contains('open'); if (shut) qNote.style.transition = 'none';
   qNote.style.setProperty('--bw', bw); void qNote.offsetWidth;
@@ -3744,11 +3758,11 @@ const noticeOk = () => !paused() && calmT <= 0 && !toastOn();
 function qDone(gt, r){ SFX.goal(); setQuest(gt, t('quest.done'), '+' + money(r), 100); restart(qNote, 'done'); questShow(4); qHold = performance.now() + 1800; }
 function checkGoal(){
   if (performance.now() < qHold) return;
-  if (qDoneQ.length && noticeOk()){ const [t, r] = qDoneQ.shift(); qDone(t, r); return; }
+  if (qDoneQ.length && noticeOk()){ const [q, r] = qDoneQ.shift(); qDone(q.t, r); return; }
   const g = GOALS[S.goal];
   if (!g){ if (!qDoneQ.length) setQuest(t('quest.all'), '', '', 100); return; }
   const v = Math.min(g.n, g.v());
-  if (v >= g.n){ earn(g.r); S.goal++; save(); if (!qDoneQ.length && noticeOk()) qDone(g.t, g.r); else qDoneQ.push([g.t, g.r]); return; }
+  if (v >= g.n){ earn(g.r); S.goal++; save(); if (!qDoneQ.length && noticeOk()) qDone(g.t, g.r); else qDoneQ.push([g, g.r]); return; }
   setQuest(g.t, `${fmt(v)}/${fmt(g.n)}`, '+' + money(g.r), v/g.n*100);
 }
 function questShow(sec){ qNote.classList.add('open'); qNote.setAttribute('aria-expanded', 'true'); questT = Math.max(questT, sec); }
@@ -3764,7 +3778,9 @@ const achQ = []; let achPopT = 0, achCur = null;
 function showAchPop(){
   /* めあての「達成！」・上のお知らせが出ているあいだは待って、1つずつ */
   if (achPopT || rpTimer || !achQ.length || !noticeOk() || qDoneQ.length || performance.now() < qHold) return;
-  achCur = achQ.shift(); $('achPopName').textContent = achCur;
+  /* 待ち行列には「字を作る関数」を入れる（ことばを変えたあとに、前の言葉で出ないように・#27-4） */
+  achCur = achQ.shift(); $('achPopName').textContent = achCur();
+  $('shopTip').hidden = true;   /* 雇用の案内は、お知らせの出はじめから よける（#27-8） */
   const el = $('achPop'); el.classList.add('show'); fitLine($('achPopName'), [14, 12]); SFX.goal();
   achPopT = setTimeout(() => { el.classList.remove('show'); achCur = null; setTimeout(() => { achPopT = 0; showAchPop(); }, 260); }, 3000);
 }
@@ -3778,6 +3794,7 @@ function showRarePop(kind, first){
   $('rpNew').hidden = !first; $('rpN').textContent = first ? '' : '×' + fmt(S.found[kind] || 0);
   rpKind = kind; rpFirst = first;
   holdAchPop();
+  $('shopTip').hidden = true;   /* 雇用の案内は、小窓の出はじめから よける（#27-8） */
   $('rarePop').classList.add('show');
   clearTimeout(rpTimer); rpTimer = setTimeout(hideRarePop, first ? 3500 : 2200);
 }
@@ -3792,7 +3809,7 @@ function checkAch(){
   if (!got.length) return;
   for (const a of got){ S.ach[a.id] = 1; gcAch(a.id); }
   S.achNew += got.length; recalc(); renderAchBadge(); restart($('achBadge'), 'pop');
-  if (got.length > 2) achQ.push(t('ach.many', {n:got.length})); else for (const a of got) achQ.push(a.name);
+  if (got.length > 2){ const n = got.length; achQ.push(() => t('ach.many', {n})); } else for (const a of got) achQ.push(() => a.name);
   showAchPop(); save();
   if (!$('achModal').hidden) renderAch();
 }
@@ -4086,13 +4103,15 @@ function shotGo(){
 }
 /* ベルトの上の字の確かめ（ver 3.4・tools/i18n_look.mjs）：長い字を左右のはしに出したまま止める（App Store には使わない） */
 function shotFx(){
-  const big = 1.23e17, L = 4, R = AW - 4, y0 = Math.round(G.gateY*.28);
+  /* 字の段は、めあての付箋の下から出荷口の上までにおさめる（ひくい画面で付箋の下に入っていた・#27-9） */
+  const big = 1.23e17, L = 4, R = AW - 4, y0 = Math.max(Math.round(G.gateY*.28), Math.ceil(qNote.getBoundingClientRect().bottom/A) + 12);
+  const k = Math.min(1, Math.max(.3, (G.gateY - 8 - y0)/112));
   texts = [
     [L, 0, t('fx.bonus', {m:money(big)}), '#ffe27a', true], [R, 26, t('fx.bonus', {m:money(big)}), '#ffe27a', true],
     [L, 52, t('fx.flick2', {n:fmtR(big)}), '#ffd0a0'], [R, 64, t('fx.miss'), '#dfe7e1'],
     [L, 76, t('fx.claim', {n:fmt(big)}), '#ff8a75'], [R, 88, t('fx.lost'), '#dfe7e1'],
     [L, 100, STN[0].speak + ' +' + fmtR(big), '#dff6ff'], [R, 112, t('fx.flick', {n:fmtR(big)}), '#ffffff'],
-  ].map(([x, dy, s, col, big2]) => ({x, y:y0 + dy, s, col, big:!!big2, life:0, max:1e9}));
+  ].map(([x, dy, s, col, big2]) => ({x, y:y0 + Math.round(dy*k), s, col, big:!!big2, life:0, max:1e9}));
   const p = newPot('niko', G.ix1 - 6, tutStopY()); p.tut = 'rare'; pots.push(p); tutPot = p;
 }
 window.addEventListener('hashchange', shotGo);
@@ -4204,6 +4223,8 @@ function gcBtns(){
   $('rankBtn').hidden = !r; $('gcAchBtn').hidden = !a;
   /* 上のボタンがふえたので、お金と毎秒の字の大きさを測りなおす */
   coinShape = rateShape = ''; fitCoins(shownS); fitRate(shownR);
+  /* 実績の窓を開いたあとでログインしたときも、ボタンの字をはかる（#27-1） */
+  if (!$('achModal').hidden) fitHeads($('achModal'));
 }
 function gcOpen(fn){
   ensureAudio(); SFX.sel(); save(); gcScore(true);
@@ -4345,6 +4366,7 @@ $('langToggle').addEventListener('click', () => {
 /* ことばを変えたあと、出ている字をぜんぶ作りなおす */
 function relang(){
   shownR = ''; rateT = 1; coinShape = rateShape = '';
+  shownC = -1; shownS = '';   /* 上のお金と工場のお金も、新しい言葉の形で作りなおす（「123M円」がのこっていた・#27-3） */
   renderSound(); renderDock(); renderAchBadge(); checkGoal(); updateAfford();
   if (!$('menuModal').hidden) openMenu();
   if (openDr === 'shop') renderShop(); else if (openDr === 'zukan') renderZukan();
