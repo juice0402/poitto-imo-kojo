@@ -8,6 +8,7 @@
 |---|---|---|---|---|
 
 ## 受けわたし（次の人へ）
+- 12/21 Claude：版 v1.5（多言語・ゲームの中は ver 3.3）を RELEASES.md に足した。連打 `python3 tools/mash.py 30 3 all all` 27回 NG 0・英語（en）9回 NG 0。次は【ios】（配信の国・言語ごとのお店のページとスクショ・Game Center の実績の名前の言語）
 - 12/21 Claude：codex-irai #27 の9こを直した（PR #18）。確かめ：tools/ja_same.mjs ちがい0・tools/i18n_look.mjs 見つけた数0（場面 34・Game Center のボタンも見る）・連打 ja/de NG 0。次は版を出す準備（RELEASES.md・【ios】への連絡）
 - 12/19 【imo】のチャットで PR #17 を点検して5つ直した（日本語の「いもの奇跡」の行・ことばの切りかえ・×1 のボタン・めあての題・いもの種の数え方）。直したあと：ja_same ちがい 0（場面 20）・i18n_look 0こ・mash ja／fr NG 0。ことばを切りかえたあとは relang が fitHeads(document) ではかりなおす（fitLine は日本語でも字の大きさをもとにもどす）
 - 12/17 夜 issue #16：8言語の見た目の直し（codex-irai #26 の18こ）と訳の見直しは PR（claude/night-16）。点検は `node tools/i18n_look.mjs`（0こ）・日本語は `node tools/ja_same.mjs`・用語は docs/i18n-glossary.md
