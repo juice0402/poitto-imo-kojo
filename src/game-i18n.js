@@ -80,7 +80,7 @@ function applyStatic(){
   for (const [tx, k] of ST_NODES) tx.data = t(k);
   for (const e of document.querySelectorAll('[data-ta]')) e.setAttribute('aria-label', t(e.dataset.ta));
   document.title = t('title.name');
-  fitLogo();
+  fitLogo(); try{ fitDock(); }catch(e){}
 }
 /* 題のロゴ：日本語より長い題は1行のまま、はばに入るまで字を小さくする（日本語はさわらない） */
 function fitLogo(){

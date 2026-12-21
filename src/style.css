@@ -295,8 +295,8 @@ html:not([lang=ja]) .logo span{white-space:nowrap}
 html:not([lang=ja]) .mrow b{white-space:nowrap;padding-left:8px}
 /* ラテン文字の言葉：図鑑のタブは3つとも「名前／数」の2行にそろえる・実績の説明は 14px の2行（行の高さはどれも同じ） */
 html:not([lang=ja]):not([lang=ko]):not([lang^=zh]) #zkTabs button span{display:block}
-html:not([lang=ja]):not([lang=ko]):not([lang^=zh]) .clamp2{font-size:12px!important;line-height:1.3;height:3.9em;-webkit-line-clamp:3}
-html:not([lang=ja]):not([lang=ko]):not([lang^=zh]) .arow span.fit{white-space:normal;text-wrap:pretty;font-size:14px!important;line-height:1.3!important;height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+html:not([lang=ja]):not([lang=ko]):not([lang^=zh]) .clamp2{font-size:12px!important;line-height:1.3}
+html:not([lang=ja]):not([lang=ko]):not([lang^=zh]) .arow span.fit{font-size:14px!important;line-height:1.3!important}
 .sline{display:flex;align-items:baseline;gap:6px;padding-top:10px;box-shadow:inset 0 var(--ux) 0 0 #bfe0a4;flex-wrap:wrap}
 .sline b{font-size:32px}
 .sline em{margin-left:auto;font-size:16px;white-space:nowrap}
@@ -354,6 +354,73 @@ html:not([lang=ja]):not([lang=ko]):not([lang^=zh]) .arow span.fit{white-space:no
 .tap{margin:0;color:var(--cream);animation:blink 1s steps(1) infinite;text-shadow:0 var(--ux) 0 var(--ink)}
 @keyframes blink{50%{opacity:0}}
 .tver{margin:0;color:#b8a78c}
+/* ことば（ver 3.4・issue #16）：日本語の見た目は変えない。字は実測でちぢめる（fitText・fitLine・fitHeads・fitDock）。
+   説明は行の数で切らず、リストでいちばん長いものの高さにそろえる（fitText が min-height を入れる） */
+/* コインの絵のとなりにはお金の言葉を出さない（日本語の「円」はそのまま・しょーくん 12/17） */
+html:not([lang=ja]) .amt .yen,html:not([lang=ja]) .yen2{display:none}
+html:not([lang=ja]) .clamp2{height:auto;display:block;-webkit-line-clamp:none;overflow:visible}
+html:not([lang=ja]) .arow span.fit{white-space:normal;text-wrap:pretty;overflow:visible;overflow-wrap:anywhere}
+html:not([lang=ja]) .zc.fit{white-space:normal;overflow:visible;text-wrap:balance;overflow-wrap:anywhere;line-height:1.25;font-size:12px}
+html:not([lang=ja]) .binfo{overflow-wrap:anywhere}
+html:not([lang=ja]) .dh h2{flex:1 1 auto;min-width:0;white-space:nowrap;overflow-x:clip}
+html:not([lang=ja]) .dh h2 b{flex:none}
+html:not([lang=ja]) .mpanel h2,html:not([lang=ja]) .mpanel .awayamt span{max-width:100%;white-space:nowrap;overflow-x:clip}
+html:not([lang=ja]) .mpanel .awayamt{max-width:100%}
+html:not([lang=ja]) #presModal .awayamt{flex-direction:column;gap:2px}
+html[lang=ko] .logo,html[lang^=zh] .logo{line-height:1.35}
+html:not([lang=ja]) .hrow div,html:not([lang=ja]) .hrow b,html:not([lang=ja]) .keep span,html:not([lang=ja]) #perkList .bname{text-wrap:balance}
+html:not([lang=ja]) .mpanel .awayamt span{min-width:0}
+html:not([lang=ja]) .card{max-width:100%}
+html:not([lang=ja]) .tabs:not(#zkTabs) button{flex:1 1 auto;white-space:nowrap;overflow-x:clip;padding:4px 6px}
+html:not([lang=ja]) .mrow,html:not([lang=ja]) .two button,html:not([lang=ja]) button.big{white-space:nowrap;overflow-x:clip}
+html:not([lang=ja]) .mrow{min-width:0}
+html:not([lang=ja]) .pres b{white-space:nowrap;overflow-x:clip;max-width:100%}
+html:not([lang=ja]) .sec h3{white-space:nowrap;flex-wrap:wrap;row-gap:2px;min-width:0}
+html:not([lang=ja]) .sec h3::after{min-width:24px}
+html:not([lang=ja]) #perkList .bname{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+html:not([lang=ja]) .morebtn{white-space:nowrap;overflow-x:clip;max-width:100%}
+html:not([lang=ja]) .stats span,html:not([lang=ja]) .mstats span{min-width:0;text-wrap:balance}
+html:not([lang=ja]) .stats,html:not([lang=ja]) .mstats{grid-template-columns:minmax(min-content,1fr) auto}
+html:not([lang=ja]) .sechead{min-width:0}
+html:not([lang=ja]) .dbtn .dl{white-space:nowrap}
+html:not([lang=ja]) .achpop{width:max-content}
+html:not([lang=ja]) .rpop{width:max-content}
+html:not([lang=ja]) .rpt b{max-width:100%}
+html:not([lang=ja]) .brow[data-k] .bname{display:flex;align-items:baseline;gap:6px}
+html:not([lang=ja]) .brow[data-k] .bname .kn{flex:0 1 auto}
+html:not([lang=ja]) .brow[data-k] .bname em{flex:none;margin-left:0}
+html:not([lang=ja]) .udetail{gap:8px}
+/* 転生のページの「いもの種 〇こ」：ラテン文字の言葉は数え方（graines・uds.・un.）だけが次の行に落ちるので出さない（名前のすぐあとに数） */
+html:not([lang=ja]):not([lang=ko]):not([lang^=zh]) .sline b + span{display:none}
+/* めあての付箋：題は2行まで（どのめあても同じ高さ）、バーは下の段に1本、進み具合とごほうびは1行 */
+html:not([lang=ja]) #qText{white-space:normal;height:2.4em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+html:not([lang=ja]) .qbody .q2{flex-wrap:wrap;height:auto;row-gap:4px}
+html:not([lang=ja]) .qnote .qbar{flex:1 0 100%;order:2;min-width:0}
+html:not([lang=ja]) #qProg,html:not([lang=ja]) #qRew{flex:none}
+html:not([lang=ja]) .qbody .q2{justify-content:space-between}
+/* よこ画面（高さがひくい）：芋のカードは下のボタンがいつも見える（カードの中がスクロール）・実績の窓は2列にして一覧を高く。日本語にも入れる（12/21 しょーくん OK・たて画面は変わらない） */
+@media (max-height:520px){
+  .card{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;column-gap:16px;row-gap:4px;width:min(620px,100%);overflow:hidden;justify-items:center}
+  .card .band{grid-column:1/-1;grid-row:1;height:calc(var(--px)*6)}
+  .card .newb{grid-column:1;grid-row:2;margin-top:0}
+  .card .cimg,.card .cimg.solo{grid-column:1;grid-row:3/7;margin-top:0;align-self:center}
+  .card .newb[hidden] + .cimg{grid-row:2/7}
+  #cardName{grid-column:2;grid-row:2}
+  #cardStars{grid-column:2;grid-row:3}
+  #cardCat{grid-column:2;grid-row:4}
+  #cardDesc{grid-column:2;grid-row:5;align-self:stretch;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0}
+  #cardMeta{grid-column:2;grid-row:6}
+  #cardClose{grid-column:1/-1;grid-row:7;margin-top:4px}
+  #achModal .mpanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 14px}
+  #achModal h2{grid-column:1;font-size:24px}
+  #achModal .meta{grid-column:2}
+  #achModal .meta + .meta{grid-column:1/-1}
+  #achModal .tabs,#achModal .alist{grid-column:1/-1}
+  #achModal .alist{align-self:stretch;min-height:64px}
+  #achModal #gcAchBtn{grid-column:1;width:100%;margin-top:0}
+  #achModal #achClose{grid-column:2;margin-top:0}
+  #achModal #gcAchBtn[hidden] + #achClose{grid-column:1/-1;justify-self:center}
+}
 [hidden]{display:none!important}
 @media (max-width:360px){.keep{grid-template-columns:1fr}.keep span{margin-bottom:4px}}
 @media (prefers-reduced-motion:reduce){
