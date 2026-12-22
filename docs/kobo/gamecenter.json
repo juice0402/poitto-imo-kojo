@@ -3,11 +3,25 @@
     "id": "imo_best",
     "name": {
       "ja": "いもの出荷数",
-      "en-US": "Potatoes Shipped"
+      "en-US": "Potatoes Shipped",
+      "de-DE": "Verschickte Knollen",
+      "fr-FR": "Patates expédiées",
+      "es-MX": "Papas enviadas",
+      "pt-BR": "Batatas enviadas",
+      "ko": "감자 출하량",
+      "zh-Hans": "土豆出货量",
+      "zh-Hant": "馬鈴薯出貨量"
     },
     "suffix": {
       "ja": "こ",
-      "en-US": " potatoes"
+      "en-US": " potatoes",
+      "de-DE": " Knollen",
+      "fr-FR": " patates",
+      "es-MX": " papas",
+      "pt-BR": " batatas",
+      "ko": "개",
+      "zh-Hans": "个",
+      "zh-Hant": "顆"
     }
   },
   "achievements": [
@@ -22,9 +36,44 @@
         "after": "芋を100こ出荷した"
       },
       "en-US": {
-        "name": "Belt Rookie",
+        "name": "Got the Belt Down",
         "before": "Ship 100 potatoes",
         "after": "Shipped 100 potatoes"
+      },
+      "de-DE": {
+        "name": "Läuft am Band",
+        "before": "100 Knollen verschicken",
+        "after": "100 Knollen verschickt"
+      },
+      "fr-FR": {
+        "name": "Le coup de main",
+        "before": "Expédier 100 patates",
+        "after": "100 patates expédiées"
+      },
+      "es-MX": {
+        "name": "Ya domino la cinta",
+        "before": "Envía 100 papas",
+        "after": "Enviaste 100 papas"
+      },
+      "pt-BR": {
+        "name": "Peguei o jeito",
+        "before": "Enviar 100 batatas",
+        "after": "Você enviou 100 batatas"
+      },
+      "ko": {
+        "name": "벨트가 손에 익었어",
+        "before": "감자 100개 출하하기",
+        "after": "감자 100개를 출하했어요"
+      },
+      "zh-Hans": {
+        "name": "传送带上手啦",
+        "before": "出货100个土豆",
+        "after": "已出货100个土豆"
+      },
+      "zh-Hant": {
+        "name": "輸送帶上手啦",
+        "before": "出貨100顆馬鈴薯",
+        "after": "已出貨100顆馬鈴薯"
       }
     },
     {
@@ -38,9 +87,44 @@
         "after": "レア芋を10こつかまえた"
       },
       "en-US": {
-        "name": "Sparkle Lover",
+        "name": "Ooh, Shiny!",
         "before": "Catch 10 rare potatoes",
         "after": "Caught 10 rare potatoes"
+      },
+      "de-DE": {
+        "name": "Glitzerfan",
+        "before": "10 seltene Knollen fangen",
+        "after": "10 seltene Knollen gefangen"
+      },
+      "fr-FR": {
+        "name": "Oh, ça brille !",
+        "before": "Attraper 10 patates rares",
+        "after": "10 patates rares attrapées"
+      },
+      "es-MX": {
+        "name": "¡Me gusta el brillo!",
+        "before": "Atrapa 10 papas raras",
+        "after": "Atrapaste 10 papas raras"
+      },
+      "pt-BR": {
+        "name": "Adoro um brilho",
+        "before": "Pegar 10 batatas raras",
+        "after": "Você pegou 10 batatas raras"
+      },
+      "ko": {
+        "name": "반짝이는 게 좋아",
+        "before": "레어 감자 10개 잡기",
+        "after": "레어 감자 10개를 잡았어요"
+      },
+      "zh-Hans": {
+        "name": "就爱亮闪闪",
+        "before": "抓到10个稀有土豆",
+        "after": "已抓到10个稀有土豆"
+      },
+      "zh-Hant": {
+        "name": "就愛亮晶晶",
+        "before": "抓到10顆稀有薯",
+        "after": "已抓到10顆稀有薯"
       }
     },
     {
@@ -54,9 +138,44 @@
         "after": "フィーバーを1回おこした"
       },
       "en-US": {
-        "name": "First Festival",
-        "before": "Start a fever once",
-        "after": "Started a fever"
+        "name": "First Fiesta",
+        "before": "Trigger Fever once",
+        "after": "Triggered Fever once"
+      },
+      "de-DE": {
+        "name": "Die erste Party",
+        "before": "1-mal Knollenfieber auslösen",
+        "after": "1-mal Knollenfieber ausgelöst"
+      },
+      "fr-FR": {
+        "name": "Ma première fête",
+        "before": "Déclencher 1 fièvre patate",
+        "after": "1 fièvre patate déclenchée"
+      },
+      "es-MX": {
+        "name": "Mi primera fiesta",
+        "before": "Activa la fiebre de papas 1 vez",
+        "after": "Activaste la fiebre de papas 1 vez"
+      },
+      "pt-BR": {
+        "name": "Primeira festa",
+        "before": "Ativar a Febre 1 vez",
+        "after": "Você ativou a Febre 1 vez"
+      },
+      "ko": {
+        "name": "첫 축제",
+        "before": "피버 1번 터뜨리기",
+        "after": "피버를 1번 터뜨렸어요"
+      },
+      "zh-Hans": {
+        "name": "头一回过节",
+        "before": "触发1次狂欢时间",
+        "after": "已触发1次狂欢时间"
+      },
+      "zh-Hant": {
+        "name": "第一次開趴",
+        "before": "觸發1次狂熱時間",
+        "after": "已觸發1次狂熱時間"
       }
     },
     {
@@ -70,9 +189,44 @@
         "after": "わる芋を500こポイッした"
       },
       "en-US": {
-        "name": "Toss Master",
-        "before": "Toss 500 bad potatoes",
-        "after": "Tossed 500 bad potatoes"
+        "name": "Flick Master",
+        "before": "Flick away 500 bad potatoes",
+        "after": "Flicked away 500 bad potatoes"
+      },
+      "de-DE": {
+        "name": "Schnipp-Meister",
+        "before": "500 miese Knollen wegschnippen",
+        "after": "500 miese Knollen weggeschnippt"
+      },
+      "fr-FR": {
+        "name": "As de la pichenette",
+        "before": "Éjecter 500 vilaines patates",
+        "after": "500 vilaines patates éjectées"
+      },
+      "es-MX": {
+        "name": "Maestro del ¡zas!",
+        "before": "Descarta 500 papas malas",
+        "after": "Descartaste 500 papas malas"
+      },
+      "pt-BR": {
+        "name": "Mestre do peteleco",
+        "before": "Descartar 500 batatas ruins",
+        "after": "Você descartou 500 batatas ruins"
+      },
+      "ko": {
+        "name": "휙 던지기 달인",
+        "before": "불량 감자 500개 휙 던지기",
+        "after": "불량 감자 500개를 휙 던졌어요"
+      },
+      "zh-Hans": {
+        "name": "甩甩达人",
+        "before": "弹飞500个坏土豆",
+        "after": "已弹飞500个坏土豆"
+      },
+      "zh-Hant": {
+        "name": "甩甩達人",
+        "before": "彈飛500顆壞薯",
+        "after": "已彈飛500顆壞薯"
       }
     },
     {
@@ -86,9 +240,44 @@
         "after": "施設を10しゅるい建てた"
       },
       "en-US": {
-        "name": "Full Lineup",
-        "before": "Build 10 kinds of facilities",
-        "after": "Built 10 kinds of facilities"
+        "name": "Factory All-Stars",
+        "before": "Build 10 types of facilities",
+        "after": "Built 10 types of facilities"
+      },
+      "de-DE": {
+        "name": "Fabrik in Bestform",
+        "before": "10 Anlagenarten bauen",
+        "after": "10 Anlagenarten gebaut"
+      },
+      "fr-FR": {
+        "name": "L’usine au complet",
+        "before": "Construire 10 types d’installations",
+        "after": "10 types d’installations construits"
+      },
+      "es-MX": {
+        "name": "Fábrica bien equipada",
+        "before": "Construye 10 tipos de instalaciones",
+        "after": "Construiste 10 tipos de instalaciones"
+      },
+      "pt-BR": {
+        "name": "Fábrica de respeito",
+        "before": "Construir 10 tipos de instalação",
+        "after": "Você construiu 10 tipos de instalação"
+      },
+      "ko": {
+        "name": "공장 식구 총집합",
+        "before": "시설 10종 짓기",
+        "after": "시설 10종을 지었어요"
+      },
+      "zh-Hans": {
+        "name": "工厂大集合",
+        "before": "建造10种设施",
+        "after": "已建造10种设施"
+      },
+      "zh-Hant": {
+        "name": "工廠大集合",
+        "before": "建造10種設施",
+        "after": "已建造10種設施"
       }
     },
     {
@@ -103,8 +292,43 @@
       },
       "en-US": {
         "name": "Potato Empire",
-        "before": "Earn 1 trillion yen in total",
-        "after": "Earned 1 trillion yen in total"
+        "before": "Earn 1 trillion coins in total",
+        "after": "Earned 1 trillion coins in total"
+      },
+      "de-DE": {
+        "name": "Knollenimperium",
+        "before": "Insgesamt 1 Billion Münzen (1T) verdienen",
+        "after": "Insgesamt 1 Billion Münzen (1T) verdient"
+      },
+      "fr-FR": {
+        "name": "L’empire de la patate",
+        "before": "Gagner 1 000 milliards de pièces (1T) au total",
+        "after": "1 000 milliards de pièces (1T) gagnées au total"
+      },
+      "es-MX": {
+        "name": "Imperio de la papa",
+        "before": "Gana 1 billón de monedas (1T) en total",
+        "after": "Ganaste 1 billón de monedas (1T) en total"
+      },
+      "pt-BR": {
+        "name": "Império da batata",
+        "before": "Ganhar 1 trilhão de moedas no total",
+        "after": "Você ganhou 1 trilhão de moedas no total"
+      },
+      "ko": {
+        "name": "감자 제국",
+        "before": "총 1조 코인 벌기",
+        "after": "총 1조 코인을 벌었어요"
+      },
+      "zh-Hans": {
+        "name": "土豆帝国",
+        "before": "累计赚到1万亿金币（1兆）",
+        "after": "已累计赚到1万亿金币（1兆）"
+      },
+      "zh-Hant": {
+        "name": "馬鈴薯帝國",
+        "before": "累計賺進1兆金幣",
+        "after": "已累計賺進1兆金幣"
       }
     },
     {
@@ -118,9 +342,44 @@
         "after": "スーパーフィーバーを1回おこした"
       },
       "en-US": {
-        "name": "Super Festival",
-        "before": "Start a super fever once",
-        "after": "Started a super fever"
+        "name": "Party of the Year",
+        "before": "Trigger Super Fever once",
+        "after": "Triggered Super Fever once"
+      },
+      "de-DE": {
+        "name": "Megasause",
+        "before": "1-mal Superfieber auslösen",
+        "after": "1-mal Superfieber ausgelöst"
+      },
+      "fr-FR": {
+        "name": "Méga fiesta !",
+        "before": "Déclencher 1 super fièvre",
+        "after": "1 super fièvre déclenchée"
+      },
+      "es-MX": {
+        "name": "¡Superfiesta!",
+        "before": "Activa la superfiebre 1 vez",
+        "after": "Activaste la superfiebre 1 vez"
+      },
+      "pt-BR": {
+        "name": "Superfestança",
+        "before": "Ativar a Superfebre 1 vez",
+        "after": "Você ativou a Superfebre 1 vez"
+      },
+      "ko": {
+        "name": "슈퍼 잔치",
+        "before": "슈퍼 피버 1번 터뜨리기",
+        "after": "슈퍼 피버를 1번 터뜨렸어요"
+      },
+      "zh-Hans": {
+        "name": "超级大狂欢",
+        "before": "触发1次超级狂欢",
+        "after": "已触发1次超级狂欢"
+      },
+      "zh-Hant": {
+        "name": "超級嘉年華",
+        "before": "觸發1次超級狂熱",
+        "after": "已觸發1次超級狂熱"
       }
     },
     {
@@ -134,9 +393,44 @@
         "after": "転生を1回した"
       },
       "en-US": {
-        "name": "New Land",
-        "before": "Close the factory and start anew once",
-        "after": "Closed the factory and started anew"
+        "name": "Fresh Ground",
+        "before": "Close the factory once",
+        "after": "Closed the factory once"
+      },
+      "de-DE": {
+        "name": "Auf zu neuen Äckern",
+        "before": "Die Fabrik 1-mal schließen",
+        "after": "Die Fabrik 1-mal geschlossen"
+      },
+      "fr-FR": {
+        "name": "Un nouveau terrain",
+        "before": "Fermer l’usine 1 fois",
+        "after": "Usine fermée 1 fois"
+      },
+      "es-MX": {
+        "name": "Nuevas tierras",
+        "before": "Cierra la fábrica 1 vez",
+        "after": "Cerraste la fábrica 1 vez"
+      },
+      "pt-BR": {
+        "name": "Terra nova",
+        "before": "Fechar a fábrica 1 vez",
+        "after": "Você fechou a fábrica 1 vez"
+      },
+      "ko": {
+        "name": "새로운 땅",
+        "before": "공장 1번 접기",
+        "after": "공장을 1번 접었어요"
+      },
+      "zh-Hans": {
+        "name": "换块新地",
+        "before": "转生1次",
+        "after": "已转生1次"
+      },
+      "zh-Hant": {
+        "name": "換塊地試試",
+        "before": "轉生1次",
+        "after": "已轉生1次"
       }
     },
     {
@@ -150,9 +444,44 @@
         "after": "図鑑を50しゅるいうめた"
       },
       "en-US": {
-        "name": "Potato Scholar",
-        "before": "Fill 50 entries in the encyclopedia",
-        "after": "Filled 50 encyclopedia entries"
+        "name": "Potato PhD",
+        "before": "Add 50 types of potatoes to your collection",
+        "after": "Added 50 types of potatoes to your collection"
+      },
+      "de-DE": {
+        "name": "Knollendoktor",
+        "before": "50 Sorten in die Sammlung aufnehmen",
+        "after": "50 Sorten in die Sammlung aufgenommen"
+      },
+      "fr-FR": {
+        "name": "Docteur Patate",
+        "before": "Ajouter 50 variétés à la collection",
+        "after": "50 variétés ajoutées à la collection"
+      },
+      "es-MX": {
+        "name": "Doctor en papas",
+        "before": "Añade 50 tipos de papas a la colección",
+        "after": "Añadiste 50 tipos de papas a la colección"
+      },
+      "pt-BR": {
+        "name": "Doutor em batatas",
+        "before": "Adicionar 50 tipos de batata à coleção",
+        "after": "Você adicionou 50 tipos de batata à coleção"
+      },
+      "ko": {
+        "name": "감자 박사",
+        "before": "도감에 50종 채우기",
+        "after": "도감에 50종을 채웠어요"
+      },
+      "zh-Hans": {
+        "name": "土豆博士",
+        "before": "图鉴收录50种",
+        "after": "图鉴已收录50种"
+      },
+      "zh-Hant": {
+        "name": "馬鈴薯博士",
+        "before": "在圖鑑中收集50種馬鈴薯",
+        "after": "已在圖鑑中收集50種馬鈴薯"
       }
     },
     {
@@ -169,6 +498,41 @@
         "name": "Factory Boss",
         "before": "Play for 10 hours",
         "after": "Played for 10 hours"
+      },
+      "de-DE": {
+        "name": "Fabrikchef",
+        "before": "10 Stunden spielen",
+        "after": "10 Stunden gespielt"
+      },
+      "fr-FR": {
+        "name": "Chef d’usine",
+        "before": "Jouer pendant 10 heures",
+        "after": "10 heures de jeu"
+      },
+      "es-MX": {
+        "name": "Jefe de fábrica",
+        "before": "Juega 10 horas",
+        "after": "Jugaste 10 horas"
+      },
+      "pt-BR": {
+        "name": "Chefe da fábrica",
+        "before": "Jogar por 10 horas",
+        "after": "Você jogou por 10 horas"
+      },
+      "ko": {
+        "name": "공장장",
+        "before": "10시간 동안 놀기",
+        "after": "10시간 동안 놀았어요"
+      },
+      "zh-Hans": {
+        "name": "厂长",
+        "before": "累计玩满10小时",
+        "after": "已累计玩满10小时"
+      },
+      "zh-Hant": {
+        "name": "廠長",
+        "before": "玩滿10小時",
+        "after": "已玩滿10小時"
       }
     },
     {
@@ -183,8 +547,43 @@
       },
       "en-US": {
         "name": "Golden Hour",
-        "before": "Start a golden fever once",
-        "after": "Started a golden fever"
+        "before": "Trigger Golden Fever once",
+        "after": "Triggered Golden Fever once"
+      },
+      "de-DE": {
+        "name": "Goldene Zeiten",
+        "before": "1-mal Goldfieber auslösen",
+        "after": "1-mal Goldfieber ausgelöst"
+      },
+      "fr-FR": {
+        "name": "L’heure dorée",
+        "before": "Déclencher 1 fièvre d’or",
+        "after": "1 fièvre d’or déclenchée"
+      },
+      "es-MX": {
+        "name": "La hora dorada",
+        "before": "Activa la fiebre de oro 1 vez",
+        "after": "Activaste la fiebre de oro 1 vez"
+      },
+      "pt-BR": {
+        "name": "Hora de ouro",
+        "before": "Ativar a Febre de Ouro 1 vez",
+        "after": "Você ativou a Febre de Ouro 1 vez"
+      },
+      "ko": {
+        "name": "황금 타임",
+        "before": "황금 피버 1번 터뜨리기",
+        "after": "황금 피버를 1번 터뜨렸어요"
+      },
+      "zh-Hans": {
+        "name": "黄金时光",
+        "before": "触发1次黄金狂欢",
+        "after": "已触发1次黄金狂欢"
+      },
+      "zh-Hant": {
+        "name": "黃金時光",
+        "before": "觸發1次黃金狂熱",
+        "after": "已觸發1次黃金狂熱"
       }
     },
     {
@@ -198,9 +597,44 @@
         "after": "まぼろしいもをつかまえた"
       },
       "en-US": {
-        "name": "Phantom Sighting",
-        "before": "Catch the phantom potato",
-        "after": "Caught the phantom potato"
+        "name": "Did I See That?",
+        "before": "Catch the Mirage Potato",
+        "after": "Caught the Mirage Potato"
+      },
+      "de-DE": {
+        "name": "Seh ich Gespenster?",
+        "before": "Die Phantomknolle fangen",
+        "after": "Die Phantomknolle gefangen"
+      },
+      "fr-FR": {
+        "name": "J’ai vu un mirage !",
+        "before": "Attraper la patate mirage",
+        "after": "Patate mirage attrapée"
+      },
+      "es-MX": {
+        "name": "¿Fue un espejismo?",
+        "before": "Atrapa la papa ilusión",
+        "after": "Atrapaste la papa ilusión"
+      },
+      "pt-BR": {
+        "name": "Foi uma miragem?",
+        "before": "Pegar a Batata Lendária",
+        "after": "Você pegou a Batata Lendária"
+      },
+      "ko": {
+        "name": "헛것을 봤나?",
+        "before": "환상의 감자 잡기",
+        "after": "환상의 감자를 잡았어요"
+      },
+      "zh-Hans": {
+        "name": "我没看花眼吧",
+        "before": "抓到幻影土豆",
+        "after": "已抓到幻影土豆"
+      },
+      "zh-Hant": {
+        "name": "我看到幻影了",
+        "before": "抓到夢幻薯",
+        "after": "已抓到夢幻薯"
       }
     },
     {
@@ -215,8 +649,43 @@
       },
       "en-US": {
         "name": "Diamond Time",
-        "before": "Start a diamond fever once",
-        "after": "Started a diamond fever"
+        "before": "Trigger Diamond Fever once",
+        "after": "Triggered Diamond Fever once"
+      },
+      "de-DE": {
+        "name": "Diamantenzeit",
+        "before": "1-mal Diamantfieber auslösen",
+        "after": "1-mal Diamantfieber ausgelöst"
+      },
+      "fr-FR": {
+        "name": "L’heure du diamant",
+        "before": "Déclencher 1 fièvre de diamant",
+        "after": "1 fièvre de diamant déclenchée"
+      },
+      "es-MX": {
+        "name": "Hora de brillar",
+        "before": "Activa la fiebre de diamantes 1 vez",
+        "after": "Activaste la fiebre de diamantes 1 vez"
+      },
+      "pt-BR": {
+        "name": "Hora do diamante",
+        "before": "Ativar a Febre de Diamante 1 vez",
+        "after": "Você ativou a Febre de Diamante 1 vez"
+      },
+      "ko": {
+        "name": "다이아 타임",
+        "before": "다이아몬드 피버 1번 터뜨리기",
+        "after": "다이아몬드 피버를 1번 터뜨렸어요"
+      },
+      "zh-Hans": {
+        "name": "钻石时光",
+        "before": "触发1次钻石狂欢",
+        "after": "已触发1次钻石狂欢"
+      },
+      "zh-Hant": {
+        "name": "鑽石時光",
+        "before": "觸發1次鑽石狂熱",
+        "after": "已觸發1次鑽石狂熱"
       }
     },
     {
@@ -230,9 +699,44 @@
         "after": "施設をぜんぶのしゅるい建てた"
       },
       "en-US": {
-        "name": "Everything Built",
-        "before": "Build every kind of facility",
-        "after": "Built every kind of facility"
+        "name": "The Whole Set",
+        "before": "Build every type of facility",
+        "after": "Built every type of facility"
+      },
+      "de-DE": {
+        "name": "Alles da!",
+        "before": "Alle Anlagenarten bauen",
+        "after": "Alle Anlagenarten gebaut"
+      },
+      "fr-FR": {
+        "name": "Le grand complet",
+        "before": "Construire tous les types d’installations",
+        "after": "Tous les types d’installations construits"
+      },
+      "es-MX": {
+        "name": "¡No falta nada!",
+        "before": "Construye todos los tipos de instalaciones",
+        "after": "Construiste todos los tipos de instalaciones"
+      },
+      "pt-BR": {
+        "name": "Não falta nada!",
+        "before": "Construir todos os tipos de instalação",
+        "after": "Você construiu todos os tipos de instalação"
+      },
+      "ko": {
+        "name": "없는 게 없네",
+        "before": "모든 종류의 시설 짓기",
+        "after": "모든 종류의 시설을 지었어요"
+      },
+      "zh-Hans": {
+        "name": "这下全齐啦",
+        "before": "建齐所有种类的设施",
+        "after": "已建齐所有种类的设施"
+      },
+      "zh-Hant": {
+        "name": "全都到齊啦",
+        "before": "建齊所有種類的設施",
+        "after": "已建齊所有種類的設施"
       }
     },
     {
@@ -246,9 +750,44 @@
         "after": "レア芋をぜんぶ図鑑にのせた"
       },
       "en-US": {
-        "name": "Sparkle Collection",
-        "before": "Add every rare potato to the encyclopedia",
-        "after": "Added every rare potato to the encyclopedia"
+        "name": "So Much Sparkle!",
+        "before": "Add every rare potato to your collection",
+        "after": "Added every rare potato to your collection"
+      },
+      "de-DE": {
+        "name": "Glitzerparade",
+        "before": "Alle seltenen Knollen in die Sammlung aufnehmen",
+        "after": "Alle seltenen Knollen in die Sammlung aufgenommen"
+      },
+      "fr-FR": {
+        "name": "Ça brille de partout !",
+        "before": "Ajouter toutes les patates rares à la collection",
+        "after": "Toutes les patates rares ajoutées à la collection"
+      },
+      "es-MX": {
+        "name": "¡Cuánto brillo!",
+        "before": "Añade todas las papas raras a la colección",
+        "after": "Añadiste todas las papas raras a la colección"
+      },
+      "pt-BR": {
+        "name": "Um show de brilho",
+        "before": "Adicionar todas as batatas raras à coleção",
+        "after": "Você adicionou todas as batatas raras à coleção"
+      },
+      "ko": {
+        "name": "반짝반짝 다 모여",
+        "before": "레어 감자 전부 도감에 등록하기",
+        "after": "레어 감자를 전부 도감에 등록했어요"
+      },
+      "zh-Hans": {
+        "name": "亮闪闪大集合",
+        "before": "在图鉴中集齐所有稀有土豆",
+        "after": "已在图鉴中集齐所有稀有土豆"
+      },
+      "zh-Hant": {
+        "name": "亮晶晶大集合",
+        "before": "在圖鑑中集滿所有稀有薯",
+        "after": "已在圖鑑中集滿所有稀有薯"
       }
     }
   ]

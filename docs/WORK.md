@@ -8,6 +8,7 @@
 |---|---|---|---|---|
 
 ## 受けわたし（次の人へ）
+- 12/22 Claude：docs/kobo/gamecenter.json に7言語（de-DE・fr-FR・es-MX・pt-BR・ko・zh-Hans・zh-Hant）を足し、en-US をゲームの中の英語にそろえた（名前は src/i18n の ach.<id>.name と同じ・ID・点・隠し・絵・日本語は同じ）。説明の言い回しは Codex の見る係（codex-irai #28）の案から21か所直した（1兆は数の言葉で・de・fr・es・zh-Hans はゲームの記号をかっこでそえる）。ゲームの表で見つけたずれ（まだ直していない）：ach.mabo.desc の芋の名前が図鑑の名前とちがう（en・es・pt-BR・zh-Hans・zh-Hant。es は別の芋 Papa fantasma）・フィーバーの呼び名が実績の説明とちがう（en gfev・es gfev・pt-BR fev1・zh-Hans sfev）。次は【ios】のお店の文の下書き（docs/kobo/store/<言語>/）
 - 12/22 Claude：版 v1.5（多言語・ゲームの中は ver 3.3）を RELEASES.md に足した。連打 `python3 tools/mash.py 30 3 all all` 27回 NG 0・英語（en）9回 NG 0。次は【ios】（配信の国・言語ごとのお店のページとスクショ・Game Center の実績の名前の言語）
 - 12/21 Claude：codex-irai #27 の9こを直した（PR #18）。確かめ：tools/ja_same.mjs ちがい0・tools/i18n_look.mjs 見つけた数0（場面 34・Game Center のボタンも見る）・連打 ja/de NG 0。次は版を出す準備（RELEASES.md・【ios】への連絡）
 - 12/19 【imo】のチャットで PR #17 を点検して5つ直した（日本語の「いもの奇跡」の行・ことばの切りかえ・×1 のボタン・めあての題・いもの種の数え方）。直したあと：ja_same ちがい 0（場面 20）・i18n_look 0こ・mash ja／fr NG 0。ことばを切りかえたあとは relang が fitHeads(document) ではかりなおす（fitLine は日本語でも字の大きさをもとにもどす）
