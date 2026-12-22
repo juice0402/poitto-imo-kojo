@@ -6,6 +6,7 @@
 ## 持ち場（さわっている所）
 | だれ | 何 | さわるファイル | 枝・PR | いつから |
 |---|---|---|---|---|
+| Claude（【imo】） | お店の文の下書き 8言語（【ios】の頼み） | docs/kobo/store/ | claude/store-texts | 12/22 |
 
 ## 受けわたし（次の人へ）
 - 12/22 Claude：docs/kobo/gamecenter.json に7言語（de-DE・fr-FR・es-MX・pt-BR・ko・zh-Hans・zh-Hant）を足し、en-US をゲームの中の英語にそろえた（名前は src/i18n の ach.<id>.name と同じ・ID・点・隠し・絵・日本語は同じ）。説明の言い回しは Codex の見る係（codex-irai #28）の案から21か所直した（1兆は数の言葉で・de・fr・es・zh-Hans はゲームの記号をかっこでそえる）。ゲームの表で見つけたずれ（まだ直していない）：ach.mabo.desc の芋の名前が図鑑の名前とちがう（en・es・pt-BR・zh-Hans・zh-Hant。es は別の芋 Papa fantasma）・フィーバーの呼び名が実績の説明とちがう（en gfev・es gfev・pt-BR fev1・zh-Hans sfev）。次は【ios】のお店の文の下書き（docs/kobo/store/<言語>/）
