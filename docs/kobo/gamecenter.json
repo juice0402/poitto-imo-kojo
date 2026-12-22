@@ -195,8 +195,8 @@
       },
       "de-DE": {
         "name": "Schnipp-Meister",
-        "before": "500 miese Knollen wegschnipsen",
-        "after": "500 miese Knollen weggeschnipst"
+        "before": "500 miese Knollen wegschnippen",
+        "after": "500 miese Knollen weggeschnippt"
       },
       "fr-FR": {
         "name": "As de la pichenette",
@@ -215,8 +215,8 @@
       },
       "ko": {
         "name": "휙 던지기 달인",
-        "before": "불량 감자 500개 톡 튕기기",
-        "after": "불량 감자 500개를 톡 튕겼어요"
+        "before": "불량 감자 500개 휙 던지기",
+        "after": "불량 감자 500개를 휙 던졌어요"
       },
       "zh-Hans": {
         "name": "甩甩达人",
@@ -292,38 +292,38 @@
       },
       "en-US": {
         "name": "Potato Empire",
-        "before": "Earn 1T coins in total",
-        "after": "Earned 1T coins in total"
+        "before": "Earn 1 trillion coins in total",
+        "after": "Earned 1 trillion coins in total"
       },
       "de-DE": {
         "name": "Knollenimperium",
-        "before": "Insgesamt 1T Münzen verdienen",
-        "after": "Insgesamt 1T Münzen verdient"
+        "before": "Insgesamt 1 Billion Münzen (1T) verdienen",
+        "after": "Insgesamt 1 Billion Münzen (1T) verdient"
       },
       "fr-FR": {
         "name": "L’empire de la patate",
-        "before": "Gains totaux : 1T pièces",
-        "after": "1T pièces gagnées au total"
+        "before": "Gagner 1 000 milliards de pièces (1T) au total",
+        "after": "1 000 milliards de pièces (1T) gagnées au total"
       },
       "es-MX": {
         "name": "Imperio de la papa",
-        "before": "Gana 1T monedas en total",
-        "after": "Ganaste 1T monedas en total"
+        "before": "Gana 1 billón de monedas (1T) en total",
+        "after": "Ganaste 1 billón de monedas (1T) en total"
       },
       "pt-BR": {
         "name": "Império da batata",
-        "before": "Ganhar 1T moedas no total",
-        "after": "Você ganhou 1T moedas no total"
+        "before": "Ganhar 1 trilhão de moedas no total",
+        "after": "Você ganhou 1 trilhão de moedas no total"
       },
       "ko": {
         "name": "감자 제국",
-        "before": "총수입 1조 코인",
-        "after": "총수입 1조 코인을 달성했어요"
+        "before": "총 1조 코인 벌기",
+        "after": "총 1조 코인을 벌었어요"
       },
       "zh-Hans": {
         "name": "土豆帝国",
-        "before": "累计赚到1兆金币",
-        "after": "已累计赚到1兆金币"
+        "before": "累计赚到1万亿金币（1兆）",
+        "after": "已累计赚到1万亿金币（1兆）"
       },
       "zh-Hant": {
         "name": "馬鈴薯帝國",
@@ -429,8 +429,8 @@
       },
       "zh-Hant": {
         "name": "換塊地試試",
-        "before": "收廠重來1次",
-        "after": "已收廠重來1次"
+        "before": "轉生1次",
+        "after": "已轉生1次"
       }
     },
     {
@@ -445,13 +445,13 @@
       },
       "en-US": {
         "name": "Potato PhD",
-        "before": "Find 50 types for your collection",
-        "after": "Found 50 types for your collection"
+        "before": "Add 50 types of potatoes to your collection",
+        "after": "Added 50 types of potatoes to your collection"
       },
       "de-DE": {
         "name": "Knollendoktor",
-        "before": "50 Sorten in der Sammlung haben",
-        "after": "50 Sorten in der Sammlung"
+        "before": "50 Sorten in die Sammlung aufnehmen",
+        "after": "50 Sorten in die Sammlung aufgenommen"
       },
       "fr-FR": {
         "name": "Docteur Patate",
@@ -460,13 +460,13 @@
       },
       "es-MX": {
         "name": "Doctor en papas",
-        "before": "Añade 50 tipos a la colección",
-        "after": "Añadiste 50 tipos a la colección"
+        "before": "Añade 50 tipos de papas a la colección",
+        "after": "Añadiste 50 tipos de papas a la colección"
       },
       "pt-BR": {
         "name": "Doutor em batatas",
-        "before": "Ter 50 tipos na coleção",
-        "after": "Você tem 50 tipos na coleção"
+        "before": "Adicionar 50 tipos de batata à coleção",
+        "after": "Você adicionou 50 tipos de batata à coleção"
       },
       "ko": {
         "name": "감자 박사",
@@ -480,8 +480,8 @@
       },
       "zh-Hant": {
         "name": "馬鈴薯博士",
-        "before": "圖鑑收集滿50種",
-        "after": "圖鑑已收集滿50種"
+        "before": "在圖鑑中收集50種馬鈴薯",
+        "after": "已在圖鑑中收集50種馬鈴薯"
       }
     },
     {
@@ -526,8 +526,8 @@
       },
       "zh-Hans": {
         "name": "厂长",
-        "before": "玩上10小时",
-        "after": "已玩满10小时"
+        "before": "累计玩满10小时",
+        "after": "已累计玩满10小时"
       },
       "zh-Hant": {
         "name": "廠長",
@@ -756,13 +756,13 @@
       },
       "de-DE": {
         "name": "Glitzerparade",
-        "before": "Alle seltenen Knollen in die Sammlung holen",
-        "after": "Alle seltenen Knollen in der Sammlung"
+        "before": "Alle seltenen Knollen in die Sammlung aufnehmen",
+        "after": "Alle seltenen Knollen in die Sammlung aufgenommen"
       },
       "fr-FR": {
         "name": "Ça brille de partout !",
         "before": "Ajouter toutes les patates rares à la collection",
-        "after": "Toutes les patates rares sont dans la collection"
+        "after": "Toutes les patates rares ajoutées à la collection"
       },
       "es-MX": {
         "name": "¡Cuánto brillo!",
@@ -771,8 +771,8 @@
       },
       "pt-BR": {
         "name": "Um show de brilho",
-        "before": "Ter todas as batatas raras na coleção",
-        "after": "Você tem todas as batatas raras na coleção"
+        "before": "Adicionar todas as batatas raras à coleção",
+        "after": "Você adicionou todas as batatas raras à coleção"
       },
       "ko": {
         "name": "반짝반짝 다 모여",
@@ -781,13 +781,13 @@
       },
       "zh-Hans": {
         "name": "亮闪闪大集合",
-        "before": "图鉴集齐所有稀有土豆",
-        "after": "图鉴已集齐所有稀有土豆"
+        "before": "在图鉴中集齐所有稀有土豆",
+        "after": "已在图鉴中集齐所有稀有土豆"
       },
       "zh-Hant": {
         "name": "亮晶晶大集合",
-        "before": "圖鑑集滿所有稀有薯",
-        "after": "圖鑑已集滿所有稀有薯"
+        "before": "在圖鑑中集滿所有稀有薯",
+        "after": "已在圖鑑中集滿所有稀有薯"
       }
     }
   ]
