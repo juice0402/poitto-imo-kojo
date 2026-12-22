@@ -1,5 +1,5 @@
-Flick potatoes off the conveyor belt with a tap!
-It starts as handwork. Before you know it, you are running a fully automatic potato factory.
+Tap to sort potatoes as they roll down the conveyor belt!
+At first, you sort them by hand. Before you know it, you’re running a fully automated potato factory.
 
 ■ Tap to flick: sorting that feels great
 Flick away the sprouting bad potatoes and tap the sparkling rare potatoes to catch them. Every good potato that ships earns you coins.
@@ -8,10 +8,10 @@ Flick away the sprouting bad potatoes and tap the sparkling rare potatoes to cat
 Part-Timers, Air Blasters, Sort Bots. The more facilities you add, the more the factory runs on its own. Upgrades keep pushing your output higher.
 
 ■ A factory that keeps growing
-As your output rises, the factory adds lines and spreads out. How big can it get? Play and find out.
+As production picks up, your factory grows with each new conveyor belt. How big can it get? Play and find out.
 
 ■ A rare potato collection with silly notes, plus Fever
-Every rare potato you catch goes into your collection with its own silly little note. Catch an especially rare one to start a Fever that boosts your output for a while.
+Every rare potato you catch goes into your Collection with its own silly little note. Catch an especially rare one to trigger Fever and give production a big boost for a while.
 
 ■ Earn a little while you are away
 Your factory keeps earning a little even when the app is closed.

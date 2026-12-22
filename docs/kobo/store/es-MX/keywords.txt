@@ -1,1 +1,1 @@
-incremental,tocar,tycoon,clasificar,banda,colección,raro,prestigio,offline,kawaii,patata,gestión
+incremental,tocar,tycoon,clasificar,banda,colección,offline,gestión,automatización,simulador
