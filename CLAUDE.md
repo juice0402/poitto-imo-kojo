@@ -11,4 +11,5 @@
 - ゲーム工房に新しい版を出すときは RELEASES.md のいちばん上に版を足す（マージで Actions がタグと Releases を作る）
 - Game Center：src/game-gc.js と docs/kobo/gamecenter.json（実績の ID は変えない）。バッジは python3 tools/badges.py
 - App Store に出す前に `python3 tools/mash.py 30 3 all all`（連打テスト・NG 0 を確かめる）
+- お知らせ・小窓・ボタン・付箋をさわったら `node tools/hud_look.mjs`（9言語 × 8つの大きさで、かぶさる物の場所を数える・0 にする）と `node tools/i18n_look.mjs`
 - ベルトの上（とくに上のほう）に物をかぶせない・ボタンや小窓が芋やおきゃくさんのタップを取らない（docs/MAP.md の「お知らせの決まり」・ver 3.4）

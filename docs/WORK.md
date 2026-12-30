@@ -8,6 +8,7 @@
 |---|---|---|---|---|
 
 ## 受けわたし（次の人へ）
+- 12/31 Claude：ver 3.4 の残り（しょーくん「8言語分のズレがないかも先に確認したほうがいい」）＝ほかの言葉・はば 360・よこ持ち（ノッチ）で、レア芋の小窓が下のボタンに・フィーバーの札と付箋がベルトに・よこ画面のお知らせがレールに重なっていた → はばを測って合わせる形に直した（placeRare・fitRare・fitFever・dodgeFever・fitAch）。日本語の最後のめあて（1無量大数）で、ごほうびが画面の外に出るのも直した。数える道具 `node tools/hud_look.mjs` を足した（9言語 × 8つの大きさ・0）。工房の版 v1.6.1
 - 12/31 Claude：App Store のレビュー（UFO が上のボタンに重なる・フィーバーの表示で芋が見えない）への直し＝ver 3.4・v1.6（PR #22）。おきゃくさんは上のボタンと付箋より下を通る（game-scene.js の evTop）・フィーバーは左はしの札とレールの光・お知らせとレア芋の小窓の場所・メニューにあそび工房のロゴ。点検：連打 日本語27回／英語9回 NG 0・i18n_look 0・おきゃくさんの重なり 0（PR のコメント）。次は【ios】に main のコミットを伝える（#shot=fever のスクショは撮りなおし）
 - 12/22 Claude：App Store のお店の文の下書きを docs/kobo/store/<言語>/ に足した（en-US・de-DE・fr-FR・es-MX・pt-BR・ko・zh-Hans・zh-Hant × name・subtitle・keywords・description・promotional_text・release_notes）。もとは ios-kobo の apps/imo/store/ja。Codex の見る係（codex-irai #29）の案から52か所直した（冒頭を「全部はじく」でなく「選別」に・宣伝文にコインの使い道・キーワードから農場と無料の言葉を外す）。お店の文は es-MX で banda transportadora（ゲームの表 es.json は cinta＝あとで見直す）。次は【ios】にコミットを伝える
 - 12/22 Claude：docs/kobo/gamecenter.json に7言語（de-DE・fr-FR・es-MX・pt-BR・ko・zh-Hans・zh-Hant）を足し、en-US をゲームの中の英語にそろえた（名前は src/i18n の ach.<id>.name と同じ・ID・点・隠し・絵・日本語は同じ）。説明の言い回しは Codex の見る係（codex-irai #28）の案から21か所直した（1兆は数の言葉で・de・fr・es・zh-Hans はゲームの記号をかっこでそえる）。ゲームの表で見つけたずれ（まだ直していない）：ach.mabo.desc の芋の名前が図鑑の名前とちがう（en・es・pt-BR・zh-Hans・zh-Hant。es は別の芋 Papa fantasma）・フィーバーの呼び名が実績の説明とちがう（en gfev・es gfev・pt-BR fev1・zh-Hans sfev）。次は【ios】のお店の文の下書き（docs/kobo/store/<言語>/）

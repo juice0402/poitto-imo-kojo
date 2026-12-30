@@ -115,9 +115,13 @@ function fitQuest(){
   /* 2行ぴったりのときは高さの端数で 2px はみ出して見えるので、3px までは入っていると見る（入るのに 12px にしない） */
   if (LANG !== 'ja') for (const fs of ['14px', '12px']) if (t.scrollHeight > t.clientHeight + 3) t.style.fontSize = fs;
   { const q = $('qProg').parentElement; q.style.fontSize = ''; const split = () => $('qRew').offsetTop > $('qProg').offsetTop + 2;   /* 進み具合とごほうびが上下に分かれた（#27-5） */
-    if (LANG !== 'ja') for (const fs of ['14px', '12px', '11px', '10px']) if (q.scrollWidth > q.clientWidth + 1 || split()) q.style.fontSize = fs; }
+    /* 日本語は、横にはみ出すときだけ（最後のめあて「1無量大数」で、ごほうびが画面の右の外に出ていた・ver 3.4） */
+    for (const fs of ['14px', '12px', '11px', '10px']) if (q.scrollWidth > q.clientWidth + 1 || (LANG !== 'ja' && split())) q.style.fontSize = fs; }
   /* しまっている付箋が、ベルトの右はしにかぶるほど広いときは細くする（.tight・ver 3.4）。ふつうの形ではばを測ってから決める */
-  { const head = qNote.querySelector('.qhead'); qNote.classList.remove('tight'); if (head && G.ix1 && head.offsetWidth - 2*A > window.innerWidth - G.ix1*A) qNote.classList.add('tight'); }
+  /* それでも入らないとき（はば 360 の日本語・フランス語の「Objectif」など）は、字を 12px → 10px と余白をつめる（.tight2・.tight3） */
+  { const head = qNote.querySelector('.qhead'); qNote.classList.remove('tight', 'tight2', 'tight3');
+    if (head && G.ix1) for (const c of ['tight', 'tight2', 'tight3']){ if (head.offsetWidth - 2*A <= window.innerWidth - G.ix1*A) break; qNote.classList.add(c); } }
+  dodgeFever();
   const w = $('quest').offsetWidth; if (!w) return; const bw = w + 'px'; if (qNote.style.getPropertyValue('--bw') === bw && qNote.classList.contains('qready')) return;
   const shut = !qNote.classList.contains('open'); if (shut) qNote.style.transition = 'none';
   qNote.style.setProperty('--bw', bw); void qNote.offsetWidth;
@@ -137,11 +141,17 @@ function checkGoal(){
   if (v >= g.n){ earn(g.r); S.goal++; save(); if (!qDoneQ.length && noticeOk()) qDone(g.t, g.r); else qDoneQ.push([g, g.r]); return; }
   setQuest(g.t, `${fmt(v)}/${fmt(g.n)}`, '+' + money(g.r), v/g.n*100);
 }
-function questShow(sec){ qNote.classList.add('open'); qNote.setAttribute('aria-expanded', 'true'); questT = Math.max(questT, sec); }
-function questHide(){ questT = 0; qNote.classList.remove('open', 'done'); qNote.setAttribute('aria-expanded', 'false'); }
+function questShow(sec){ qNote.classList.add('open'); qNote.setAttribute('aria-expanded', 'true'); questT = Math.max(questT, sec); dodgeFever(); }
+function questHide(){ questT = 0; qNote.classList.remove('open', 'done'); qNote.setAttribute('aria-expanded', 'false'); dodgeFever(); }
+/* ひらいた付箋が、左はしのフィーバーの札に重なるあいだは、札をかくす（フィーバーはレールの光でわかる。長いめあて・ほかの言葉・ver 3.4）。
+   ひらいた付箋の左はし＝画面の右はし＋2ドット−付箋のはば（動いているとちゅうでも同じ答えになるように、はばから出す） */
+function dodgeFever(){
+  const f = $('fever'); if (f.hidden){ f.classList.remove('under'); return; }
+  f.classList.toggle('under', qNote.classList.contains('open') && window.innerWidth + 2*A - qNote.offsetWidth < f.getBoundingClientRect().right + 4);
+}
 qNote.addEventListener('click', () => { ensureAudio(); SFX.sel(); if (qNote.classList.contains('open')) questHide(); else questShow(6); });
 window.addEventListener('resize', fitQuest);
-if (document.fonts) document.fonts.ready.then(fitQuest);
+if (document.fonts) document.fonts.ready.then(() => { fitQuest(); fitFever(); });   /* 字が読みこまれる前に測った はばを、測りなおす */
 function renderDock(){ $('zukanNew').hidden = !S.znew.length; }
 function zukanNew(k){ if (!S.znew.includes(k)) S.znew.push(k); renderDock(); restart($('zukanNew'), 'hop'); }
 
@@ -153,9 +163,11 @@ function showAchPop(){
   /* 待ち行列には「字を作る関数」を入れる（ことばを変えたあとに、前の言葉で出ないように・#27-4） */
   achCur = achQ.shift(); $('achPopName').textContent = achCur();
   $('shopTip').hidden = true;   /* 雇用の案内は、お知らせの出はじめから よける（#27-8） */
-  const el = $('achPop'); el.classList.add('show'); fitLine($('achPopName'), [14, 12]); SFX.goal();
+  const el = $('achPop'); el.classList.add('show'); fitAch(); SFX.goal();
   achPopT = setTimeout(() => { el.classList.remove('show'); achCur = null; setTimeout(() => { achPopT = 0; showAchPop(); }, 260); }, 3000);
 }
+/* 実績の名前：よこ画面（ベルトの左のあいた所に出す・ver 3.4）は はばがせまいので、2行に折り返す（CSS）。1つの言葉が入りきらないときだけ字をちぢめる（日本語も） */
+function fitAch(){ fitLine($('achPopName'), [14, 12, 11, 10], root.classList.contains('wide')); }
 /* レア芋の小窓。出ているあいだ、実績のお知らせは待つ（出ていたら引っこめて、あとでもう一度） */
 let rpKind = null, rpFirst = false, rpTimer = 0;
 function showRarePop(kind, first){
@@ -163,15 +175,30 @@ function showRarePop(kind, first){
   /* 出口の上の はばがせまい画面（スマホのたて）は、絵を小さめに（名前の場所をあける・ver 3.4） */
   const lane = $('shopBtn').getBoundingClientRect().left - $('zukanBtn').getBoundingClientRect().right;
   setImg($('rpImg'), 'p:' + kind, () => ART.potatoPB(kind), lane < 210 ? 2 : clamp(Math.floor(48/Math.max(w, h)), 2, 3));
-  $('rpStar').textContent = k.star ? '★'.repeat(k.star) : '';
   $('rpName').textContent = k.name;
   $('rpNew').hidden = !first; $('rpN').textContent = first ? '' : '×' + fmt(S.found[kind] || 0);
   rpKind = kind; rpFirst = first;
   holdAchPop();
   $('shopTip').hidden = true;   /* 雇用の案内は、小窓の出はじめから よける（#27-8） */
-  $('rarePop').classList.add('show'); fitLine($('rpName'), [14, 12], true);
+  $('rarePop').classList.add('show'); fitRare();
   clearTimeout(rpTimer); rpTimer = setTimeout(hideRarePop, first ? 3500 : 2200);
 }
+/* 小窓の左右は、図鑑と工場のボタンを測って決める（ほかの言葉はボタンが広くなるので、決め打ちだとボタンに重なっていた・ver 3.4） */
+function placeRare(){
+  const el = $('rarePop'), z = $('zukanBtn').getBoundingClientRect(), s = $('shopBtn').getBoundingClientRect(); if (!z.width || !s.width) return;
+  el.style.left = Math.ceil(z.right) + 4 + 'px'; el.style.right = Math.ceil(window.innerWidth - s.left) + 4 + 'px'; el.style.maxWidth = Math.max(60, Math.floor(s.left - z.right) - 8) + 'px';
+}
+/* 小窓の中身を、はばに合わせる：★がならびきらないときは「★7」の形・名前は 1行でちぢめて、それでも入らないときは 2行（.wrap2） */
+function fitRare(){
+  const el = $('rarePop'), nm = $('rpName'), st = $('rpStar'), k = KINDS[rpKind]; if (!k) return;
+  placeRare(); el.classList.remove('wrap2');
+  st.textContent = k.star ? '★'.repeat(k.star) : ''; const row = st.parentElement;
+  if (k.star && row.scrollWidth > row.clientWidth + 1) st.textContent = '★' + k.star;
+  fitLine(nm, [14, 12, 11, 10], true); if (nm.scrollWidth <= nm.clientWidth) return;
+  el.classList.add('wrap2');
+  for (const fs of [12, 11, 10]){ nm.style.fontSize = fs + 'px'; if (nm.scrollWidth <= nm.clientWidth && nm.scrollHeight <= nm.clientHeight + 1) break; }
+}
+window.addEventListener('resize', () => { if ($('rarePop').classList.contains('show')) fitRare(); });
 function hideRarePop(){ clearTimeout(rpTimer); rpTimer = 0; $('rarePop').classList.remove('show'); }
 /* 出ている実績のお知らせを引っこめて、あとでもう一度出す（レア芋の小窓・引き出しを開いたとき。ver 2.7：引き出しのときは名前が消えたままだった） */
 function holdAchPop(){ if (!achPopT) return; clearTimeout(achPopT); achPopT = 0; $('achPop').classList.remove('show'); if (achCur){ achQ.unshift(achCur); achCur = null; } }

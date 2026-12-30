@@ -104,6 +104,7 @@ const SCAN = async () => {
   /* 1行のはずの字（ボタン・タブ・見出し・.fit など）。行の数をきめた説明（line-clamp）は2行より多くてよい */
   const one = e => { const s = getComputedStyle(e); if (s.webkitLineClamp && s.webkitLineClamp !== 'none') return false;
     if (e.matches('.fit') && s.whiteSpace !== 'nowrap') return false;
+    if (e.matches('.achpop b') && s.whiteSpace !== 'nowrap') return false;   /* よこ画面の実績の小窓は、名前を折り返す（ver 3.4） */
     return e.matches('button,h1,h2,h3,.fit,.dl,.rpt b,.achpop b,#qText,#qProg,#qRew,.zs,#coins,.rate,.mrow b,.logo span,.tap,.tabs button *,#cardName') || (e.parentElement && e.parentElement.matches('.tabs button,.mrow,.two button,button.big,.dh h2')); };
   const add = (e, txt, why) => { const k = path(e) + ' 「' + txt.replace(/\s+/g, ' ').slice(0, 40) + '」 ' + why.join('・'); if (!bad.has(k)) bad.set(k, { sel: path(e), why: why.map(w => w.replace(/\(.*$/, '')) }); };
   const scan = () => {

@@ -62,6 +62,8 @@ button.pix:active:not([aria-disabled="true"]){transform:translateY(var(--u));--d
 .fever b{font-weight:400;font-variant-numeric:tabular-nums}
 .fever.dia{--bg:#bdf0ff;--h2:#ffffff;--l2:#62bfdc;animation-name:fevd}
 @keyframes fevd{50%{--bg:#ffffff}}
+/* ひらいた付箋が重なるあいだは、札をかくす（dodgeFever・ver 3.4） */
+.fever.under{visibility:hidden}
 /* HUD 11/16：1段目は お金（2行・ボタンと同じ48px）＋ボタン、2段目は細いめあて */
 .hud{gap:8px;padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
 .hud-row{align-items:center}
@@ -109,6 +111,9 @@ button.qnote.open:active:not([aria-disabled="true"]){transform:none}
 .qnote.tight:not(.open) .chev{display:none}
 .qnote.tight:not(.open) .qhead{padding-left:calc(6px + var(--px)*2);padding-right:calc(env(safe-area-inset-right,0px) + 6px)}
 .qnote.tight:not(.open) .qtl{font-size:14px}
+.qnote.tight2:not(.open) .qtl{font-size:12px}
+.qnote.tight3:not(.open) .qtl{font-size:10px}
+.qnote.tight3:not(.open) .qhead{padding-left:calc(3px + var(--px)*2);padding-right:calc(env(safe-area-inset-right,0px) + 3px)}
 .q2{display:flex;align-items:center;gap:8px;height:16px;line-height:16px}
 .qtbar{display:block;align-self:center;width:100%;height:var(--px);background:#e3c857}
 .qtbar i,.qnote .qbar i{display:block;height:100%;width:0;background:var(--ink)}
@@ -130,8 +135,9 @@ button.qnote.open:active:not([aria-disabled="true"]){transform:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.dr{bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
 /* ベルトの左が広い画面（html.wide・game-core.js の resize）：お知らせと実績は、ベルトの上でなく左のあいた所（図鑑のボタンの上）に */
-html.wide .toast:not(.dr),html.wide .achpop{left:max(16px,env(safe-area-inset-left,0px));max-width:calc(var(--side) - 32px);transform:translate(0,calc(var(--px)*3))}
+html.wide .toast:not(.dr),html.wide .achpop{left:max(16px,env(safe-area-inset-left,0px));max-width:calc(var(--side) - max(16px,env(safe-area-inset-left,0px)) - 16px);transform:translate(0,calc(var(--px)*3))}
 html.wide .toast.show:not(.dr),html.wide .achpop.show{transform:none}
+html.wide .achpop b{white-space:normal;text-wrap:balance}
 .hbtns{display:flex;gap:max(10px,calc(var(--px)*4));flex:none}
 .hbtns .badge{top:-8px;bottom:auto;left:auto;right:-6px;min-width:0;padding:0 4px;font-size:12px;line-height:1.5}
 .achpop{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 62px + var(--px)*26);z-index:25;transform:translate(-50%,calc(var(--px)*3));opacity:0;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;max-width:calc(100% - 32px);pointer-events:none;transition:opacity .2s steps(3),transform .2s steps(3)}
@@ -141,15 +147,18 @@ html.wide .toast.show:not(.dr),html.wide .achpop.show{transform:none}
 .achpop b{display:block;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
 /* レア芋をとったら、図鑑ボタンの上に小さな窓（ver 2.0。前は画面のまん中にカード）。おすとカードが開く */
 /* ver 3.4：レア芋の小窓は、図鑑と工場のボタンのあいだ（出口のわくの中＝高さのまん中を出口のまん中に合わせる・芋はもう流れていない所）。前は図鑑のボタンの上＝ベルトの下のほうにかぶさり、下の芋を押すと芋のカードが開いていた */
-.rpop{position:fixed;left:calc(max(16px,env(safe-area-inset-left,0px)) + var(--px)*29 + 4px);right:calc(max(16px,env(safe-area-inset-right,0px)) + var(--px)*29 + 4px);bottom:calc(env(safe-area-inset-bottom,0px) + var(--px)*13);width:fit-content;max-width:calc(100% - max(16px,env(safe-area-inset-left,0px)) - max(16px,env(safe-area-inset-right,0px)) - var(--px)*58 - 8px);margin:0 auto;z-index:9;display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 8px 4px 6px;text-align:left;opacity:0;transform:translateY(calc(50% + var(--px)*3));pointer-events:none;transition:opacity .2s steps(3),transform .2s steps(3)}
+.rpop{position:fixed;left:calc(max(16px,env(safe-area-inset-left,0px)) + var(--px)*29 + 4px);right:calc(max(16px,env(safe-area-inset-right,0px)) + var(--px)*29 + 4px);bottom:calc(env(safe-area-inset-bottom,0px) + var(--px)*13);width:fit-content;max-width:calc(100% - max(16px,env(safe-area-inset-left,0px)) - max(16px,env(safe-area-inset-right,0px)) - var(--px)*58 - 8px);margin:0 auto;z-index:9;display:flex;align-items:center;gap:6px;height:max(44px,calc(var(--px)*16));padding:0 8px 0 6px;text-align:left;opacity:0;transform:translateY(calc(50% + var(--px)*3));pointer-events:none;transition:opacity .2s steps(3),transform .2s steps(3)}
 .rpop.show{opacity:1;transform:translateY(50%);pointer-events:auto}
 button.rpop.show:active:not([aria-disabled="true"]){transform:translateY(calc(50% + var(--u)))}
 .rpt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
-.rpt small{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--gold-tx);white-space:nowrap}
+.rpt small{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--gold-tx);white-space:nowrap;overflow:hidden}
 #rpStar{letter-spacing:.1em}
 .rpt b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rpnew{position:absolute;top:-10px;right:-8px;padding:0 5px;line-height:1.4;font-size:14px;color:#fff;--bg:var(--red);--h2:#ff8c74;--l2:#9e2f1c}
+.rpnew{position:absolute;top:-10px;right:-4px;padding:0 5px;line-height:1.4;font-size:14px;color:#fff;--bg:var(--red);--h2:#ff8c74;--l2:#9e2f1c}
 .rpn{color:var(--ink-2);font-variant-numeric:tabular-nums}
+/* 下のボタンが広い言葉のせまい画面：名前が 1行に入らないときは 2行（fitRare・ver 3.4） */
+.rpop.wrap2 .rpt{line-height:1.15}
+.rpop.wrap2 .rpt b{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 
 /* bottom buttons */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -2595,7 +2604,7 @@ function resize(){
   /* 画面の大きさが変わったら（スマホのアドレスバー・向き）、ベルトの上の芋も同じ割合で動かす。そのままだと出口より下になった芋が、すぐ出荷（わる芋ならクレーム）になっていた（ver 2.7） */
   if (inited && oldGate > 0 && oldGate !== G.gateY){ const k = G.gateY/oldGate; for (const p of pots){ p.y *= k; p.x = clamp(p.x, G.ix0 + p.w/2 + 1, G.ix1 - p.w/2 - 1); } }
   if (scaleChanged && inited) refreshImages();
-  fitQuest();   /* 付箋の細さは、ベルトの場所が決まってから（ver 3.4） */
+  fitQuest(); fitFever();   /* 付箋の細さとフィーバーの札の字は、ベルトの場所が決まってから（ver 3.4） */
   cachePos(); requestAnimationFrame(cachePos);
 }
 function layout(){
@@ -2907,6 +2916,13 @@ function ship(p, demo){
   }
 }
 const FEV_NAME = [0, 1, 2, 3].map(i => () => t('fever.' + i));
+/* フィーバーの札が、ベルトの中（芋が流れる所）にかからないように字をちぢめる（ver 3.4：「×1000」・字の広い言葉〔韓国語・中国語〕・はば 360 の画面） */
+function fitFever(){
+  const el = $('fever'); if (el.hidden || !G.ix0) return;
+  el.style.fontSize = el.style.paddingRight = '';
+  for (const fs of [14, 12, 11, 10]){ if (el.getBoundingClientRect().right <= G.ix0*A + .5) break; el.style.fontSize = fs + 'px'; el.style.paddingRight = '6px'; }
+  dodgeFever();
+}
 let feverLv = 0;
 function startFever(star){
   const lv = star >= 7 ? 3 : star === 6 ? 2 : star === 5 ? 1 : 0;
@@ -2916,7 +2932,7 @@ function startFever(star){
   S.stats.fevers++;
   if (lv === 1) S.stats.superFevers++; if (lv === 2) S.stats.goldFevers++; if (lv === 3) S.stats.diaFevers++;
   (lv ? SFX.superFever : SFX.fever)(); if (lv >= 2) SFX.get();
-  $('fever').hidden = false; $('fever').classList.toggle('dia', feverLv === 3); $('fever').setAttribute('aria-label', FEV_NAME[feverLv]()); $('feverM').textContent = feverM; $('feverT').textContent = Math.ceil(feverT);
+  $('fever').hidden = false; $('fever').classList.toggle('dia', feverLv === 3); $('fever').setAttribute('aria-label', FEV_NAME[feverLv]()); $('feverM').textContent = feverM; $('feverT').textContent = Math.ceil(feverT); fitFever();
   /* 「40」と「秒間」が別の行に分かれないように、名前のあとで改行（ver 2.8） */
   /* 4回目からは名前だけの1行（倍と秒は左の札・のこり時間はレールの光でわかる・ver 3.4） */
   toast(FEV_NAME[feverLv]() + (S.stats.fevers > 3 ? '' : '\n' + t('toast.fever', {s:Math.ceil(feverT), m:feverM})), 'gold');
@@ -3794,9 +3810,13 @@ function fitQuest(){
   /* 2行ぴったりのときは高さの端数で 2px はみ出して見えるので、3px までは入っていると見る（入るのに 12px にしない） */
   if (LANG !== 'ja') for (const fs of ['14px', '12px']) if (t.scrollHeight > t.clientHeight + 3) t.style.fontSize = fs;
   { const q = $('qProg').parentElement; q.style.fontSize = ''; const split = () => $('qRew').offsetTop > $('qProg').offsetTop + 2;   /* 進み具合とごほうびが上下に分かれた（#27-5） */
-    if (LANG !== 'ja') for (const fs of ['14px', '12px', '11px', '10px']) if (q.scrollWidth > q.clientWidth + 1 || split()) q.style.fontSize = fs; }
+    /* 日本語は、横にはみ出すときだけ（最後のめあて「1無量大数」で、ごほうびが画面の右の外に出ていた・ver 3.4） */
+    for (const fs of ['14px', '12px', '11px', '10px']) if (q.scrollWidth > q.clientWidth + 1 || (LANG !== 'ja' && split())) q.style.fontSize = fs; }
   /* しまっている付箋が、ベルトの右はしにかぶるほど広いときは細くする（.tight・ver 3.4）。ふつうの形ではばを測ってから決める */
-  { const head = qNote.querySelector('.qhead'); qNote.classList.remove('tight'); if (head && G.ix1 && head.offsetWidth - 2*A > window.innerWidth - G.ix1*A) qNote.classList.add('tight'); }
+  /* それでも入らないとき（はば 360 の日本語・フランス語の「Objectif」など）は、字を 12px → 10px と余白をつめる（.tight2・.tight3） */
+  { const head = qNote.querySelector('.qhead'); qNote.classList.remove('tight', 'tight2', 'tight3');
+    if (head && G.ix1) for (const c of ['tight', 'tight2', 'tight3']){ if (head.offsetWidth - 2*A <= window.innerWidth - G.ix1*A) break; qNote.classList.add(c); } }
+  dodgeFever();
   const w = $('quest').offsetWidth; if (!w) return; const bw = w + 'px'; if (qNote.style.getPropertyValue('--bw') === bw && qNote.classList.contains('qready')) return;
   const shut = !qNote.classList.contains('open'); if (shut) qNote.style.transition = 'none';
   qNote.style.setProperty('--bw', bw); void qNote.offsetWidth;
@@ -3816,11 +3836,17 @@ function checkGoal(){
   if (v >= g.n){ earn(g.r); S.goal++; save(); if (!qDoneQ.length && noticeOk()) qDone(g.t, g.r); else qDoneQ.push([g, g.r]); return; }
   setQuest(g.t, `${fmt(v)}/${fmt(g.n)}`, '+' + money(g.r), v/g.n*100);
 }
-function questShow(sec){ qNote.classList.add('open'); qNote.setAttribute('aria-expanded', 'true'); questT = Math.max(questT, sec); }
-function questHide(){ questT = 0; qNote.classList.remove('open', 'done'); qNote.setAttribute('aria-expanded', 'false'); }
+function questShow(sec){ qNote.classList.add('open'); qNote.setAttribute('aria-expanded', 'true'); questT = Math.max(questT, sec); dodgeFever(); }
+function questHide(){ questT = 0; qNote.classList.remove('open', 'done'); qNote.setAttribute('aria-expanded', 'false'); dodgeFever(); }
+/* ひらいた付箋が、左はしのフィーバーの札に重なるあいだは、札をかくす（フィーバーはレールの光でわかる。長いめあて・ほかの言葉・ver 3.4）。
+   ひらいた付箋の左はし＝画面の右はし＋2ドット−付箋のはば（動いているとちゅうでも同じ答えになるように、はばから出す） */
+function dodgeFever(){
+  const f = $('fever'); if (f.hidden){ f.classList.remove('under'); return; }
+  f.classList.toggle('under', qNote.classList.contains('open') && window.innerWidth + 2*A - qNote.offsetWidth < f.getBoundingClientRect().right + 4);
+}
 qNote.addEventListener('click', () => { ensureAudio(); SFX.sel(); if (qNote.classList.contains('open')) questHide(); else questShow(6); });
 window.addEventListener('resize', fitQuest);
-if (document.fonts) document.fonts.ready.then(fitQuest);
+if (document.fonts) document.fonts.ready.then(() => { fitQuest(); fitFever(); });   /* 字が読みこまれる前に測った はばを、測りなおす */
 function renderDock(){ $('zukanNew').hidden = !S.znew.length; }
 function zukanNew(k){ if (!S.znew.includes(k)) S.znew.push(k); renderDock(); restart($('zukanNew'), 'hop'); }
 
@@ -3832,9 +3858,11 @@ function showAchPop(){
   /* 待ち行列には「字を作る関数」を入れる（ことばを変えたあとに、前の言葉で出ないように・#27-4） */
   achCur = achQ.shift(); $('achPopName').textContent = achCur();
   $('shopTip').hidden = true;   /* 雇用の案内は、お知らせの出はじめから よける（#27-8） */
-  const el = $('achPop'); el.classList.add('show'); fitLine($('achPopName'), [14, 12]); SFX.goal();
+  const el = $('achPop'); el.classList.add('show'); fitAch(); SFX.goal();
   achPopT = setTimeout(() => { el.classList.remove('show'); achCur = null; setTimeout(() => { achPopT = 0; showAchPop(); }, 260); }, 3000);
 }
+/* 実績の名前：よこ画面（ベルトの左のあいた所に出す・ver 3.4）は はばがせまいので、2行に折り返す（CSS）。1つの言葉が入りきらないときだけ字をちぢめる（日本語も） */
+function fitAch(){ fitLine($('achPopName'), [14, 12, 11, 10], root.classList.contains('wide')); }
 /* レア芋の小窓。出ているあいだ、実績のお知らせは待つ（出ていたら引っこめて、あとでもう一度） */
 let rpKind = null, rpFirst = false, rpTimer = 0;
 function showRarePop(kind, first){
@@ -3842,15 +3870,30 @@ function showRarePop(kind, first){
   /* 出口の上の はばがせまい画面（スマホのたて）は、絵を小さめに（名前の場所をあける・ver 3.4） */
   const lane = $('shopBtn').getBoundingClientRect().left - $('zukanBtn').getBoundingClientRect().right;
   setImg($('rpImg'), 'p:' + kind, () => ART.potatoPB(kind), lane < 210 ? 2 : clamp(Math.floor(48/Math.max(w, h)), 2, 3));
-  $('rpStar').textContent = k.star ? '★'.repeat(k.star) : '';
   $('rpName').textContent = k.name;
   $('rpNew').hidden = !first; $('rpN').textContent = first ? '' : '×' + fmt(S.found[kind] || 0);
   rpKind = kind; rpFirst = first;
   holdAchPop();
   $('shopTip').hidden = true;   /* 雇用の案内は、小窓の出はじめから よける（#27-8） */
-  $('rarePop').classList.add('show'); fitLine($('rpName'), [14, 12], true);
+  $('rarePop').classList.add('show'); fitRare();
   clearTimeout(rpTimer); rpTimer = setTimeout(hideRarePop, first ? 3500 : 2200);
 }
+/* 小窓の左右は、図鑑と工場のボタンを測って決める（ほかの言葉はボタンが広くなるので、決め打ちだとボタンに重なっていた・ver 3.4） */
+function placeRare(){
+  const el = $('rarePop'), z = $('zukanBtn').getBoundingClientRect(), s = $('shopBtn').getBoundingClientRect(); if (!z.width || !s.width) return;
+  el.style.left = Math.ceil(z.right) + 4 + 'px'; el.style.right = Math.ceil(window.innerWidth - s.left) + 4 + 'px'; el.style.maxWidth = Math.max(60, Math.floor(s.left - z.right) - 8) + 'px';
+}
+/* 小窓の中身を、はばに合わせる：★がならびきらないときは「★7」の形・名前は 1行でちぢめて、それでも入らないときは 2行（.wrap2） */
+function fitRare(){
+  const el = $('rarePop'), nm = $('rpName'), st = $('rpStar'), k = KINDS[rpKind]; if (!k) return;
+  placeRare(); el.classList.remove('wrap2');
+  st.textContent = k.star ? '★'.repeat(k.star) : ''; const row = st.parentElement;
+  if (k.star && row.scrollWidth > row.clientWidth + 1) st.textContent = '★' + k.star;
+  fitLine(nm, [14, 12, 11, 10], true); if (nm.scrollWidth <= nm.clientWidth) return;
+  el.classList.add('wrap2');
+  for (const fs of [12, 11, 10]){ nm.style.fontSize = fs + 'px'; if (nm.scrollWidth <= nm.clientWidth && nm.scrollHeight <= nm.clientHeight + 1) break; }
+}
+window.addEventListener('resize', () => { if ($('rarePop').classList.contains('show')) fitRare(); });
 function hideRarePop(){ clearTimeout(rpTimer); rpTimer = 0; $('rarePop').classList.remove('show'); }
 /* 出ている実績のお知らせを引っこめて、あとでもう一度出す（レア芋の小窓・引き出しを開いたとき。ver 2.7：引き出しのときは名前が消えたままだった） */
 function holdAchPop(){ if (!achPopT) return; clearTimeout(achPopT); achPopT = 0; $('achPop').classList.remove('show'); if (achCur){ achQ.unshift(achCur); achCur = null; } }
@@ -4424,7 +4467,7 @@ function relang(){
   if (!$('menuModal').hidden) openMenu();
   if (openDr === 'shop') renderShop(); else if (openDr === 'zukan') renderZukan();
   /* 前の言葉でちぢめた字（見出し・タブ・メニューの行）をはかりなおす。開いたままのメニューも */
-  fitHeads(document); fitQuest();
+  fitHeads(document); fitQuest(); fitFever();
 }
 $('menuBtn').addEventListener('click', () => { ensureAudio(); openMenu(); });
 $('menuClose').addEventListener('click', () => { $('menuModal').hidden = true; });

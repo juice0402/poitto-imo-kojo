@@ -55,6 +55,8 @@ button.pix:active:not([aria-disabled="true"]){transform:translateY(var(--u));--d
 .fever b{font-weight:400;font-variant-numeric:tabular-nums}
 .fever.dia{--bg:#bdf0ff;--h2:#ffffff;--l2:#62bfdc;animation-name:fevd}
 @keyframes fevd{50%{--bg:#ffffff}}
+/* ひらいた付箋が重なるあいだは、札をかくす（dodgeFever・ver 3.4） */
+.fever.under{visibility:hidden}
 /* HUD 11/16：1段目は お金（2行・ボタンと同じ48px）＋ボタン、2段目は細いめあて */
 .hud{gap:8px;padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
 .hud-row{align-items:center}
@@ -102,6 +104,9 @@ button.qnote.open:active:not([aria-disabled="true"]){transform:none}
 .qnote.tight:not(.open) .chev{display:none}
 .qnote.tight:not(.open) .qhead{padding-left:calc(6px + var(--px)*2);padding-right:calc(env(safe-area-inset-right,0px) + 6px)}
 .qnote.tight:not(.open) .qtl{font-size:14px}
+.qnote.tight2:not(.open) .qtl{font-size:12px}
+.qnote.tight3:not(.open) .qtl{font-size:10px}
+.qnote.tight3:not(.open) .qhead{padding-left:calc(3px + var(--px)*2);padding-right:calc(env(safe-area-inset-right,0px) + 3px)}
 .q2{display:flex;align-items:center;gap:8px;height:16px;line-height:16px}
 .qtbar{display:block;align-self:center;width:100%;height:var(--px);background:#e3c857}
 .qtbar i,.qnote .qbar i{display:block;height:100%;width:0;background:var(--ink)}
@@ -123,8 +128,9 @@ button.qnote.open:active:not([aria-disabled="true"]){transform:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.dr{bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
 /* ベルトの左が広い画面（html.wide・game-core.js の resize）：お知らせと実績は、ベルトの上でなく左のあいた所（図鑑のボタンの上）に */
-html.wide .toast:not(.dr),html.wide .achpop{left:max(16px,env(safe-area-inset-left,0px));max-width:calc(var(--side) - 32px);transform:translate(0,calc(var(--px)*3))}
+html.wide .toast:not(.dr),html.wide .achpop{left:max(16px,env(safe-area-inset-left,0px));max-width:calc(var(--side) - max(16px,env(safe-area-inset-left,0px)) - 16px);transform:translate(0,calc(var(--px)*3))}
 html.wide .toast.show:not(.dr),html.wide .achpop.show{transform:none}
+html.wide .achpop b{white-space:normal;text-wrap:balance}
 .hbtns{display:flex;gap:max(10px,calc(var(--px)*4));flex:none}
 .hbtns .badge{top:-8px;bottom:auto;left:auto;right:-6px;min-width:0;padding:0 4px;font-size:12px;line-height:1.5}
 .achpop{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 62px + var(--px)*26);z-index:25;transform:translate(-50%,calc(var(--px)*3));opacity:0;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;max-width:calc(100% - 32px);pointer-events:none;transition:opacity .2s steps(3),transform .2s steps(3)}
@@ -134,15 +140,18 @@ html.wide .toast.show:not(.dr),html.wide .achpop.show{transform:none}
 .achpop b{display:block;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
 /* レア芋をとったら、図鑑ボタンの上に小さな窓（ver 2.0。前は画面のまん中にカード）。おすとカードが開く */
 /* ver 3.4：レア芋の小窓は、図鑑と工場のボタンのあいだ（出口のわくの中＝高さのまん中を出口のまん中に合わせる・芋はもう流れていない所）。前は図鑑のボタンの上＝ベルトの下のほうにかぶさり、下の芋を押すと芋のカードが開いていた */
-.rpop{position:fixed;left:calc(max(16px,env(safe-area-inset-left,0px)) + var(--px)*29 + 4px);right:calc(max(16px,env(safe-area-inset-right,0px)) + var(--px)*29 + 4px);bottom:calc(env(safe-area-inset-bottom,0px) + var(--px)*13);width:fit-content;max-width:calc(100% - max(16px,env(safe-area-inset-left,0px)) - max(16px,env(safe-area-inset-right,0px)) - var(--px)*58 - 8px);margin:0 auto;z-index:9;display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 8px 4px 6px;text-align:left;opacity:0;transform:translateY(calc(50% + var(--px)*3));pointer-events:none;transition:opacity .2s steps(3),transform .2s steps(3)}
+.rpop{position:fixed;left:calc(max(16px,env(safe-area-inset-left,0px)) + var(--px)*29 + 4px);right:calc(max(16px,env(safe-area-inset-right,0px)) + var(--px)*29 + 4px);bottom:calc(env(safe-area-inset-bottom,0px) + var(--px)*13);width:fit-content;max-width:calc(100% - max(16px,env(safe-area-inset-left,0px)) - max(16px,env(safe-area-inset-right,0px)) - var(--px)*58 - 8px);margin:0 auto;z-index:9;display:flex;align-items:center;gap:6px;height:max(44px,calc(var(--px)*16));padding:0 8px 0 6px;text-align:left;opacity:0;transform:translateY(calc(50% + var(--px)*3));pointer-events:none;transition:opacity .2s steps(3),transform .2s steps(3)}
 .rpop.show{opacity:1;transform:translateY(50%);pointer-events:auto}
 button.rpop.show:active:not([aria-disabled="true"]){transform:translateY(calc(50% + var(--u)))}
 .rpt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
-.rpt small{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--gold-tx);white-space:nowrap}
+.rpt small{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--gold-tx);white-space:nowrap;overflow:hidden}
 #rpStar{letter-spacing:.1em}
 .rpt b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rpnew{position:absolute;top:-10px;right:-8px;padding:0 5px;line-height:1.4;font-size:14px;color:#fff;--bg:var(--red);--h2:#ff8c74;--l2:#9e2f1c}
+.rpnew{position:absolute;top:-10px;right:-4px;padding:0 5px;line-height:1.4;font-size:14px;color:#fff;--bg:var(--red);--h2:#ff8c74;--l2:#9e2f1c}
 .rpn{color:var(--ink-2);font-variant-numeric:tabular-nums}
+/* 下のボタンが広い言葉のせまい画面：名前が 1行に入らないときは 2行（fitRare・ver 3.4） */
+.rpop.wrap2 .rpt{line-height:1.15}
+.rpop.wrap2 .rpt b{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 
 /* bottom buttons */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
