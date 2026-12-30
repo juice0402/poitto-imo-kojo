@@ -105,9 +105,12 @@ function resize(){
   SAFE_B = Math.ceil(($('probeB').offsetHeight || 0)/A);
   const oldGate = G.gateY;
   layout(); buildStatic();
+  /* ベルトの左が広い画面（よこ持ち・iPad のよこ）は、お知らせをベルトの上でなく左のあいた所に出す（ver 3.4） */
+  root.classList.toggle('wide', G.x0*A >= 260); root.style.setProperty('--side', Math.round(G.x0*A) + 'px');
   /* 画面の大きさが変わったら（スマホのアドレスバー・向き）、ベルトの上の芋も同じ割合で動かす。そのままだと出口より下になった芋が、すぐ出荷（わる芋ならクレーム）になっていた（ver 2.7） */
   if (inited && oldGate > 0 && oldGate !== G.gateY){ const k = G.gateY/oldGate; for (const p of pots){ p.y *= k; p.x = clamp(p.x, G.ix0 + p.w/2 + 1, G.ix1 - p.w/2 - 1); } }
   if (scaleChanged && inited) refreshImages();
+  fitQuest();   /* 付箋の細さは、ベルトの場所が決まってから（ver 3.4） */
   cachePos(); requestAnimationFrame(cachePos);
 }
 function layout(){

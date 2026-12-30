@@ -25,6 +25,7 @@
   - game-gc.js：Game Center（ver 2.9）。アプリが APP_SCORE・APP_ACHIEVE を用意したときだけ送る。GC_ACH（実績15こ・ID は 'imo_' + ACH の id）・gcAch（checkAch から）・gcScore（出荷数・5秒ごとの save と画面を閉じたとき・60秒に1回まで）・gcSync（開いたときと app-gamecenter）。ver 3.1：gcBtns（アプリで Game Center にログインしたときだけ、上のランキングのボタン #rankBtn と 実績の窓の「Game Center の実績」#gcAchBtn を出す）・gcOpen（APP_RANKING・APP_ACHIEVEMENTS）・gcReview（はじめて工場をたたんだあとに1回だけ APP_REVIEW・S.revAsked）
   - game-shot.js：スクショの場面（App Store 用・ver 2.8）。URL の #shot=belt・fever・zukan・card:<芋>・shop・icon・badge:<実績の id>（fx はベルトの上の字の点検用・ver 3.4）で、きまった場面を出す（セーブしない）。shotState（見本の工場）・shotBelt（ベルトを動かしたあとの形）・shotIcon（アイコン 1024）
   - game-screens.js：図鑑 renderZukan／引き出し openDrawer・closeDrawers／カード・メニュー openCard・openMenu（ことばの行 renderLangRow・ことばを変えたあと relang）／タイトル startGame／はじまり frame（1コマでエラーが出ても次のコマは動かす）・start
+- brand/asobi-kobo-logo-pixel.svg：あそび工房のロゴ（ドット絵版・連絡板 B8）。メニューのいちばん下（とじるの下・.kobo-logo・押せない）。shell.html の「@@include」でそのまま入る。形と色は変えない（もとは asobi-talk の public/img/brand/）
 - 1つの .js は500行くらいまで。大きくなったら、節（`/* ---------- 〇〇 ---------- */`）の切れ目で分けて、shell.html に「@@include」を足す
 
 ## ことば（i18n・ver 3.3）
@@ -67,5 +68,14 @@
 - 縦のライン（ver 2.5）：施設・種の改良のリスト（.blist の .brow）は、アイコンの列と値段の列の幅を、そのリストでいちばん広いものにそろえる（alignRows が --iw・--cw に入れる。fitText の中でよばれる）。値段の列はコイン・種が左、数字が右。値段の列は行の4割まで、はみ出した数字は .fit でちぢむ
 
 ## お知らせの決まり
+- **ベルトの上（とくに上のほう＝手でポイッする場所）に、物をかぶせない・タップを取らない**（ver 3.4・レビュー 12/29「UFO が設定のエリアに被ってて押したら違う画面」「フィーバーの表示が邪魔で芋が見えない」）。置き場所：
+  - 上：お金とボタンの行・右はしに めあての付箋（せまい画面は細く＝.tight・fitQuest）・左はしに フィーバーの札（×倍／のこり秒・.fever）。まん中には何も出さない
+  - 出口のすぐ上（下のまん中）：お知らせ（.toast）と実績（.achpop）。同時には出さない（toast が出たら holdAchPop）
+  - 出口のわくの中（図鑑と工場のボタンのあいだ）：レア芋の小窓（.rpop・押すと芋のカード）。芋が流れていない所なので、芋のタップを取らない
+  - ベルトの左が広い画面（html.wide＝左のあきが 260px から・resize）：お知らせと実績は左のあいた所（図鑑のボタンの上）
+- フィーバーとラッシュは「レールの光」で見せる（game-scene.js の drawFever・drawRush）：光の高さ＝のこり時間・色＝しゅるい。光ときらきらはレールの上だけ（ベルトの中に出すとレア芋のキラキラとまちがえる）。字のお知らせは、はじめの3回だけ説明つき・あとは名前の1行（おわりの字は出さない）
+- 「〇〇が出荷されちゃった…」の窓は、まだ図鑑にない芋のときだけ（いつもは出口の「のがした…」の字だけ）
+- おきゃくさん（game-scene.js の evStart）の通り道は、上の表示（お金・ボタン・付箋）より下（evTop＝POS.topL・topR）。絵の上はしが、ゆれをふくめてそこより上に行かない。下のボタンにもかからない
+- 新しい表示・新しく動く物を足したら、重なりを数える（画面の大きさ：iPhone SE・ノッチのある iPhone〔上の safe area 47〜62px〕・iPad たてよこ・スマホのよこ持ち。ボタンと付箋の下を通らないか・ベルトの上のほうをかくさないか）
 - 引き出しやカードを開いているあいだに起きた「めあて達成」と「実績」は、画面にもどって0.5秒たってから1つずつ出す
 - 引き出しの中で出た大事なお知らせ（new・gold）は、閉じたら画面でもう一度ちゃんと出す

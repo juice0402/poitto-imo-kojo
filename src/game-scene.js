@@ -80,15 +80,20 @@ const EVS = {
 };
 let evs = [], evT = 30, evQ = [];
 function evSize(d){ if (d.spr === 'bigimo'){ const [w, h] = ART.size('niko'); return [w*3, h*3]; } const c = ART.scn(d.spr, 0); return [c.width, c.height]; }
+/* 通り道のいちばん上：上の表示（お金・ボタン・めあての付箋）より下（ver 3.4・レビュー「UFO が設定とかのエリアに被ってて押したら違う画面」）。
+   前は 24 に決め打ちで、ノッチのある iPhone ではボタンと付箋の下を通り、タップがボタンに取られていた。絵の上はしが、ゆれ（up）をふくめてここより上に行かない */
+function evTop(){ return Math.max(24, Math.ceil(Math.max(POS.topL || 0, POS.topR || 0))); }
 function evStart(id){
   const d = EVS[id]; if (!d) return;
-  const [w, h] = evSize(d), dir = Math.random() < .5 ? 1 : -1, top = 24, y = Math.round(top + (G.zoneY - top)*(d.band[0] + Math.random()*(d.band[1] - d.band[0])));
-  const e = {id, d, w, h, dir, t:0, x:0, y, y0:y, vx:0, vy:0, dur:d.dur || 6, leave:0, trail:[], fxT:0, honked:false};
+  const [w, h] = evSize(d), dir = Math.random() < .5 ? 1 : -1, top = evTop() + Math.ceil(h/2), lo = top + ({hop:9, zig:8, drift:3}[d.path] || 0);
+  /* ひくい画面（よこ持ちのスマホ）で通り道がせまいときは、持ち場の線より下へ広げる（下のボタンにはかからない高さまで） */
+  const hi = Math.max(G.zoneY, Math.min(lo + 36, (POS.dockTop || G.gateY) - 30 - Math.ceil(h/2))), y = Math.round(lo + Math.max(0, hi - lo)*(d.band[0] + Math.random()*(d.band[1] - d.band[0])));
+  const e = {id, d, w, h, dir, t:0, x:0, y, y0:y, yMin:top, vx:0, vy:0, dur:d.dur || 6, leave:0, trail:[], fxT:0, honked:false};
   const cross = (AW + w + 8)/d.sp;
   if (['cross', 'hop', 'drift', 'zig'].includes(d.path)){ e.x = dir > 0 ? -w/2 - 3 : AW + w/2 + 3; e.vx = dir*d.sp; e.dur = cross; }
   if (d.path === 'stay'){ e.x = Math.round((G.ix0 + G.ix1)/2 + (Math.random() - .5)*20); }
   if (d.path === 'side'){ e.x = dir > 0 ? G.ix0 + w/2 - 3 : G.ix1 - w/2 + 3; }
-  if (d.path === 'diag'){ e.x = dir > 0 ? -6 : AW + 6; e.vx = dir*d.sp; e.vy = d.sp*.42; e.dur = (AW + 12)/d.sp; }
+  if (d.path === 'diag'){ e.x = dir > 0 ? -6 : AW + 6; e.vx = dir*d.sp; e.dur = (AW + 12)/d.sp; e.vy = Math.min(d.sp*.42, Math.max(0, G.zoneY + 10 - y)/e.dur); }   /* 広い画面では下のボタンまで落ちていたので、持ち場の線のあたりまで（ver 3.4） */
   if (d.path === 'fall'){ e.x = Math.round(G.ix0 + w/2 + 4 + Math.random()*Math.max(1, G.ix1 - G.ix0 - w - 8)); e.y = e.y0 = top; e.vy = d.sp; e.dur = (G.zoneY - top)/d.sp; }
   if (d.path === 'rise'){ e.x = Math.round(G.ix0 + w/2 + 6 + Math.random()*Math.max(1, G.ix1 - G.ix0 - w - 12)); e.y = e.y0 = G.zoneY - 4; e.vy = -d.sp; e.dur = (G.zoneY - top - 8)/d.sp; }
   if (d.path === 'peek'){ e.x = dir > 0 ? -w/2 : AW + w/2; }
@@ -101,7 +106,7 @@ function evStep(e, dt){
   if (e.t >= e.dur){ e.dead = true; return; }
   e.x += e.vx*dt; e.y += e.vy*dt;
   if (d.path === 'hop') e.y = e.y0 - Math.abs(Math.sin(e.t*5))*9;
-  if (d.path === 'drift') e.y = e.y0 + Math.sin(e.t*1.4)*3 - e.t*1.2;
+  if (d.path === 'drift') e.y = e.y0 + Math.sin(e.t*1.4)*3 - Math.min(e.t*1.2, Math.max(0, e.y0 - e.yMin - 3));   /* 上へ流れても、上の表示には入らない（広い画面では長く飛ぶので、前は画面の外まで上がっていた） */
   if (d.path === 'zig') e.y = e.y0 + Math.sin(e.t*3)*8;
   if (d.path === 'rise') e.x += Math.sin(e.t*2.6)*6*dt;
   if (d.path === 'peek'){ const k = Math.min(1, e.t/.7, (e.dur - e.t)/.7), out = e.w*.62; e.x = e.dir > 0 ? -e.w/2 + out*k : AW + e.w/2 - out*k; }
@@ -197,7 +202,8 @@ function rushTick(dt){
 }
 function startRush(){
   rushT = RUSH_DUR; rushSp = .5; rushHit = 0; rushGot = 0;
-  SFX.rush(); toast(t('toast.rush'), 'gold');
+  /* 4回目からは名前だけの1行（「上のほうでポイッ」の説明が、その上のほうをかくしていた・ver 3.4） */
+  SFX.rush(); toast(S.stats.rushes < 3 ? t('toast.rush') : t('toast.rush').split('\n')[0], 'gold');
 }
 function endRush(){
   rushT = 0; rushCD = 150 + Math.random()*90;
@@ -206,11 +212,28 @@ function endRush(){
   if (rushHit >= 10){ earn(rushGot); msg += '\n' + t('toast.rushBonus', {m:money(rushGot)}); SFX.goal(); }
   toast(msg, rushHit >= 10 ? 'gold' : undefined); save();
 }
-/* ラッシュのあいだ：レールが赤く光る */
+/* ラッシュのあいだ：レールが赤く光る。光の高さ＝のこり時間（上からへっていく・ver 3.4） */
 function drawRush(){
   if (rushT <= 0) return;
-  const on = ((T*5) | 0) % 2;
+  const on = ((T*5) | 0) % 2, y0 = Math.round(AH*(1 - clamp(rushT/RUSH_DUR, 0, 1)));
   lc.globalAlpha = on ? .5 : .25; lc.fillStyle = '#ff4a3a';
-  lc.fillRect(G.x0, 0, 8, AH); lc.fillRect(G.ix1, 0, 8, AH);
+  lc.fillRect(G.x0, y0, 8, AH - y0); lc.fillRect(G.ix1, y0, 8, AH - y0);
   lc.globalAlpha = 1;
+}
+/* フィーバーのあいだ：左右のレールが光って、きらきらがのぼる（ver 3.4・しょーくん「キラキラのオーラで・視覚でわかるだけでも」）。
+   前は字の帯がベルトのまん中に出て、流れてくる芋をかくしていた。光はレールの上だけ（ベルトの中に出すと、レア芋のキラキラとまちがえる）。
+   光の高さ＝のこり時間（上からへっていく）。色＝フィーバーのしゅるい（黄・だいだい・金と白・ダイヤの水色） */
+const FEV_COL = [['#ffd23f', '#fff3a0'], ['#ffa82e', '#fff3a0'], ['#ffd23f', '#ffffff'], ['#7fe3ff', '#ffffff']];
+function drawFever(){
+  if (feverT <= 0) return;
+  const [c1, c2] = FEV_COL[feverLv], y0 = Math.round(AH*(1 - clamp(feverT/feverMax, 0, 1))), on = ((T*6) | 0) % 2;
+  lc.globalAlpha = on ? .62 : .42; lc.fillStyle = c1;
+  lc.fillRect(G.x0, y0, 8, AH - y0); lc.fillRect(G.ix1, y0, 8, AH - y0);
+  lc.globalAlpha = 1; lc.fillStyle = c2; lc.fillRect(G.x0, y0, 8, 1); lc.fillRect(G.ix1, y0, 8, 1);
+  /* きらきら：決まった数を、時間から場所を計算して描く（つぶの入れものは使わない＝重くならない） */
+  for (let i = 0, n = 8 + feverLv*4; i < n; i++){
+    const ph = (T*(.3 + (i % 3)*.11) + i*.377) % 1, x = (i % 2 ? G.ix1 : G.x0) + 1 + (i*5) % 6, y = Math.round(AH - ph*(AH - y0)), tw = ((T*8 + i*3) | 0) % 4;
+    lc.fillStyle = tw < 2 ? c2 : c1;
+    if (tw === 0){ lc.fillRect(x - 1, y, 3, 1); lc.fillRect(x, y - 1, 1, 3); } else lc.fillRect(x, y, 1, 1);
+  }
 }

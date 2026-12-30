@@ -24,11 +24,11 @@
     </div>
   </div>
   <button class="qnote pix" id="questTab" type="button" aria-expanded="false"><span class="qhead"><span class="qtl"><i class="chev"></i><!--t:ui.quest.title--></span><span class="q2"><span class="qtbar"><i id="qTabFill"></i></span></span></span><span class="qbody" id="quest"><span id="qText"></span><span class="q2"><span class="qbar"><i id="qFill"></i></span><span id="qProg">0/10</span><span id="qRew"></span></span></span><span class="qsp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
-  <div class="fever pix gold" id="fever" hidden><span id="feverName"></span> <b id="feverM">5</b><!--t:ui.fever.mid--><b id="feverT">20</b><!--t:ui.fever.sec--></div>
+  <div class="fever pix gold" id="fever" hidden><span>×<b id="feverM">5</b></span><span><b id="feverT">20</b><!--t:ui.fever.sec--></span></div>
 </header>
 <div class="toast pix" id="toast" role="status" aria-live="polite"></div>
 <div class="achpop pix gold" id="achPop" role="status" aria-live="polite"><img class="pi" data-icon="trophy" alt=""><div><small><!--t:ui.achpop--></small><b id="achPopName"></b></div></div>
-<button class="rpop pix" id="rarePop" type="button" aria-live="polite"><img class="pi" id="rpImg" alt=""><span class="rpt"><small id="rpStar"></small><b id="rpName"></b></span><span class="rpnew pix fine flat" id="rpNew">NEW</span><span class="rpn" id="rpN"></span></button>
+<button class="rpop pix" id="rarePop" type="button" aria-live="polite"><img class="pi" id="rpImg" alt=""><span class="rpt"><small><span id="rpStar"></span><span class="rpn" id="rpN"></span></small><b id="rpName"></b></span><span class="rpnew pix fine flat" id="rpNew">NEW</span></button>
 
 <nav class="dock" data-ta="ui.dock.aria">
   <button class="dbtn pix" id="zukanBtn" type="button" aria-expanded="false" aria-controls="zukanDrawer"><img class="pi" data-icon="book" alt=""><span class="dl"><!--t:ui.zukan--></span><span class="znew pix fine flat" id="zukanNew" hidden>NEW</span></button>
@@ -138,6 +138,10 @@
     <div id="resetRow"></div>
     </div>
     <button class="pix gold big" id="menuClose" type="button"><!--t:ui.close--></button>
+    <!-- あそび工房のロゴ（連絡板 B8・設定のいちばん下・押せない・ドット絵版。もとは asobi-talk の public/img/brand/・形と色は変えない） -->
+    <div class="kobo-logo" role="img" data-ta="ui.brand">
+@@include brand/asobi-kobo-logo-pixel.svg
+    </div>
   </div>
 </div>
 
@@ -145,7 +149,7 @@
   <div class="logo"><span class="l1"><!--t:title.l1--></span><span class="l2"><!--t:title.l2--></span></div>
   <div class="tpots" id="tpots"></div>
   <p class="tap"><!--t:title.tap--></p>
-  <p class="tver">ver 3.3</p>
+  <p class="tver">ver 3.4</p>
 </div>
 
 <script>

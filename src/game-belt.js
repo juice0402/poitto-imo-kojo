@@ -1,6 +1,6 @@
 /* ---------- ベルトの上 ---------- */
 let pots = [], flies = [], parts = [], coinsFly = [], texts = [], ripples = [];
-let T = 0, beltOff = 0, spawnT = .3, feverT = 0, shake = 0, flashBad = 0, lampT = 0, lampGood = true, streamT = 0, goalT = 0, saveT = 0, achT = 0, bumpT = -1;
+let T = 0, beltOff = 0, spawnT = .3, feverT = 0, feverMax = 1, shake = 0, flashBad = 0, lampT = 0, lampGood = true, streamT = 0, goalT = 0, saveT = 0, achT = 0, bumpT = -1;
 const walletEl = $('wallet');
 const ST = {part:{t:0, anim:0, tx:0, ty:0, who:0}, air:{t:0, anim:0, tx:0, ty:0, who:0}, robo:{t:0, anim:0, tx:0, ty:0, who:0}};
 /* スタッフの持ち場（足もとの y の上と下）。左の通路は パートさん（上）と ロボ（下）、右の通路は エアはじき機（ver 3.0） */
@@ -113,7 +113,7 @@ function ship(p, demo){
     if (coinsFly.length < 28) coinsFly.push({x0:x, y0:y + 4, t:0, d:.55 + Math.random()*.2, dir:Math.random() < .5 ? -1 : 1, ph:Math.random()*4});
     lampT = .2; lampGood = true; popProduct();
     if (k.cat === 'good'){ if (register(p.kind)) zukanNew(p.kind); }
-    else { toast(t('toast.rareLost', {k:k.name})); addText(x, y - 14, t('fx.lost'), '#dfe7e1'); }
+    else { if (!S.found[p.kind]) toast(t('toast.rareLost', {k:k.name})); addText(x, y - 14, t('fx.lost'), '#dfe7e1'); }   /* 窓は、まだ図鑑にない芋のときだけ（フィーバー中に何度も出て芋をかくしていた・ver 3.4）。いつもは出口の「のがした…」の字だけ */
   }
 }
 const FEV_NAME = [0, 1, 2, 3].map(i => () => t('fever.' + i));
@@ -122,13 +122,14 @@ function startFever(star){
   const lv = star >= 7 ? 3 : star === 6 ? 2 : star === 5 ? 1 : 0;
   /* 黄金・ダイヤモンドは 100倍・1000倍（ver 2.8。77・777 はスロットの当たりの数字に見えるので、App Store の審査のために変えた） */
   const mul = [D.feverMul, D.feverMul*2, 100, 1000][lv], dur = [D.feverDur, D.feverDur + 10, D.feverDur + 10, 15 + Math.max(0, D.feverDur - 20)/2][lv];
-  if (feverT <= 0 || mul >= feverM){ feverT = mul > feverM ? dur : Math.max(feverT, dur); feverM = mul; feverLv = lv; }
+  if (feverT <= 0 || mul >= feverM){ feverT = mul > feverM ? dur : Math.max(feverT, dur); feverM = mul; feverLv = lv; feverMax = feverT; }
   S.stats.fevers++;
   if (lv === 1) S.stats.superFevers++; if (lv === 2) S.stats.goldFevers++; if (lv === 3) S.stats.diaFevers++;
   (lv ? SFX.superFever : SFX.fever)(); if (lv >= 2) SFX.get();
-  $('fever').hidden = false; $('feverName').textContent = FEV_NAME[feverLv](); $('feverM').textContent = feverM;
+  $('fever').hidden = false; $('fever').classList.toggle('dia', feverLv === 3); $('fever').setAttribute('aria-label', FEV_NAME[feverLv]()); $('feverM').textContent = feverM; $('feverT').textContent = Math.ceil(feverT);
   /* 「40」と「秒間」が別の行に分かれないように、名前のあとで改行（ver 2.8） */
-  toast(FEV_NAME[feverLv]() + '\n' + t('toast.fever', {s:Math.ceil(feverT), m:feverM}), 'gold');
+  /* 4回目からは名前だけの1行（倍と秒は左の札・のこり時間はレールの光でわかる・ver 3.4） */
+  toast(FEV_NAME[feverLv]() + (S.stats.fevers > 3 ? '' : '\n' + t('toast.fever', {s:Math.ceil(feverT), m:feverM})), 'gold');
   if (lv >= 2) restart($('flash'), 'go');
   BGM.fever(true);
 }
@@ -186,7 +187,7 @@ function fxTick(dt){
 }
 function econTick(dt){
   if (titleOn) return;
-  if (feverT > 0){ feverT -= dt; if (feverT <= 0){ feverT = 0; $('fever').hidden = true; toast(t('toast.feverEnd')); BGM.fever(false); } }
+  if (feverT > 0){ feverT -= dt; if (feverT <= 0){ feverT = 0; $('fever').hidden = true; BGM.fever(false); }   /* おわりは字を出さない（レールの光と札が消える・BGM がもどる・ver 3.4） */ }
   const f = F(), inc = D.cps*f*dt; if (inc > 0) earn(inc);
   S.stats.play += dt;
   if (D.cps > 0 && !paused()){
@@ -288,7 +289,7 @@ function ring(cx, cy, r){
 }
 function drawScene(){
   lc.drawImage(statCv, 0, 0);
-  drawBelt(); drawRush(); drawZone(); seaBack(); drawPanels();
+  drawBelt(); drawRush(); drawFever(); drawZone(); seaBack(); drawPanels();
   lc.globalAlpha = .42; for (const p of pots) lc.drawImage(ART.shadow(p.kind), Math.round(p.x - p.w/2) + 1, Math.round(p.y - p.h/2) + 2); lc.globalAlpha = 1;
   for (const p of pots) drawPot(p);
   if (tutPot && tutPot.y > 0){
@@ -314,7 +315,7 @@ function drawScene(){
     lc.drawImage(ART.coin(((T*12 + c.ph) | 0) % 4), Math.round(x) - 4, Math.round(y) - 4);
   }
   if (feverT > 0){
-    lc.fillStyle = ((T*6) | 0) % 2 ? '#ffd23f' : '#fff3a0';
+    lc.fillStyle = FEV_COL[feverLv][((T*6) | 0) % 2];
     lc.fillRect(0, 0, AW, 2); lc.fillRect(0, AH - 2, AW, 2); lc.fillRect(0, 0, 2, AH); lc.fillRect(AW - 2, 0, 2, AH);
   }
 }
