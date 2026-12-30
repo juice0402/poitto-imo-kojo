@@ -117,6 +117,13 @@ function ship(p, demo){
   }
 }
 const FEV_NAME = [0, 1, 2, 3].map(i => () => t('fever.' + i));
+/* フィーバーの札が、ベルトの中（芋が流れる所）にかからないように字をちぢめる（ver 3.4：「×1000」・字の広い言葉〔韓国語・中国語〕・はば 360 の画面） */
+function fitFever(){
+  const el = $('fever'); if (el.hidden || !G.ix0) return;
+  el.style.fontSize = el.style.paddingRight = '';
+  for (const fs of [14, 12, 11, 10]){ if (el.getBoundingClientRect().right <= G.ix0*A + .5) break; el.style.fontSize = fs + 'px'; el.style.paddingRight = '6px'; }
+  dodgeFever();
+}
 let feverLv = 0;
 function startFever(star){
   const lv = star >= 7 ? 3 : star === 6 ? 2 : star === 5 ? 1 : 0;
@@ -126,7 +133,7 @@ function startFever(star){
   S.stats.fevers++;
   if (lv === 1) S.stats.superFevers++; if (lv === 2) S.stats.goldFevers++; if (lv === 3) S.stats.diaFevers++;
   (lv ? SFX.superFever : SFX.fever)(); if (lv >= 2) SFX.get();
-  $('fever').hidden = false; $('fever').classList.toggle('dia', feverLv === 3); $('fever').setAttribute('aria-label', FEV_NAME[feverLv]()); $('feverM').textContent = feverM; $('feverT').textContent = Math.ceil(feverT);
+  $('fever').hidden = false; $('fever').classList.toggle('dia', feverLv === 3); $('fever').setAttribute('aria-label', FEV_NAME[feverLv]()); $('feverM').textContent = feverM; $('feverT').textContent = Math.ceil(feverT); fitFever();
   /* 「40」と「秒間」が別の行に分かれないように、名前のあとで改行（ver 2.8） */
   /* 4回目からは名前だけの1行（倍と秒は左の札・のこり時間はレールの光でわかる・ver 3.4） */
   toast(FEV_NAME[feverLv]() + (S.stats.fevers > 3 ? '' : '\n' + t('toast.fever', {s:Math.ceil(feverT), m:feverM})), 'gold');

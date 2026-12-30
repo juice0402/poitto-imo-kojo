@@ -130,7 +130,7 @@ function relang(){
   if (!$('menuModal').hidden) openMenu();
   if (openDr === 'shop') renderShop(); else if (openDr === 'zukan') renderZukan();
   /* 前の言葉でちぢめた字（見出し・タブ・メニューの行）をはかりなおす。開いたままのメニューも */
-  fitHeads(document); fitQuest();
+  fitHeads(document); fitQuest(); fitFever();
 }
 $('menuBtn').addEventListener('click', () => { ensureAudio(); openMenu(); });
 $('menuClose').addEventListener('click', () => { $('menuModal').hidden = true; });

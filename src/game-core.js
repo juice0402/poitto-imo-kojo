@@ -110,7 +110,7 @@ function resize(){
   /* 画面の大きさが変わったら（スマホのアドレスバー・向き）、ベルトの上の芋も同じ割合で動かす。そのままだと出口より下になった芋が、すぐ出荷（わる芋ならクレーム）になっていた（ver 2.7） */
   if (inited && oldGate > 0 && oldGate !== G.gateY){ const k = G.gateY/oldGate; for (const p of pots){ p.y *= k; p.x = clamp(p.x, G.ix0 + p.w/2 + 1, G.ix1 - p.w/2 - 1); } }
   if (scaleChanged && inited) refreshImages();
-  fitQuest();   /* 付箋の細さは、ベルトの場所が決まってから（ver 3.4） */
+  fitQuest(); fitFever();   /* 付箋の細さとフィーバーの札の字は、ベルトの場所が決まってから（ver 3.4） */
   cachePos(); requestAnimationFrame(cachePos);
 }
 function layout(){
