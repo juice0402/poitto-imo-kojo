@@ -7,7 +7,9 @@ let calmT = 0;
 const toastOn = () => $('toast').classList.contains('show');
 function toast(msg, kind){
   const el = $('toast'); el.textContent = msg; lastToast = {msg, kind}; el.className = 'toast pix' + (kind === 'gold' ? ' gold' : kind === 'new' ? ' leaf' : '') + (openDr ? ' dr' : '') + ' show';
-  if (!openDr){ let y = 0; for (const id of ['questTab', 'quest', 'fever']){ const e = $(id); if (!e.hidden){ const r = e.getBoundingClientRect(); y = Math.max(y, r.bottom); } } if (y) el.style.top = (y + 10) + 'px'; }
+  /* 場所は出口のすぐ上（実績のお知らせと同じ所・CSS）。前は上のまん中＝手でポイッする場所に出て、流れてくる芋をかくしていた（ver 3.4・レビュー 12/29）。
+     実績のお知らせとは同時に出さない（出ていたら引っこめて、あとでもう一度）。雇用の案内もよける */
+  if (!openDr){ holdAchPop(); $('shopTip').hidden = true; }
   const dur = clamp(1600 + [...msg].length*60, 2000, 3500);
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), dur);
 }
@@ -95,7 +97,7 @@ function hudTick(dt){
   affT += dt; if (affT > .2){ affT = 0; updateAfford();
     if (!(S.tut & 4) && S.bld.part > 0){ S.tut |= 4; save(); }
     /* 実績・レアの小窓が出ているあいだは、雇用の案内をよける（#8・ver 3.4） */
-    const tip = !(S.tut & 4) && !paused() && S.coins >= BLD[0].cost && !achPopT && !rpTimer;
+    const tip = !(S.tut & 4) && !paused() && S.coins >= BLD[0].cost && !achPopT && !rpTimer && !toastOn();
     if ($('shopTip').hidden === tip) $('shopTip').hidden = !tip;
   }
 }
@@ -114,6 +116,8 @@ function fitQuest(){
   if (LANG !== 'ja') for (const fs of ['14px', '12px']) if (t.scrollHeight > t.clientHeight + 3) t.style.fontSize = fs;
   { const q = $('qProg').parentElement; q.style.fontSize = ''; const split = () => $('qRew').offsetTop > $('qProg').offsetTop + 2;   /* 進み具合とごほうびが上下に分かれた（#27-5） */
     if (LANG !== 'ja') for (const fs of ['14px', '12px', '11px', '10px']) if (q.scrollWidth > q.clientWidth + 1 || split()) q.style.fontSize = fs; }
+  /* しまっている付箋が、ベルトの右はしにかぶるほど広いときは細くする（.tight・ver 3.4）。ふつうの形ではばを測ってから決める */
+  { const head = qNote.querySelector('.qhead'); qNote.classList.remove('tight'); if (head && G.ix1 && head.offsetWidth - 2*A > window.innerWidth - G.ix1*A) qNote.classList.add('tight'); }
   const w = $('quest').offsetWidth; if (!w) return; const bw = w + 'px'; if (qNote.style.getPropertyValue('--bw') === bw && qNote.classList.contains('qready')) return;
   const shut = !qNote.classList.contains('open'); if (shut) qNote.style.transition = 'none';
   qNote.style.setProperty('--bw', bw); void qNote.offsetWidth;
@@ -156,14 +160,16 @@ function showAchPop(){
 let rpKind = null, rpFirst = false, rpTimer = 0;
 function showRarePop(kind, first){
   const k = KINDS[kind], [w, h] = ART.size(kind);
-  setImg($('rpImg'), 'p:' + kind, () => ART.potatoPB(kind), clamp(Math.floor(48/Math.max(w, h)), 2, 3));
+  /* 出口の上の はばがせまい画面（スマホのたて）は、絵を小さめに（名前の場所をあける・ver 3.4） */
+  const lane = $('shopBtn').getBoundingClientRect().left - $('zukanBtn').getBoundingClientRect().right;
+  setImg($('rpImg'), 'p:' + kind, () => ART.potatoPB(kind), lane < 210 ? 2 : clamp(Math.floor(48/Math.max(w, h)), 2, 3));
   $('rpStar').textContent = k.star ? '★'.repeat(k.star) : '';
   $('rpName').textContent = k.name;
   $('rpNew').hidden = !first; $('rpN').textContent = first ? '' : '×' + fmt(S.found[kind] || 0);
   rpKind = kind; rpFirst = first;
   holdAchPop();
   $('shopTip').hidden = true;   /* 雇用の案内は、小窓の出はじめから よける（#27-8） */
-  $('rarePop').classList.add('show');
+  $('rarePop').classList.add('show'); fitLine($('rpName'), [14, 12], true);
   clearTimeout(rpTimer); rpTimer = setTimeout(hideRarePop, first ? 3500 : 2200);
 }
 function hideRarePop(){ clearTimeout(rpTimer); rpTimer = 0; $('rarePop').classList.remove('show'); }
